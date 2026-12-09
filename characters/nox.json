@@ -30,6 +30,7 @@
       ],
       "cancels": [
         "special",
+        "special_alt",
         "super"
       ],
       "cost": 0,
@@ -58,6 +59,7 @@
       ],
       "cancels": [
         "special",
+        "special_alt",
         "super"
       ],
       "cost": 0,
@@ -86,6 +88,7 @@
       ],
       "cancels": [
         "special",
+        "special_alt",
         "super"
       ],
       "cost": 0,
@@ -128,9 +131,9 @@
       "hitstop": 11,
       "push": 1600,
       "hitbox": [
-        12,
+        74,
         -75,
-        190,
+        128,
         48
       ],
       "cancel_window": [
@@ -143,13 +146,14 @@
       "cost": 0,
       "level": "mid",
       "kind": "strike",
-      "travel": 0
+      "travel": 0,
+      "name": "银潮横扫"
     },
     "super": {
       "startup": 12,
       "active": 7,
       "recovery": 42,
-      "damage": 240,
+      "damage": 218,
       "hitstun": 30,
       "blockstun": 12,
       "hitstop": 11,
@@ -168,7 +172,13 @@
       "cost": 1000,
       "level": "mid",
       "kind": "strike",
-      "travel": 0
+      "travel": 0,
+      "name": "断潮刃波",
+      "wave": [
+        1450,
+        19
+      ],
+      "ground_only": true
     },
     "throw": {
       "startup": 3,
@@ -194,6 +204,36 @@
       "level": "throw",
       "kind": "throw",
       "travel": 0
+    },
+    "special_alt": {
+      "startup": 13,
+      "active": 4,
+      "recovery": 31,
+      "damage": 103,
+      "hitstun": 20,
+      "blockstun": 10,
+      "hitstop": 8,
+      "push": 1750,
+      "hitbox": [
+        43,
+        -84,
+        113,
+        49
+      ],
+      "cancel_window": [
+        0,
+        0
+      ],
+      "cancels": [],
+      "cost": 0,
+      "level": "mid",
+      "kind": "strike",
+      "travel": -110,
+      "name": "退潮回钩",
+      "ground_only": true
     }
-  }
+  },
+  "weapon": "长柄钩刃",
+  "strength": "长距离牵制",
+  "weakness": "贴身有空档，收招慢"
 }

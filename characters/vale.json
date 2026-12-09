@@ -32,6 +32,7 @@
         "b",
         "c",
         "special",
+        "special_alt",
         "super"
       ],
       "cost": 0,
@@ -60,6 +61,7 @@
       ],
       "cancels": [
         "special",
+        "special_alt",
         "super"
       ],
       "cost": 0,
@@ -88,6 +90,7 @@
       ],
       "cancels": [
         "special",
+        "special_alt",
         "super"
       ],
       "cost": 0,
@@ -121,9 +124,9 @@
       "travel": 0
     },
     "special": {
-      "startup": 7,
-      "active": 5,
-      "recovery": 24,
+      "startup": 9,
+      "active": 10,
+      "recovery": 25,
       "damage": 98,
       "hitstun": 30,
       "blockstun": 12,
@@ -145,7 +148,9 @@
       "cost": 0,
       "level": "mid",
       "kind": "strike",
-      "travel": 520
+      "travel": 520,
+      "name": "回潮旋斩",
+      "spin": true
     },
     "super": {
       "startup": 6,
@@ -170,7 +175,8 @@
       "cost": 1000,
       "level": "mid",
       "kind": "strike",
-      "travel": 0
+      "travel": 0,
+      "name": "潮线连斩"
     },
     "throw": {
       "startup": 3,
@@ -196,6 +202,36 @@
       "level": "throw",
       "kind": "throw",
       "travel": 0
+    },
+    "special_alt": {
+      "startup": 12,
+      "active": 4,
+      "recovery": 30,
+      "damage": 72,
+      "hitstun": 20,
+      "blockstun": 10,
+      "hitstop": 8,
+      "push": 1750,
+      "hitbox": [
+        16,
+        -32,
+        68,
+        28
+      ],
+      "cancel_window": [
+        0,
+        0
+      ],
+      "cancels": [],
+      "cost": 0,
+      "level": "low",
+      "kind": "strike",
+      "travel": 290,
+      "name": "贴地滑刃",
+      "ground_only": true
     }
-  }
+  },
+  "weapon": "双短刃",
+  "strength": "快速近身压制",
+  "weakness": "距离短，单次伤害低"
 }

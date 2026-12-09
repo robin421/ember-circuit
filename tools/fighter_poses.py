@@ -104,6 +104,21 @@ def animate_character(ch, clips):
     clips["super"] = [guard, interpolate(guard, coil, 0.68), coil,
                       interpolate(coil, strike, 0.66), strike, release,
                       interpolate(release, strike, 0.28), interpolate(release, guard, 0.73)]
+    alternate = {
+        "cinder": construct((23, 21, (-14, 18), (48, 78), (-31, 46), (34, -27))),
+        "vale": construct((59, 52, (-35, 9), (-126, 35), (-83, 9), (34, -51)), hipx=11),
+        "atlas": construct((39, 34, (-42, -11), (-32, -6), (-33, 47), (30, -38))),
+        "nox": construct((-23, 16, (-13, 9), (-78, 115), (-25, 44), (28, -32)), hipx=-7),
+    }[ch]
+    brace = {
+        "cinder": construct((-4, 19, (-50, 125), (21, 64), (-25, 48), (34, -24))),
+        "vale": construct((33, 42, (-56, 108), (-93, 55), (-58, 101), (49, -64))),
+        "atlas": construct((-13, 12, (73, 18), (77, 31), (-26, 38), (35, -26))),
+        "nox": construct((-24, 9, (3, 99), (-74, 141), (-24, 29), (31, -21))),
+    }[ch]
+    clips["special_alt"] = [guard, brace, interpolate(brace, alternate, 0.42),
+                            alternate, interpolate(alternate, guard, 0.22),
+                            interpolate(alternate, guard, 0.56), interpolate(alternate, guard, 0.83), guard]
 
     # Air attacks get their own lower body and attack angles.
     for name in ("a", "b", "c", "d", "special", "super"):

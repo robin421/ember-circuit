@@ -30,6 +30,7 @@
       ],
       "cancels": [
         "special",
+        "special_alt",
         "super"
       ],
       "cost": 0,
@@ -58,6 +59,7 @@
       ],
       "cancels": [
         "special",
+        "special_alt",
         "super"
       ],
       "cost": 0,
@@ -86,6 +88,7 @@
       ],
       "cancels": [
         "special",
+        "special_alt",
         "super"
       ],
       "cost": 0,
@@ -128,10 +131,10 @@
       "hitstop": 11,
       "push": 1600,
       "hitbox": [
-        12,
-        -75,
-        115,
-        48
+        8,
+        -137,
+        72,
+        105
       ],
       "cancel_window": [
         10,
@@ -143,7 +146,11 @@
       "cost": 0,
       "level": "mid",
       "kind": "strike",
-      "travel": 0
+      "travel": 0,
+      "name": "升炉斧",
+      "launch": 950,
+      "self_lift": 540,
+      "ground_only": true
     },
     "super": {
       "startup": 7,
@@ -168,7 +175,8 @@
       "cost": 1000,
       "level": "mid",
       "kind": "strike",
-      "travel": 0
+      "travel": 0,
+      "name": "熔炉重斩"
     },
     "throw": {
       "startup": 3,
@@ -194,6 +202,40 @@
       "level": "throw",
       "kind": "throw",
       "travel": 0
+    },
+    "special_alt": {
+      "startup": 8,
+      "active": 3,
+      "recovery": 26,
+      "damage": 112,
+      "hitstun": 20,
+      "blockstun": 10,
+      "hitstop": 8,
+      "push": 1750,
+      "hitbox": [
+        22,
+        -78,
+        68,
+        48
+      ],
+      "cancel_window": [
+        0,
+        0
+      ],
+      "cancels": [],
+      "cost": 0,
+      "level": "mid",
+      "kind": "strike",
+      "travel": 0,
+      "name": "炉门反击",
+      "guard_window": [
+        3,
+        5
+      ],
+      "ground_only": true
     }
-  }
+  },
+  "weapon": "盾斧",
+  "strength": "盾反接斧击",
+  "weakness": "盾反怕低段和投技"
 }

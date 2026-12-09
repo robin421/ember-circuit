@@ -7,17 +7,20 @@ var events: Array = []
 
 func _init(ids: Array = ["cinder","vale"], options: Dictionary = {}) -> void:
 	var fighters: Array = []
+	var spawn: Array = options.get("spawn", [350, 610])
 	for i in range(2):
 		var definition = JSON.parse_string(FileAccess.get_file_as_string("res://characters/%s.json" % ids[i]))
 		data.append(definition)
-		fighters.append({"id":ids[i],"x":(350+i*260)*SCALE,"y":0,"vy":0,"facing":1 if i==0 else -1,"hp":int(definition.health),"meter":3000 if options.get("training",false) else 0,"state":"idle","move":"","move_frame":0,"hit":false,"confirmed":false,"stun":0,"combo":0,"previous_buttons":0,"pressed":0,"jump_pressed":false,"jump_start":0,"vx":0,"action_timer":0,"invulnerable":0,"burst":0,"throw_immune":0,"throw_attacker":-1,"throw_damage":0,"last_forward":-99,"was_forward":false,"run":false,"input":{"x":0,"y":0,"buttons":0},"history":[],"command":{}})
-	state = {"version":2,"training":options.get("training",false),"idle_reset":0,"tick":0,"time":99*60,"hitstop":0,"winner":-1,"over":false,"fighters":fighters}
+		fighters.append({"id":ids[i],"x":int(spawn[i])*SCALE,"y":0,"vy":0,"facing":1 if i==0 else -1,"hp":int(definition.health),"meter":3000 if options.get("training",false) else 0,"state":"idle","move":"","move_frame":0,"hit":false,"confirmed":false,"stun":0,"combo":0,"previous_buttons":0,"pressed":0,"jump_pressed":false,"jump_start":0,"vx":0,"action_timer":0,"invulnerable":0,"burst":0,"throw_immune":0,"throw_attacker":-1,"throw_damage":0,"last_forward":-99,"was_forward":false,"run":false,"input":{"x":0,"y":0,"buttons":0},"history":[],"command":{}})
+	state = {"version":3,"training":options.get("training",false),"refill_meter":options.get("refill_meter",true),"idle_reset":0,"tick":0,"time":99*60,"hitstop":0,"winner":-1,"over":false,"fighters":fighters,"waves":[]}
 
 func snapshot() -> Dictionary:
 	return state.duplicate(true)
 
 func restore(value: Dictionary) -> void:
 	state = _normalize(value)
+	if not state.has("waves"):
+		state.waves = []
 	data.clear()
 	for f in state.fighters:
 		data.append(JSON.parse_string(FileAccess.get_file_as_string("res://characters/%s.json" % f.id)))
@@ -58,6 +61,12 @@ func step(inputs: Array) -> void:
 		var b: Dictionary = state.fighters[1-i]
 		if a.state == "attack" and not a.hit:
 			var m: Dictionary = data[i].moves[a.move]
+			if m.has("wave"):
+				if a.move_frame == int(m.startup) + 1:
+					a.hit = true
+					state.waves.append({"i":i,"move":a.move,"x":int(a.x)+3400*int(a.facing),"y":int(a.y)-6000,"vx":int(m.wave[0])*int(a.facing),"life":int(m.wave[1])})
+					events.append({"type":"wave_release","target":i,"move":a.move})
+				continue
 			if a.move_frame > m.startup and a.move_frame <= m.startup + m.active:
 				var kind: String = m.get("kind", "strike")
 				if kind in ["throw","command_throw"]:
@@ -65,9 +74,9 @@ func step(inputs: Array) -> void:
 						contacts.append({"attacker":i,"blocked":false,"move":a.move,"facing":a.facing,"kind":kind})
 					continue
 				if b.invulnerable == 0 and b.state not in ["thrown","down"] and hitbox(i).intersects(hurtbox(1-i)):
-					var guarding: bool = b.state in ["idle","walk","crouch","block"] and b.y == 0 and b.input.x == -b.facing
-					guarding = guarding and (m.level != "low" or b.input.y > 0) and (m.level != "overhead" or b.input.y <= 0)
-					contacts.append({"attacker":i,"blocked":guarding,"move":a.move,"facing":a.facing,"counter":b.state == "attack"})
+					var guarding := _guarding(b, m.level, -int(b.facing))
+					contacts.append({"attacker":i,"blocked":guarding,"move":a.move,"facing":a.facing,"counter":b.state == "attack","shield":m.level == "mid" and _shield_active(1-i),"punish":_in_recovery(1-i)})
+	var wave_contacts := _step_waves()
 	if contacts.size() == 2 and contacts[0].get("kind", "strike") == "throw" and contacts[1].get("kind", "strike") == "throw":
 		for f in state.fighters:
 			f.state = "idle"
@@ -78,12 +87,15 @@ func step(inputs: Array) -> void:
 	else:
 		for contact in contacts:
 			_resolve(contact)
+	for contact in wave_contacts:
+		_resolve(contact)
 	for f in state.fighters:
 		f.x = clampi(int(f.x), 50*SCALE, 910*SCALE)
 	if state.get("training",false):
 		var neutral: bool = true
 		for f in state.fighters:
-			f.meter = 3000
+			if state.get("refill_meter",true):
+				f.meter = 3000
 			if f.state in ["attack","hit","block","down","thrown"]: neutral = false
 		state.idle_reset = int(state.idle_reset)+1 if neutral else 0
 		if state.idle_reset >= 90 or state.fighters[0].hp<=0 or state.fighters[1].hp<=0:
@@ -157,6 +169,10 @@ func _update(i: int) -> void:
 	if f.state == "attack":
 		f.move_frame += 1
 		var current: Dictionary = data[i].moves[f.move]
+		if f.y == 0 and current.has("self_lift") and f.move_frame == int(current.startup) + 1:
+			f.y = -1
+			f.vy = -int(current.self_lift)
+			f.vx = int(f.facing) * 125
 		if f.y == 0 and f.move_frame <= current.startup + current.active:
 			f.x += int(current.get("travel",0))*int(f.facing)
 		var old: Dictionary = data[i].moves[f.move]
@@ -190,7 +206,7 @@ func _update(i: int) -> void:
 		if permitted and command.move == "c" and f.input.x == f.facing and f.y == 0 and absi(int(f.x-opponent.x)) <= int(data[i].get("throw_range",62))*SCALE:
 			command.move = "throw"
 		var m: Dictionary = data[i].moves[command.move]
-		if m.get("kind","strike") in ["throw","command_throw"] and f.y < 0: permitted = false
+		if f.y < 0 and (m.get("ground_only",false) or m.get("kind","strike") in ["throw","command_throw"]): permitted = false
 		if permitted and f.meter >= m.cost:
 			f.meter -= int(m.cost)
 			f.state = "attack"
@@ -199,6 +215,7 @@ func _update(i: int) -> void:
 			f.hit = false
 			f.confirmed = false
 			f.command = {}
+			events.append({"type":"move_start","target":i,"move":f.move})
 	if f.state == "attack":
 		return
 	var forward: bool = f.input.x == f.facing
@@ -238,11 +255,59 @@ func _pushboxes() -> void:
 		if a.x > 91000:
 			b.x -= a.x-91000
 
+func _shield_active(index: int) -> bool:
+	var fighter: Dictionary = state.fighters[index]
+	if fighter.state != "attack" or fighter.y != 0:
+		return false
+	var window: Array = data[index].moves[fighter.move].get("guard_window", [])
+	return not window.is_empty() and fighter.move_frame >= window[0] and fighter.move_frame <= window[1]
+
+func _guarding(fighter: Dictionary, level: String, incoming: int) -> bool:
+	return fighter.state in ["idle","walk","crouch","block"] and fighter.y == 0 and fighter.input.x == incoming \
+		and (level != "low" or fighter.input.y > 0) and (level != "overhead" or fighter.input.y <= 0)
+
+func wave_box(wave: Dictionary) -> Rect2:
+	return Rect2(float(wave.x)/SCALE-27,420+float(wave.y)/SCALE-20,54,40)
+
+func _step_waves() -> Array:
+	var contacts: Array = []
+	var remaining: Array = []
+	for wave in state.waves:
+		wave.x += wave.vx
+		wave.life -= 1
+		if wave.x < 2000 or wave.x > 94000:
+			continue
+		var target: int = 1 - int(wave.i)
+		var defender: Dictionary = state.fighters[target]
+		var direction := signi(int(wave.vx))
+		if defender.invulnerable == 0 and defender.state not in ["down","thrown"] and wave_box(wave).intersects(hurtbox(target)):
+			contacts.append({"attacker":wave.i,"move":wave.move,"facing":direction,"blocked":_guarding(defender,"mid",direction),
+				"shield":_shield_active(target),"projectile":true,"counter":defender.state=="attack","punish":_in_recovery(target)})
+			continue
+		if wave.life > 0:
+			remaining.append(wave)
+	state.waves = remaining
+	return contacts
+
+func _in_recovery(index: int) -> bool:
+	var fighter: Dictionary = state.fighters[index]
+	if fighter.state != "attack":
+		return false
+	var move: Dictionary = data[index].moves[fighter.move]
+	return fighter.move_frame > move.startup + move.active
+
 func _resolve(contact: Dictionary) -> void:
 	var i: int = contact.attacker
 	var a: Dictionary = state.fighters[i]
 	var b: Dictionary = state.fighters[1-i]
 	var m: Dictionary = data[i].moves[contact.move]
+	if contact.get("shield", false):
+		if not contact.get("projectile", false):
+			a.hit = true
+			a.confirmed = false
+		state.hitstop = maxi(int(state.hitstop), 5)
+		events.append({"type":"shield","target":1-i,"move":contact.move})
+		return
 	if contact.get("kind", "strike") in ["throw","command_throw"]:
 		# Captured contacts are resolved in a dedicated branch, without guard or strike invulnerability.
 		if a.state != "attack" or b.state in ["thrown","down"]: return
@@ -258,11 +323,12 @@ func _resolve(contact: Dictionary) -> void:
 		if contact.kind == "command_throw":
 			b.hp = maxi(0,int(b.hp)-int(m.damage))
 			state.hitstop = int(m.hitstop)
-			events.append({"type":"hit","target":1-i,"damage":m.damage})
+			events.append({"type":"hit","target":1-i,"damage":m.damage,"move":contact.move,"level":m.level})
 		a.meter = mini(3000,int(a.meter)+100)
 		return
-	a.hit = true
-	a.confirmed = true
+	if not contact.get("projectile", false):
+		a.hit = true
+		a.confirmed = true
 	var damage: int = 0 if contact.blocked else maxi(10, int(m.damage)*(100-mini(int(b.combo)*10,60))/100)
 	if a.burst > 0: damage = damage * 120 / 100
 	var counter: bool = not contact.blocked and contact.get("counter", false)
@@ -277,10 +343,14 @@ func _resolve(contact: Dictionary) -> void:
 	b.x += int(m.push)*int(contact.facing)
 	if not contact.blocked:
 		b.combo += 1
+		if m.has("launch"):
+			b.y = mini(-1,int(b.y))
+			b.vy = -int(m.launch)
+			b.vx = int(contact.facing) * 145
 	a.meter = mini(3000,int(a.meter)+120)
 	b.meter = mini(3000,int(b.meter)+70)
 	state.hitstop = maxi(int(state.hitstop),int(m.hitstop))
-	events.append({"type":"block" if contact.blocked else "hit","target":1-i,"damage":damage,"counter":counter})
+	events.append({"type":"block" if contact.blocked else "hit","target":1-i,"damage":damage,"counter":counter,"move":contact.move,"level":m.level,"punish":contact.get("punish",false)})
 
 func hurtbox(i: int) -> Rect2:
 	var f: Dictionary = state.fighters[i]
@@ -293,6 +363,8 @@ func hitbox(i: int) -> Rect2:
 	if f.state != "attack":
 		return Rect2()
 	var m: Dictionary = data[i].moves[f.move]
+	if m.has("wave"):
+		return Rect2()
 	if f.move_frame <= m.startup or f.move_frame > m.startup+m.active:
 		return Rect2()
 	var box: Array = m.hitbox

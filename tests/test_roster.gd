@@ -19,7 +19,7 @@ func _initialize() -> void:
 				var longest_stun := 0
 				var stun_run := [0,0]
 				while not g.state.over and count<9000:
-					var inputs := [AI.input_for(g.state,0,difficulty),AI.input_for(g.state,1,difficulty)]
+					var inputs := [AI.input_for(g.state,0,difficulty,g.data),AI.input_for(g.state,1,difficulty,g.data)]
 					g.step(inputs)
 					if count==300: restored.restore(JSON.parse_string(JSON.stringify(g.snapshot())))
 					elif count>300:

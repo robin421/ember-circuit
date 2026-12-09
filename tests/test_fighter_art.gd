@@ -4,8 +4,8 @@ const Combat = preload("res://core/combat.gd")
 const Main = preload("res://scenes/main.tscn")
 const FighterArt = preload("res://ui/fighter_art.gd")
 const ROSTER = ["cinder", "vale", "atlas", "nox"]
-const FIRST_ACTIVE_POSE = {"a": 2, "b": 2, "c": 2, "d": 2, "special": 3, "super": 4, "throw": 2}
-const FIRST_RECOVERY_POSE = {"a": 4, "b": 4, "c": 5, "d": 5, "special": 5, "super": 7, "throw": 4}
+const FIRST_ACTIVE_POSE = {"a": 2, "b": 2, "c": 2, "d": 2, "special": 3, "special_alt": 3, "super": 4, "throw": 2}
+const FIRST_RECOVERY_POSE = {"a": 4, "b": 4, "c": 5, "d": 5, "special": 5, "special_alt": 5, "super": 7, "throw": 4}
 var failures := 0
 
 func _initialize() -> void:
@@ -76,7 +76,7 @@ func _check_move_phases(art, id: String, airborne: bool) -> void:
 	for key in moves:
 		fighter.move = key
 		var move: Dictionary = moves[key]
-		if airborne and move.get("kind", "strike") != "strike":
+		if airborne and (move.get("kind", "strike") != "strike" or move.get("ground_only", false)):
 			continue
 		var clip: String = "air_" + key if airborne else key
 		var start: int = clips[clip][0]
@@ -134,7 +134,7 @@ func _check_selection() -> void:
 	var main = Main.instantiate()
 	root.add_child(main)
 	main.set_physics_process(false)
-	for key in [KEY_DOWN, KEY_ENTER, KEY_RIGHT, KEY_RIGHT, KEY_ENTER, KEY_RIGHT, KEY_RIGHT]:
+	for key in [KEY_DOWN, KEY_DOWN, KEY_ENTER, KEY_RIGHT, KEY_RIGHT, KEY_ENTER, KEY_RIGHT, KEY_RIGHT]:
 		_press(main, key)
 	_require(main.screen == "select" and main.selecting_player == 1, "local mode reaches P2 selection")
 	_press(main, KEY_F4)

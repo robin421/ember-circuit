@@ -3,7 +3,7 @@ extends RefCounted
 # The poses in each attack clip are ordered startup, active, recovery.
 const ATTACK_POSES := {
 	"a": [2, 2], "b": [2, 2], "c": [2, 3], "d": [2, 3],
-	"special": [3, 2], "super": [4, 3], "throw": [2, 2],
+	"special": [3, 2], "special_alt": [3, 2], "super": [4, 3], "throw": [2, 2],
 }
 const PORTRAITS := "res://assets/portraits.png"
 const IDLE_TICKS := {"cinder": 8, "vale": 6, "atlas": 13, "nox": 11}
@@ -24,6 +24,12 @@ func _init(roster: Array) -> void:
 
 func idle_pose(id: String, tick: int) -> int:
 	return _loop(id, "idle", tick, IDLE_TICKS[id])
+
+func preview_pose(id: String, tick: int) -> int:
+	var cycle := tick % 96
+	if cycle < 32:
+		return idle_pose(id, tick)
+	return _pose(id, "special_alt", mini((cycle - 32) / 7, 7))
 
 func combat_pose(fighter: Dictionary, moves: Dictionary, tick: int, landing_frame: int = -1) -> int:
 	var id: String = fighter.id
@@ -103,6 +109,24 @@ func draw_special(canvas: CanvasItem, fighter: Dictionary, move: Dictionary, box
 	var power := 1.0 if fighter.move == "super" else 0.65
 	var sweep := box.size.y * power
 	var colour: Color = ACCENTS[fighter.id]
+	if move.has("launch"):
+		var foot := Vector2(float(fighter.x)/100.0,420+float(fighter.y)/100.0)+shake
+		_slash(canvas,foot+Vector2(16*facing,-22),foot+Vector2(96*facing,-172),
+			Vector2(76*facing,-25),Color("ff985c"),26)
+		_slash(canvas,foot+Vector2(8*facing,-41),foot+Vector2(73*facing,-163),
+			Vector2(47*facing,-11),Color("fff0bd"),9)
+		return
+	if move.get("spin",false):
+		var phase := float(fighter.move_frame-int(move.startup)-1)/float(move.active)
+		var orbit := Vector2(float(fighter.x)/100.0,420+float(fighter.y)/100.0-77)+shake
+		for trail in range(2):
+			var path := PackedVector2Array()
+			for point in range(19):
+				var angle := phase*TAU+float(trail)*PI-float(point)*0.20
+				path.append(orbit+Vector2(cos(angle)*102*facing,sin(angle)*30+float(trail)*12))
+			canvas.draw_polyline(path,Color(colour,0.70-float(trail)*0.25),9.0-float(trail)*3.0)
+			canvas.draw_polyline(path,Color("e4fffc"),2.0)
+		return
 	var tip := Vector2(far_x, center.y - sweep * 0.17)
 	canvas.draw_colored_polygon(PackedVector2Array([
 		Vector2(near_x, center.y + sweep * 0.34),
@@ -110,6 +134,28 @@ func draw_special(canvas: CanvasItem, fighter: Dictionary, move: Dictionary, box
 		tip, Vector2(lerpf(near_x, far_x, 0.66), center.y + sweep * 0.32),
 	]), Color(colour, 0.78))
 	canvas.draw_line(Vector2(lerpf(near_x, far_x, 0.33), center.y + sweep * 0.18), tip, Color("fff1d4"), 2.0)
+
+func _slash(canvas: CanvasItem, from: Vector2, to: Vector2, curve: Vector2, colour: Color, width: float) -> void:
+	var path := PackedVector2Array()
+	for index in range(13):
+		var progress := float(index)/12.0
+		path.append(from.lerp(to,progress)+curve*sin(progress*PI))
+	for index in range(1,path.size()):
+		canvas.draw_line(path[index-1],path[index],colour,lerpf(width,2.0,float(index)/float(path.size())))
+
+func draw_wave(canvas: CanvasItem, wave: Dictionary, shake: Vector2, tick: int) -> void:
+	var center := Vector2(float(wave.x)/100.0,420+float(wave.y)/100.0)+shake
+	var facing := signi(int(wave.vx))
+	var pulse := sin(float(tick)*0.43)*4.0
+	_slash(canvas,center-Vector2(66*facing,16),center+Vector2(30*facing,13),
+		Vector2(24*facing,-28-pulse),Color("a950df75"),24)
+	_slash(canvas,center+Vector2(-22*facing,-38),center+Vector2(-16*facing,38),
+		Vector2((37+pulse)*facing,0),Color("ef83ee"),20)
+	_slash(canvas,center+Vector2(-17*facing,-31),center+Vector2(-12*facing,30),
+		Vector2((29+pulse)*facing,0),Color("fff0ff"),6)
+	for index in range(7):
+		var drift: int = (tick*5+index*19)%84
+		canvas.draw_rect(Rect2(center.x-float(drift*facing),center.y+sin(float(index))*28,4,2),Color("d58bea"))
 
 func draw_pose(canvas: CanvasItem, id: String, position: Vector2, facing: int, index: int, tint: Color = Color.WHITE, zoom: float = 1.0) -> void:
 	var sheet: Dictionary = sheets[id]
@@ -119,6 +165,46 @@ func draw_pose(canvas: CanvasItem, id: String, position: Vector2, facing: int, i
 	var destination := Rect2(Vector2(-size.x / 2.0, -float(sheet.frame_feet[index])), size)
 	canvas.draw_set_transform(position, 0.0, Vector2(zoom * facing, zoom))
 	canvas.draw_texture_rect_region(textures[id], destination, source, tint)
+	canvas.draw_set_transform(Vector2.ZERO)
+	if not sheet.has("frame_grips"):
+		return
+	var grip: Array = sheet.frame_grips[index]
+	_draw_weapon(canvas, id, grip[0], position, facing, zoom, destination.position)
+	if id in ["vale", "cinder"]:
+		_draw_weapon(canvas, "shield" if id == "cinder" else id, grip[1], position, facing, zoom, destination.position)
+
+func _draw_weapon(canvas: CanvasItem, id: String, grip: Array, origin: Vector2, facing: int, zoom: float, offset: Vector2) -> void:
+	var pos := (offset + Vector2(float(grip[0]),float(grip[1]))) * zoom
+	pos.x *= facing
+	canvas.draw_set_transform(origin + pos, deg_to_rad(float(grip[2])) * facing, Vector2(zoom * facing, zoom))
+	var edge := Color("d4e6e7")
+	var metal := Color("577582")
+	match id:
+		"cinder":
+			canvas.draw_line(Vector2(-22,0), Vector2(40,0), Color("171d24"), 9)
+			canvas.draw_line(Vector2(-21,-1), Vector2(37,-1), Color("cc8b50"), 4)
+			canvas.draw_colored_polygon(PackedVector2Array([Vector2(21,-6),Vector2(35,-22),Vector2(56,-18),Vector2(55,3),Vector2(39,11)]), metal)
+			canvas.draw_line(Vector2(56,-18), Vector2(55,3), edge, 5)
+		"shield":
+			canvas.draw_colored_polygon(PackedVector2Array([Vector2(-11,-16),Vector2(19,-19),Vector2(32,-3),Vector2(20,16),Vector2(-13,12)]), Color("2a333e"))
+			canvas.draw_colored_polygon(PackedVector2Array([Vector2(-7,-10),Vector2(18,-14),Vector2(25,-3),Vector2(18,10),Vector2(-8,8)]), Color("b96737"))
+			canvas.draw_line(Vector2(18,-14), Vector2(25,-3), edge, 3)
+		"vale":
+			canvas.draw_line(Vector2(-13,0),Vector2(10,0),Color("142a31"),8)
+			canvas.draw_colored_polygon(PackedVector2Array([Vector2(8,-6),Vector2(38,-4),Vector2(53,-10),Vector2(41,6),Vector2(12,7)]), edge)
+			canvas.draw_line(Vector2(18,1),Vector2(40,1),Color("4db3b7"),3)
+		"atlas":
+			canvas.draw_line(Vector2(-33,0),Vector2(66,0),Color("16212a"),12)
+			canvas.draw_line(Vector2(-29,-2),Vector2(62,-2),metal,5)
+			canvas.draw_rect(Rect2(48,-24,40,48),Color("151c24"))
+			canvas.draw_rect(Rect2(51,-21,34,42),metal)
+			canvas.draw_rect(Rect2(53,-21,8,42),Color("e99251"))
+			canvas.draw_line(Vector2(84,-19),Vector2(84,19),edge,4)
+		"nox":
+			canvas.draw_line(Vector2(-48,0),Vector2(86,0),Color("131923"),9)
+			canvas.draw_line(Vector2(-48,-2),Vector2(87,-2),Color("9b78b0"),3)
+			canvas.draw_colored_polygon(PackedVector2Array([Vector2(74,2),Vector2(88,-13),Vector2(114,-12),Vector2(103,5),Vector2(89,14),Vector2(92,0)]), edge)
+			canvas.draw_line(Vector2(88,-13),Vector2(111,-12),Color("ef87d6"),3)
 	canvas.draw_set_transform(Vector2.ZERO)
 
 func _loop(id: String, clip: String, tick: int, delay: int) -> int:

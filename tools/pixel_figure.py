@@ -303,7 +303,12 @@ def draw_figure(pose, palette, ch):
     stroke(add(head, (4, 3)), add(head, (9, 4)), 1.6, 1.1, "eye", shade=False)
     arm("front", 1.0)
     outline(buf)
-    return to_image(buf)
+    grips = []
+    for side in ("front", "back"):
+        _, elbow, wrist = fig.joints[side + "arm"]
+        a, b = project(wrist), project(elbow)
+        grips.append([round(a[0]), round(a[1]), round(math.degrees(math.atan2(a[1]-b[1], a[0]-b[0])))])
+    return to_image(buf), grips
 
 
 # ---------------------------------------------------------------------- poses
@@ -487,11 +492,13 @@ def main():
         W, H = COLS * CELL_W, rows * CELL_H
         canvas = bytearray(W * H * 4)
         frame_feet = []
+        frame_grips = []
         for name, poses in clips:
             index[name] = [len(frame_feet), len(poses)]
             for pose in poses:
                 i = len(frame_feet)
-                frame = draw_figure(pose, PALETTES[ch], ch)
+                frame, grips = draw_figure(pose, PALETTES[ch], ch)
+                frame_grips.append(grips)
                 fx, fy = (i % COLS) * CELL_W, (i // COLS) * CELL_H
                 last_pixel = next(pixel for pixel in range(len(frame) - 1, -1, -1) if frame[pixel][3])
                 frame_feet.append(last_pixel // CELL_W + 1)
@@ -503,7 +510,7 @@ def main():
         png(ASSETS / f"{ch}.png", W, H, canvas)
         (ASSETS / f"{ch}.json").write_text(json.dumps({
             "character": ch, "cell": [CELL_W, CELL_H], "cols": COLS, "rows": rows,
-            "feet": FEET_Y, "frame_feet": frame_feet, "frame_count": count, "clips": index,
+            "feet": FEET_Y, "frame_feet": frame_feet, "frame_grips": frame_grips, "frame_count": count, "clips": index,
             "source": "procedural original pixel art (tools/pixel_figure.py)",
         }, indent=2) + "\n")
         print(ch, "frames", count, "sheet", W, "x", H)

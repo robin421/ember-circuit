@@ -139,7 +139,7 @@ func _initialize() -> void:
 	g.step([neutral(),{"buttons":3}])
 	check(g.state.fighters[1].action_timer<=8,"v02 AB quick recovery")
 	g = Combat.new(["atlas","nox"])
-	check(g.data[0].moves.special.kind=="command_throw" and g.data[1].moves.special.hitbox[2]>=190,"v02 grappler and zoner distinct move archetypes")
+	check(g.data[0].moves.special.kind=="command_throw" and g.data[1].moves.special.hitbox[0]+g.data[1].moves.special.hitbox[2]>=190,"v02 grappler and zoner distinct move archetypes")
 	g.state.fighters[0].x=40000
 	g.state.fighters[1].x=45000
 	for input in [{"y":1},{"x":1,"y":1},{"x":1,"buttons":1}]: g.step([input,{"x":1}])

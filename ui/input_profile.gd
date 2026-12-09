@@ -1,6 +1,6 @@
 extends RefCounted
 var bindings: Array = [[KEY_A,KEY_D,KEY_W,KEY_S,KEY_J,KEY_K,KEY_U,KEY_I],[KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN,KEY_KP_1,KEY_KP_2,KEY_KP_4,KEY_KP_5]]
-const LABELS = ["LEFT","RIGHT","JUMP","CROUCH","A / LIGHT","B / LOW","C / HEAVY","D / OVERHEAD"]
+const LABELS = ["左移","右移","跳跃","蹲下","轻击","低击","重击","上段"]
 func sample(p: int) -> Dictionary:
 	var keys: Array = bindings[p]
 	var x := int(Input.is_physical_key_pressed(keys[1]))-int(Input.is_physical_key_pressed(keys[0]))
@@ -34,3 +34,6 @@ func load_profile(path: String) -> void:
 		for key in row:
 			if not (key is float or key is int) or key<=0: return
 	bindings=value
+
+func key_label(player_index: int, action_index: int) -> String:
+	return OS.get_keycode_string(int(bindings[player_index][action_index]))

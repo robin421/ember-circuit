@@ -1,7 +1,7 @@
 extends RefCounted
 # Reproducible decisions: no hidden timers/RNG, all choices derive from snapshot.
 # Difficulty controls reaction cadence, defense discipline and conversion attempts.
-static func input_for(state: Dictionary, index: int, difficulty: int = 1) -> Dictionary:
+static func input_for(state: Dictionary, index: int, difficulty: int = 1, definitions: Array = []) -> Dictionary:
 	var f: Dictionary = state.fighters[index]
 	var foe: Dictionary = state.fighters[1-index]
 	var distance := absi(int(f.x-foe.x))
@@ -19,7 +19,8 @@ static func input_for(state: Dictionary, index: int, difficulty: int = 1) -> Dic
 	# Guard is not omniscient: reaction delay and periodic mistakes are deliberate.
 	if foe.state == "attack" and int(foe.move_frame)>[10,6,3][clampi(difficulty,0,2)] and distance<16000 and tick%100 < 55+difficulty*15:
 		x = -int(f.facing)
-		y = 1 if foe.move=="b" else 0
+		var level: String = definitions[1-index].moves[foe.move].level if not definitions.is_empty() else ("low" if foe.move=="b" else "mid")
+		y = 1 if level=="low" else 0
 		return {"x":x,"y":y,"buttons":0}
 	if f.id=="nox" and distance<9000:
 		x = -int(f.facing)
@@ -36,7 +37,12 @@ static func input_for(state: Dictionary, index: int, difficulty: int = 1) -> Dic
 	if difficulty>0 and cycle<6 and distance<desired+6000:
 		y = 1 if cycle%3<2 else 0
 		x = 0 if cycle%3==0 else int(f.facing)
-		buttons = (4 if f.meter>=1000 else 1) if cycle==5 else 0
+		buttons = (4 if (f.id=="vale" or f.id=="atlas" or f.id=="nox") and (tick / 90) % 2 == 1 else 1) if cycle==5 else 0
+	if difficulty > 0 and f.meter >= 1000 and distance < desired + 3000 and tick % 270 < 12:
+		var super_tick := tick % 270
+		y = 1 if super_tick % 3 < 2 else 0
+		x = 0 if super_tick % 3 == 0 else int(f.facing)
+		buttons = 4 if super_tick == 11 else 0
 	if difficulty>0 and f.state=="attack" and f.confirmed and f.move in ["a","b","c"]:
 		var phase := int(state.hitstop)%3
 		y = 1 if phase>0 else 0

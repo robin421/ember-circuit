@@ -11,7 +11,7 @@ static func sample(f: Dictionary, raw: Dictionary, tick: int) -> void:
 	var relative := x * int(f.facing)
 	var direction := 5 + relative - y * 3
 	f.history.append({"t":tick,"d":direction,"b":buttons})
-	while f.history.size() > 30:
+	while f.history.size() > 45:
 		f.history.pop_front()
 	if pressed != 0:
 		var move := ""
@@ -22,7 +22,7 @@ static func sample(f: Dictionary, raw: Dictionary, tick: int) -> void:
 		elif pressed & 4 and motion(f.history, [2,3,6,2,3,6]):
 			move = "super"
 		elif pressed & 5 and motion(f.history, [2,3,6]):
-			move = "special"
+			move = "special_alt" if pressed & 4 else "special"
 		else:
 			for i in range(4):
 				if pressed & (1 << i):

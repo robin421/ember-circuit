@@ -30,6 +30,7 @@
       ],
       "cancels": [
         "special",
+        "special_alt",
         "super"
       ],
       "cost": 0,
@@ -58,6 +59,7 @@
       ],
       "cancels": [
         "special",
+        "special_alt",
         "super"
       ],
       "cost": 0,
@@ -86,6 +88,7 @@
       ],
       "cancels": [
         "special",
+        "special_alt",
         "super"
       ],
       "cost": 0,
@@ -143,10 +146,11 @@
       "cost": 0,
       "level": "mid",
       "kind": "command_throw",
-      "travel": 0
+      "travel": 0,
+      "name": "吊臂擒拿"
     },
     "super": {
-      "startup": 5,
+      "startup": 12,
       "active": 2,
       "recovery": 44,
       "damage": 310,
@@ -168,7 +172,8 @@
       "cost": 1000,
       "level": "mid",
       "kind": "command_throw",
-      "travel": 0
+      "travel": 0,
+      "name": "龙门翻摔"
     },
     "throw": {
       "startup": 3,
@@ -194,6 +199,36 @@
       "level": "throw",
       "kind": "throw",
       "travel": 0
+    },
+    "special_alt": {
+      "startup": 22,
+      "active": 4,
+      "recovery": 36,
+      "damage": 158,
+      "hitstun": 20,
+      "blockstun": 10,
+      "hitstop": 8,
+      "push": 1750,
+      "hitbox": [
+        30,
+        -92,
+        82,
+        68
+      ],
+      "cancel_window": [
+        0,
+        0
+      ],
+      "cancels": [],
+      "cost": 0,
+      "level": "overhead",
+      "kind": "strike",
+      "travel": 75,
+      "name": "船坞重砸",
+      "ground_only": true
     }
-  }
+  },
+  "weapon": "码头重锤",
+  "strength": "近身投和单次重击",
+  "weakness": "起手慢，落空难收招"
 }
