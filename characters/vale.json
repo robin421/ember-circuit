@@ -38,7 +38,8 @@
       "cost": 0,
       "level": "mid",
       "kind": "strike",
-      "travel": 0
+      "travel": 0,
+      "name": "探步快刺"
     },
     "b": {
       "startup": 5,
@@ -67,7 +68,8 @@
       "cost": 0,
       "level": "low",
       "kind": "strike",
-      "travel": 0
+      "travel": 0,
+      "name": "转胯扫腿"
     },
     "c": {
       "startup": 7,
@@ -96,7 +98,8 @@
       "cost": 0,
       "level": "mid",
       "kind": "strike",
-      "travel": 0
+      "travel": 0,
+      "name": "抬腿回旋"
     },
     "d": {
       "startup": 15,
@@ -121,7 +124,8 @@
       "cost": 0,
       "level": "overhead",
       "kind": "strike",
-      "travel": 0
+      "travel": 0,
+      "name": "交刃压身"
     },
     "special": {
       "startup": 9,
@@ -201,7 +205,8 @@
       "cost": 0,
       "level": "throw",
       "kind": "throw",
-      "travel": 0
+      "travel": 0,
+      "name": "绕肩绊摔"
     },
     "special_alt": {
       "startup": 12,
@@ -250,8 +255,7 @@
         14
       ],
       "cancels": [
-        "b",
-        "c",
+        "crouch_c",
         "special",
         "special_alt",
         "super"
@@ -260,12 +264,12 @@
       "level": "mid",
       "kind": "strike",
       "travel": 0,
-      "name": "蹲轻拳",
+      "name": "矮身突刺",
       "ground_only": true,
       "stance": "crouch"
     },
     "crouch_c": {
-      "startup": 10,
+      "startup": 8,
       "active": 3,
       "recovery": 22,
       "damage": 56,
@@ -274,9 +278,9 @@
       "hitstop": 11,
       "push": 1600,
       "hitbox": [
-        13,
-        -38,
-        72,
+        10,
+        -36,
+        65,
         25
       ],
       "cancel_window": [
@@ -292,7 +296,7 @@
       "level": "low",
       "kind": "strike",
       "travel": 0,
-      "name": "蹲重拳",
+      "name": "滑身截脚",
       "ground_only": true,
       "stance": "crouch"
     },
@@ -320,7 +324,7 @@
       "level": "overhead",
       "kind": "strike",
       "travel": 0,
-      "name": "跳轻拳",
+      "name": "空中反握刺",
       "stance": "air",
       "landing": 5
     },
@@ -334,10 +338,10 @@
       "hitstop": 11,
       "push": 1600,
       "hitbox": [
-        8,
-        -48,
-        70,
-        81
+        10,
+        -52,
+        73,
+        66
       ],
       "cancel_window": [
         0,
@@ -348,12 +352,13 @@
       "level": "overhead",
       "kind": "strike",
       "travel": 0,
-      "name": "跳重拳",
+      "name": "翻身飞踢",
       "stance": "air",
-      "landing": 9
+      "landing": 7
     }
   },
   "weapon": "双短刃",
-  "strength": "快速近身压制",
-  "weakness": "距离短，单次伤害低"
+  "style": "游身双刃",
+  "strength": "轻拳接扫腿、重拳和必杀",
+  "weakness": "单击轻，需要靠近"
 }

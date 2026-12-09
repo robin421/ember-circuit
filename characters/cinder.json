@@ -36,7 +36,8 @@
       "cost": 0,
       "level": "mid",
       "kind": "strike",
-      "travel": 0
+      "travel": 0,
+      "name": "护盾短刺"
     },
     "b": {
       "startup": 6,
@@ -65,7 +66,8 @@
       "cost": 0,
       "level": "low",
       "kind": "strike",
-      "travel": 0
+      "travel": 0,
+      "name": "贴身截腿"
     },
     "c": {
       "startup": 9,
@@ -77,10 +79,10 @@
       "hitstop": 11,
       "push": 1600,
       "hitbox": [
-        12,
-        -75,
+        13,
+        -87,
         66,
-        48
+        54
       ],
       "cancel_window": [
         10,
@@ -94,7 +96,12 @@
       "cost": 0,
       "level": "mid",
       "kind": "strike",
-      "travel": 0
+      "travel": 0,
+      "name": "抵盾冲肩",
+      "guard_window": [
+        4,
+        7
+      ]
     },
     "d": {
       "startup": 17,
@@ -119,7 +126,8 @@
       "cost": 0,
       "level": "overhead",
       "kind": "strike",
-      "travel": 0
+      "travel": 0,
+      "name": "短斧劈顶"
     },
     "special": {
       "startup": 9,
@@ -201,7 +209,8 @@
       "cost": 0,
       "level": "throw",
       "kind": "throw",
-      "travel": 0
+      "travel": 0,
+      "name": "盾侧擒拿"
     },
     "special_alt": {
       "startup": 8,
@@ -262,7 +271,7 @@
       "level": "mid",
       "kind": "strike",
       "travel": 0,
-      "name": "蹲轻拳",
+      "name": "伏身斧刺",
       "ground_only": true,
       "stance": "crouch"
     },
@@ -294,7 +303,7 @@
       "level": "low",
       "kind": "strike",
       "travel": 0,
-      "name": "蹲重拳",
+      "name": "低位斧削",
       "ground_only": true,
       "stance": "crouch"
     },
@@ -322,7 +331,7 @@
       "level": "overhead",
       "kind": "strike",
       "travel": 0,
-      "name": "跳轻拳",
+      "name": "跳步护面击",
       "stance": "air",
       "landing": 5
     },
@@ -350,12 +359,13 @@
       "level": "overhead",
       "kind": "strike",
       "travel": 0,
-      "name": "跳重拳",
+      "name": "贴身跳劈",
       "stance": "air",
       "landing": 9
     }
   },
   "weapon": "盾斧",
-  "strength": "盾反接斧击",
-  "weakness": "盾反怕低段和投技"
+  "style": "盾架短打",
+  "strength": "顶住中段再抢身位",
+  "weakness": "斧程短，低段能破盾"
 }

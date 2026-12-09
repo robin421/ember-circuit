@@ -7,6 +7,9 @@ const ATTACK_POSES := {
 	"special": [3, 2], "special_alt": [3, 2], "super": [4, 3], "throw": [2, 2],
 }
 const PORTRAITS := "res://assets/portraits.png"
+const PREVIEW_CLIPS := ["a","c","crouch_c","air_c","special"]
+const PREVIEW_CYCLE := 64
+const PREVIEW_IDLE := 18
 const IDLE_TICKS := {"cinder": 8, "vale": 6, "atlas": 13, "nox": 11}
 const ACCENTS := {
 	"cinder": Color("ffc06a"), "vale": Color("70efe8"),
@@ -27,10 +30,22 @@ func idle_pose(id: String, tick: int) -> int:
 	return _loop(id, "idle", tick, IDLE_TICKS[id])
 
 func preview_pose(id: String, tick: int) -> int:
-	var cycle := tick % 96
-	if cycle < 32:
+	var clip := preview_move(tick)
+	if clip.is_empty():
 		return idle_pose(id, tick)
-	return _pose(id, "special_alt", mini((cycle - 32) / 7, 7))
+	var frame_count: int = sheets[id].clips[clip][1]
+	return _pose(id,clip,_segment(tick % PREVIEW_CYCLE - PREVIEW_IDLE,PREVIEW_CYCLE - PREVIEW_IDLE,frame_count))
+
+func preview_move(tick: int) -> String:
+	if tick % PREVIEW_CYCLE < PREVIEW_IDLE:
+		return ""
+	return PREVIEW_CLIPS[(tick / PREVIEW_CYCLE) % PREVIEW_CLIPS.size()]
+
+func preview_lift(tick: int) -> float:
+	if preview_move(tick) != "air_c":
+		return 0.0
+	var progress := float(tick % PREVIEW_CYCLE - PREVIEW_IDLE) / float(PREVIEW_CYCLE - PREVIEW_IDLE)
+	return sin(progress * PI) * 43.0
 
 func combat_pose(fighter: Dictionary, moves: Dictionary, tick: int, landing_frame: int = -1) -> int:
 	var id: String = fighter.id
@@ -205,6 +220,20 @@ func draw_normal_effect(canvas: CanvasItem, fighter: Dictionary, box: Rect2, sha
 	var flare := box.size.y*0.33 if heavy else box.size.y*0.18
 	var origin := Vector2(behind + float(facing)*6,center.y - drop) + Vector2(shake.x,0)
 	var destination := Vector2(tip,center.y + drop*0.48) + Vector2(shake.x,0)
+	match fighter.id:
+		"nox":
+			_slash(canvas,origin,destination,Vector2(3*facing,-3),Color(tint,0.86),8.0 if heavy else 4.0)
+			canvas.draw_line(destination-Vector2(9*facing,3),destination+Vector2(5*facing,2),Color("fce6ff"),2.5)
+			return
+		"vale":
+			_slash(canvas,origin-Vector2(0,3),destination,Vector2(6*facing,-flare),Color(tint,0.89),8.0)
+			_slash(canvas,origin+Vector2(-6*facing,12),destination+Vector2(-11*facing,5),Vector2(4*facing,7),Color("defbf2"),4.0)
+			return
+		"atlas":
+			if heavy:
+				origin.y -= 27
+				destination.y += 11
+				flare *= 1.6
 	_slash(canvas,origin,destination,Vector2(7*facing,-flare),Color(tint,0.84),13.0 if heavy else 6.0)
 	if heavy:
 		_slash(canvas,origin+Vector2(-8*facing,9),destination+Vector2(-12*facing,3),Vector2(4*facing,-4),Color("fff4c6"),4.0)

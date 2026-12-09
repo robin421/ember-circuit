@@ -47,6 +47,10 @@ const SHOWCASES := [
 	["roll",["vale","atlas"],[398,450],false,14],
 	["crouch-punch",["atlas","cinder"],[397,486],false,15],
 	["air-punch",["cinder","atlas"],[397,481],false,9],
+	["style-cinder",["cinder","atlas"],[395,470],false,10],
+	["style-vale",["vale","cinder"],[395,465],false,8],
+	["style-atlas",["atlas","vale"],[395,475],false,13],
+	["style-nox",["nox","cinder"],[380,525],false,14],
 ]
 var smoke_started := false
 const Tutorial = preload("res://ui/tutorial.gd")
@@ -435,6 +439,8 @@ func _smoke_showcase() -> void:
 		"roll": command = [{"buttons":3}]
 		"crouch-punch": command = [{"y":1,"buttons":4}]
 		"air-punch": command = [{"y":-1},neutral,neutral,neutral,neutral,{"buttons":4}]
+	if String(shot[0]).begins_with("style-"):
+		command = [{"buttons":4}]
 	for input in command:
 		_step_animation([input,neutral])
 	for tick in range(int(shot[4])):
@@ -447,6 +453,8 @@ func _smoke_showcase() -> void:
 		"roll": assert(game.state.fighters[0].x > game.state.fighters[1].x)
 		"crouch-punch": assert(game.state.fighters[0].move == "crouch_c")
 		"air-punch": assert(game.state.fighters[0].move == "air_c")
+		"style-atlas": assert(game.state.fighters[1].state == "down")
+		"style-cinder", "style-vale", "style-nox": assert(game.state.fighters[1].hp < game.data[1].health)
 	_refresh_view()
 	await RenderingServer.frame_post_draw
 	await RenderingServer.frame_post_draw
@@ -463,7 +471,11 @@ func _save_replay() -> void:
 func _load_replay() -> void:
 	if not FileAccess.file_exists(replay_path):
 		var folder := replay_path.get_base_dir()
-		var has_legacy := FileAccess.file_exists(folder.path_join("replay-v3.json")) or FileAccess.file_exists(folder.path_join("replay.json"))
+		var has_legacy := false
+		for filename in ["replay-v4.json","replay-v3.json","replay.json"]:
+			if FileAccess.file_exists(folder.path_join(filename)):
+				has_legacy = true
+				break
 		_notified("旧版录像已保留，无法在本版播放" if has_legacy else "暂无本版录像")
 		return
 	var value = JSON.parse_string(FileAccess.get_file_as_string(replay_path))

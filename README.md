@@ -1,6 +1,6 @@
 # EMBER CIRCUIT · 灰烬擂台
 
-原创 Godot 4.4.1 / GDScript 2D 像素街机格斗 **v0.4 开发版**。四名可选角色、各带一种近战武器，包含新手教学、夜港擂台、三站街机挑战、本地双人、自由训练与确定性回放。
+原创 Godot 4.4.1 / GDScript 2D 像素街机格斗 **v0.5 开发版**。四名可选角色、各带一种近战武器，包含新手教学、夜港擂台、三站街机挑战、本地双人、自由训练与确定性回放。
 
 ## 启动
 本机已下载 Godot 到 tools/Godot.app（不纳入版本控制）。在项目目录执行：
@@ -35,10 +35,19 @@ sh tools/run.sh -- --smoke
 
 Esc 暂停/继续，暂停时 Q 返回菜单，R 重赛。
 F1 调试显示；F2 暂停；F3 单步（先暂停）；F5 保存输入录制；F6 播放已存录制。
-F8 修改 P1 键位，Shift+F8 修改 P2 键位，F10 切换减弱震动和闪光。v0.4 使用独立的 `replay-v4.json`，旧版录像保留。多键同时输入受键盘 rollover 限制。游戏提供基础手柄映射，真实手柄仍待验收。
+F8 修改 P1 键位，Shift+F8 修改 P2 键位，F10 切换减弱震动和闪光。v0.5 使用独立的 `replay-v5.json`，旧版录像保留。多键同时输入受键盘 rollover 限制。游戏提供基础手柄映射，真实手柄仍待验收。
+
+## 流派
+
+- **CINDER · 盾架短打**。短距离护架进身，重拳冲肩的起手段能顶住中段攻击。
+- **VALE · 游身双刃**。转胯扫腿和飞踢，允许蹲轻拳接蹲重拳。
+- **ATLAS · 重心擒摔**。下潜贴身，压舱锤能砸倒站在地上的对手，失手后收招较长。
+- **NOX · 长兵截击**。重拳只用钩刃远端截击，贴身会打空。
+
+选角的预览轮播轻拳、重拳、蹲重拳、跳重拳和必杀。
 
 ## 验证
-`sh tools/test.sh` 验证战斗核心、图集和武器，以及十一节教程的完整输入路径和 UIJK / WASD 物理键采样。`sh tools/run.sh -- --smoke` 在图形窗口验证教学、选角、普通对战、240 tick 回放、结算与超必杀。截图保存到 `builds/v4-*.png`。另可用 `sh tools/run.sh --headless --script res://tests/test_roster.gd` 运行 48 场 AI 回归。详见 [QA](docs/QA.md)。
+`sh tools/test.sh` 验证战斗核心、图集和武器，以及十一节教程的完整输入路径和 UIJK / WASD 物理键采样。`sh tools/run.sh -- --smoke` 在图形窗口验证教学、选角、普通对战、240 tick 回放、结算与超必杀。截图保存到 `builds/v5-*.png`。另可用 `sh tools/run.sh --headless --script res://tests/test_roster.gd` 运行 48 场 AI 回归。详见 [QA](docs/QA.md)。
 
 ## 开发上下文
 [协议与职责](AGENTS.md) · [设计](docs/GDD.md) · [架构](docs/ARCHITECTURE.md) · [路线](docs/ROADMAP.md) · [任务](docs/TASKS.md) · [变更](docs/CHANGELOG.md)

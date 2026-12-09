@@ -16,6 +16,8 @@ var tutorial_title: Label
 var tutorial_hint: Label
 var notice: Label
 var tutorial_keys: Array[Label] = []
+var technique: Label
+var preview_started_at := 0
 
 func setup(game_host) -> void:
 	host = game_host
@@ -37,6 +39,11 @@ func refresh() -> void:
 		_rebuild()
 	if is_instance_valid(notice):
 		notice.text = host.notice if host.gui_ticks < host.notice_until else ""
+	if host.screen == "select" and is_instance_valid(technique):
+		var selection: int = host.opponent_selection if host.selecting_player == 1 else host.selection
+		var data: Dictionary = host.roster_data[selection]
+		var move: String = host.art.preview_move(host.gui_ticks - preview_started_at)
+		technique.text = data.style + "的起手式" if move.is_empty() else data.moves[move].name
 	if is_instance_valid(timer):
 		timer.text = "∞" if host.game.state.training else "%02d" % ceili(float(host.game.state.time) / 60.0)
 		if host.screen == "tutorial":
@@ -117,6 +124,7 @@ func _rebuild() -> void:
 		child.queue_free()
 	fighters.clear()
 	tutorial_keys.clear()
+	technique = null
 	timer = null
 	match host.screen:
 		"menu": _menu()
@@ -150,11 +158,12 @@ func _select() -> void:
 	_label("选择训练木桩" if host.mode == 2 and host.selecting_player == 1 else "选择 %dP 斗士" % (host.selecting_player+1),Rect2(37,28,521,52),34)
 	_panel(Rect2(35,99,399,300),Color("0b141dd9"),Color("314753"))
 	_label(data.name,Rect2(62,124,342,56),42)
-	_label(data.weapon,Rect2(65,190,315,33),22,accent)
+	_label(data.style + "  /  " + data.weapon,Rect2(65,190,337,33),21,accent)
 	_label("擅长   " + data.strength,Rect2(65,247,341,33),19)
 	_label("弱点   " + data.weakness,Rect2(65,286,341,33),19)
 	_label("生命 %d    移速 %.2f    重击 %d" % [data.health, float(data.speed)/100.0, data.moves.c.damage],Rect2(65,344,341,32),16,MUTED)
-	_label("武器动作预览",Rect2(490,82,367,31),15,accent,HORIZONTAL_ALIGNMENT_CENTER)
+	preview_started_at = host.gui_ticks
+	technique = _label("",Rect2(490,82,367,31),18,accent,HORIZONTAL_ALIGNMENT_CENTER)
 	for index in range(MODES.size()):
 		var name: String = host.ROSTER[index].to_upper()
 		if host.selecting_player == 1 and host.selection == index:
@@ -234,8 +243,8 @@ func _moves() -> void:
 	var light: String = host.controls.key_label(player,4)
 	var heavy: String = host.controls.key_label(player,6)
 	var entries := [
-		["轻拳 / 重拳", light + " / " + heavy],
-		["轻手（低段） / 重手（上段）", host.controls.key_label(player,5) + " / " + host.controls.key_label(player,7)],
+		[host.move_reference.moves.a.name + " / " + host.move_reference.moves.c.name, light + " 轻拳 / " + heavy + " 重拳"],
+		[host.move_reference.moves.b.name + " / " + host.move_reference.moves.d.name, host.controls.key_label(player,5) + " 低段 / " + host.controls.key_label(player,7) + " 上段"],
 		[host.move_reference.moves.special.name, forward + " ＋ " + light],
 		[host.move_reference.moves.special_alt.name, forward + " ＋ " + heavy],
 		[host.move_reference.moves.super.name, forward + "  " + forward + " ＋ " + heavy + "  ·  一格能量"],
@@ -258,4 +267,5 @@ func _draw() -> void:
 		var index: int = host.opponent_selection if host.selecting_player == 1 else host.selection
 		var id: String = host.ROSTER[index]
 		draw_circle(Vector2(686, 372), 96, Color("1d283225"))
-		host.art.draw_pose(self,id,Vector2(659,388),1,host.art.preview_pose(id,host.gui_ticks),Color.WHITE,1.27)
+		var tick: int = host.gui_ticks - preview_started_at
+		host.art.draw_pose(self,id,Vector2(659,388-host.art.preview_lift(tick)),1,host.art.preview_pose(id,tick),Color.WHITE,1.27)

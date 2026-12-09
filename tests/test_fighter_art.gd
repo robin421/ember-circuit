@@ -6,7 +6,9 @@ const FighterArt = preload("res://ui/fighter_art.gd")
 const ROSTER = ["cinder", "vale", "atlas", "nox"]
 const FIRST_ACTIVE_POSE = {"a": 2, "b": 2, "c": 2, "d": 2, "special": 3, "special_alt": 3, "super": 4, "throw": 2}
 const FIRST_RECOVERY_POSE = {"a": 4, "b": 4, "c": 5, "d": 5, "special": 5, "special_alt": 5, "super": 7, "throw": 4}
+const STYLE_CLIPS := ["a","b","c","d","crouch_a","crouch_c","air_a","air_c","throw","special","special_alt","super"]
 var failures := 0
+var style_grips: Dictionary = {}
 
 func _initialize() -> void:
 	call_deferred("_run")
@@ -35,8 +37,18 @@ func _check_sheet(art, id: String) -> PackedByteArray:
 		return PackedByteArray()
 	_require(texture.get_size() == Vector2(size * Vector2i(int(sheet.cols), int(sheet.rows))), id + " sheet dimensions")
 	_require(sheet.frame_feet.size() == int(sheet.frame_count), id + " one foot anchor per pose")
+	_require(sheet.frame_grips.size() == int(sheet.frame_count), id + " one grip pair per pose")
 	var pixels := texture.get_image()
 	var cols: int = sheet.cols
+	for clip in STYLE_CLIPS:
+		var pose_key: String = clip.get_slice("_",1) if clip.begins_with("air_") or clip.begins_with("crouch_") else clip
+		var first_active: int = int(sheet.clips[clip][0]) + FIRST_ACTIVE_POSE[pose_key]
+		var grip: Array = sheet.frame_grips[first_active]
+		var signature := [int(grip[0][2]),int(grip[1][2]),int(grip[0][0])-int(grip[1][0])]
+		var known: Array = style_grips.get(clip,[])
+		_require(signature not in known, "%s %s has an independent contact pose" % [id, clip])
+		known.append(signature)
+		style_grips[clip] = known
 	for clip in sheet.clips:
 		var span: Array = sheet.clips[clip]
 		for index in range(int(span[0]), int(span[0]) + int(span[1])):

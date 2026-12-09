@@ -36,7 +36,8 @@
       "cost": 0,
       "level": "mid",
       "kind": "strike",
-      "travel": 0
+      "travel": 0,
+      "name": "收柄试探"
     },
     "b": {
       "startup": 8,
@@ -48,10 +49,10 @@
       "hitstop": 7,
       "push": 900,
       "hitbox": [
-        12,
-        -30,
-        84,
-        28
+        26,
+        -37,
+        86,
+        31
       ],
       "cancel_window": [
         9,
@@ -65,7 +66,8 @@
       "cost": 0,
       "level": "low",
       "kind": "strike",
-      "travel": 0
+      "travel": 0,
+      "name": "钩刃截步"
     },
     "c": {
       "startup": 13,
@@ -77,10 +79,10 @@
       "hitstop": 11,
       "push": 1600,
       "hitbox": [
-        12,
-        -75,
-        120,
-        48
+        78,
+        -78,
+        91,
+        44
       ],
       "cancel_window": [
         14,
@@ -94,7 +96,8 @@
       "cost": 0,
       "level": "mid",
       "kind": "strike",
-      "travel": 0
+      "travel": -70,
+      "name": "刃尖长刺"
     },
     "d": {
       "startup": 21,
@@ -119,7 +122,8 @@
       "cost": 0,
       "level": "overhead",
       "kind": "strike",
-      "travel": 0
+      "travel": 0,
+      "name": "牵柄下划"
     },
     "special": {
       "startup": 17,
@@ -203,7 +207,8 @@
       "cost": 0,
       "level": "throw",
       "kind": "throw",
-      "travel": 0
+      "travel": 0,
+      "name": "勾身翻落"
     },
     "special_alt": {
       "startup": 13,
@@ -260,7 +265,7 @@
       "level": "mid",
       "kind": "strike",
       "travel": 0,
-      "name": "蹲轻拳",
+      "name": "矮架柄顶",
       "ground_only": true,
       "stance": "crouch"
     },
@@ -274,10 +279,10 @@
       "hitstop": 11,
       "push": 1600,
       "hitbox": [
-        13,
-        -38,
-        130,
-        25
+        45,
+        -39,
+        91,
+        27
       ],
       "cancel_window": [
         14,
@@ -291,8 +296,8 @@
       "cost": 0,
       "level": "low",
       "kind": "strike",
-      "travel": 0,
-      "name": "蹲重拳",
+      "travel": -60,
+      "name": "贴地拦路",
       "ground_only": true,
       "stance": "crouch"
     },
@@ -320,7 +325,7 @@
       "level": "overhead",
       "kind": "strike",
       "travel": 0,
-      "name": "跳轻拳",
+      "name": "空中点刺",
       "stance": "air",
       "landing": 5
     },
@@ -334,10 +339,10 @@
       "hitstop": 11,
       "push": 1600,
       "hitbox": [
-        8,
-        -48,
-        128,
-        81
+        33,
+        -60,
+        103,
+        79
       ],
       "cancel_window": [
         0,
@@ -348,12 +353,13 @@
       "level": "overhead",
       "kind": "strike",
       "travel": 0,
-      "name": "跳重拳",
+      "name": "长钩跳斩",
       "stance": "air",
-      "landing": 9
+      "landing": 11
     }
   },
   "weapon": "长柄钩刃",
-  "strength": "长距离牵制",
-  "weakness": "贴身有空档，收招慢"
+  "style": "长兵截击",
+  "strength": "用刃尖控制中远距离",
+  "weakness": "长刺贴身有盲区"
 }

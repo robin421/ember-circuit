@@ -14,13 +14,15 @@ func reset() -> void:
 
 func emit(event: Dictionary, location: Vector2) -> void:
 	var type: String = event.get("type","")
-	if type in ["hit","block"]:
+	if type in ["hit","block","shield"]:
 		var heavy: bool = type == "hit" and int(event.get("damage",0)) >= 60
-		sparks.append({"pos":location,"age":0,"block":type=="block","heavy":heavy,"life":17 if heavy else 12})
+		sparks.append({"pos":location,"age":0,"block":type!="hit","heavy":heavy,"life":17 if heavy else 12})
 		shake_frames = 9 if heavy else (5 if type=="hit" else 3)
 		if event.get("counter",false):
 			banner="COUNTER!"
 			banner_frames=45
+	elif type == "knockdown":
+		sparks.append({"pos":Vector2(location.x,417),"age":0,"block":false,"heavy":true,"life":17})
 	elif type in ["throw_tech","recovery","burst"]:
 		banner={"throw_tech":"THROW BREAK","recovery":"QUICK RISE","burst":"POWER RELEASE"}[type]
 		banner_frames=45

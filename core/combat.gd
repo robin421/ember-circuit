@@ -1,7 +1,7 @@
 extends RefCounted
 const Buffer = preload("res://core/input_buffer.gd")
 const SCALE = 100
-const REPLAY_VERSION = 4
+const REPLAY_VERSION = 5
 const ROLL_TICKS = 28
 const ROLL_MOBILE = 12
 var data: Array = []
@@ -384,6 +384,12 @@ func _resolve(contact: Dictionary) -> void:
 			b.y = mini(-1,int(b.y))
 			b.vy = -int(m.launch)
 			b.vx = int(contact.facing) * 145
+		elif m.has("knockdown") and b.y == 0:
+			b.state = "down"
+			b.stun = 0
+			b.action_timer = int(m.knockdown)
+			b.combo = 0
+			events.append({"type":"knockdown","target":1-i})
 	a.meter = mini(3000,int(a.meter)+120)
 	b.meter = mini(3000,int(b.meter)+70)
 	state.hitstop = maxi(int(state.hitstop),int(m.hitstop))
