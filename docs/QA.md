@@ -1,5 +1,11 @@
 # QA 验证记录
 
+## 四角色表现与选角
+
+- `sh tools/test.sh` 导入素材后执行 36 项战斗核心断言，并检查四张图集的尺寸、有效像素和逐帧足底锚点。逐帧覆盖四人全部招式的启动、生效和收招范围。
+- Headless 选角覆盖 P1 锁定、P2 出招表、Esc 分步返回以及 ATLAS 对 NOX 开局。
+- macOS OpenGL 窗口执行相同的双人选角路径，输出 `FOUR_ROSTER_FLOW_OK`，自动对战 240 tick 并从独立测试文件恢复相同的战斗快照。截图分别保存在 `builds/smoke-select.png` 和 `builds/smoke-fight.png`。
+
 ## v0.2 增量验收（开发中）
 - 核心回归 36/36：小跳/大跳、跑步、回避恢复、爆气、Hitstop 缓冲、投/拆/受身、指令投、训练资源/回血/序列化、同帧互投。
 - tests/test_roster.gd 执行四角色全配对 × 三难度 = 48 场 AI 对战；每场至胜负，最长上限9000 tick。全部终结、0 invariant/快照续跑错误。

@@ -1,8 +1,6 @@
 .godot/
 tools/Godot.app/
 tools/godot.zip
-builds/*.log
-builds/help.txt
-builds/userdata/
-builds/replay.json
+tools/editor_data/
+builds/
 .DS_Store

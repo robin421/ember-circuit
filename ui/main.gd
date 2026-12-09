@@ -8,6 +8,8 @@ var mode := 0
 const ROSTER = ["cinder","vale","atlas","nox"]
 const ROLES = ["BALANCED","RUSHDOWN","GRAPPLER","ZONER"]
 const Profile = preload("res://ui/input_profile.gd")
+const FighterArt = preload("res://ui/fighter_art.gd")
+var art: RefCounted
 var controls = Profile.new()
 var selection := 0
 var opponent_selection := 1
@@ -16,6 +18,7 @@ var difficulty := 1
 var dummy_mode := 0
 var arcade_stage := 0
 var show_moves := false
+var move_reference: Dictionary = {}
 var remap_player := 0
 var remap_index := 0
 var remapping := false
@@ -27,8 +30,6 @@ var recording: Array = []
 var replay: Array = []
 var replay_index := 0
 var initial: Dictionary
-var textures: Array = []
-var sheets: Array = []
 var anim_frame := 0
 var player := AudioStreamPlayer.new()
 var fx = preload("res://ui/combat_fx.gd").new()
@@ -39,10 +40,7 @@ var smoke_frames := 0
 var replay_path := "user://replay.json"
 
 func _ready() -> void:
-	textures = []
-	for id in ROSTER:
-		textures.append(load("res://assets/%s.png" % id))
-		sheets.append(JSON.parse_string(FileAccess.get_file_as_string("res://assets/%s.json" % id)))
+	art = FighterArt.new(ROSTER)
 	add_child(player)
 	add_child(fx)
 	initial = game.snapshot()
@@ -52,24 +50,8 @@ func _ready() -> void:
 	controls.load_profile(settings_path)
 	smoke = "--smoke" in OS.get_cmdline_user_args()
 	if smoke:
-		var confirm := InputEventKey.new()
-		confirm.physical_keycode = KEY_ENTER
-		confirm.pressed = true
-		_unhandled_key_input(confirm)
-		assert(screen == "select")
-		_unhandled_key_input(confirm)
-		assert(screen == "fight")
-		print("MENU_FLOW_OK")
-		mode = 1
-		screen = "select"
-		selection = 2
-		selecting_player = 0
-		_unhandled_key_input(confirm)
-		assert(selecting_player==1 and screen=="select")
-		opponent_selection = 3
-		_unhandled_key_input(confirm)
-		assert(game.state.fighters[0].id=="atlas" and game.state.fighters[1].id=="nox")
-		print("FOUR_ROSTER_FLOW_OK")
+		replay_path = "res://builds/smoke-replay.json"
+		_smoke_select()
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo:
@@ -92,7 +74,14 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		remapping = true
 		paused = true
 		return
-	if key == KEY_F4: show_moves = not show_moves
+	if key == KEY_F4 or (show_moves and key == KEY_ESCAPE):
+		show_moves = not show_moves
+		if show_moves:
+			var id := _reference_fighter()
+			move_reference = JSON.parse_string(FileAccess.get_file_as_string("res://characters/%s.json" % id))
+		return
+	if show_moves:
+		return
 	if key == KEY_F7: difficulty = (difficulty+1)%3
 	if key == KEY_F9: dummy_mode = (dummy_mode+1)%4
 	if key == KEY_F1:
@@ -106,16 +95,22 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			arcade_stage = 0
 	elif screen == "select":
 		if key in [KEY_LEFT,KEY_RIGHT]:
-			var change := 1 if key==KEY_RIGHT else 3
-			if selecting_player==0: selection = (selection+change)%4
-			else: opponent_selection = (opponent_selection+change)%4
+			var change := 1 if key == KEY_RIGHT else -1
+			if selecting_player == 0:
+				selection = posmod(selection + change, ROSTER.size())
+			else:
+				opponent_selection = posmod(opponent_selection + change, ROSTER.size())
 		if key == KEY_ENTER:
 			if mode==0:
 				opponent_selection = (selection+1)%4
 				_start()
 			elif selecting_player==0: selecting_player=1
 			else: _start()
-		if key == KEY_ESCAPE: screen = "menu"
+		if key == KEY_ESCAPE:
+			if selecting_player == 1:
+				selecting_player = 0
+			else:
+				screen = "menu"
 	else:
 		if key == KEY_ESCAPE: paused = not paused
 		if key == KEY_F2: paused = not paused
@@ -138,16 +133,18 @@ func _start() -> void:
 	replay.clear()
 	replay_index = 0
 	paused = false
+	single_step = false
+	_reset_presentation()
 	screen = "fight"
+
+func _reset_presentation() -> void:
+	anim_frame = 0
+	flash = 0
+	fx.reset()
 
 func _poll(p: int) -> Dictionary:
 	return controls.sample(p)
-func _attack_progress(i: int) -> float:
-	var f: Dictionary = game.state.fighters[i]
-	if f.state != "attack": return 0.0
-	var m: Dictionary = game.data[i].moves[f.move]
-	var total: int = int(m.startup) + int(m.active) + int(m.recovery)
-	return clampf(float(f.move_frame) / float(maxi(1, total)), 0.0, 0.999)
+
 func _dummy_input() -> Dictionary:
 	if dummy_mode==3: return AI.input_for(game.state,1,difficulty)
 	return {"x":-int(game.state.fighters[1].facing) if dummy_mode>0 else 0,"y":1 if dummy_mode==2 else 0,"buttons":0}
@@ -171,29 +168,73 @@ func _physics_process(_delta: float) -> void:
 			inputs = [_poll(0),_poll(1) if mode==1 else (AI.input_for(game.state,1,difficulty) if mode==0 else _dummy_input())]
 			if smoke: inputs = [AI.input_for(game.state,0),AI.input_for(game.state,1)]
 			recording.append(inputs.duplicate(true))
+		if not game.state.over and game.state.hitstop == 0:
+			anim_frame += 1
 		game.step(inputs)
 		for e in game.events:
 			var target: int = clampi(int(e.get("target",0)),0,1)
-			var f: Dictionary = game.state.fighters[target]
-			fx.emit(e,Vector2(float(f.x)/100,360+float(f.y)/100))
+			var center: Vector2 = game.hurtbox(target).get_center()
+			fx.emit(e, center)
 			if e.type in ["hit","block"]:
 				player.stream = load("res://assets/%s.wav" % e.type)
 				player.play()
 				flash = 5
 	queue_redraw()
 	if smoke:
-		smoke_frames += 1
-		if smoke_frames == 180:
-			get_viewport().get_texture().get_image().save_png("res://builds/runtime.png")
-		if smoke_frames == 240:
-			var expected: String = JSON.stringify(game.snapshot())
-			_save_replay()
-			_load_replay()
-			for pair in replay: game.step(pair)
-			assert(JSON.stringify(game.snapshot()) == expected)
-			print("REPLAY_FILE_OK inputs=",replay.size())
-			print("WINDOW_SMOKE_OK tick=",game.state.tick)
-			get_tree().quit()
+		_smoke_tick()
+
+func _smoke_key(key: int) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = key
+	event.pressed = true
+	_unhandled_key_input(event)
+
+func _smoke_select() -> void:
+	_smoke_key(KEY_ENTER)
+	assert(screen == "select")
+	_smoke_key(KEY_ENTER)
+	assert(screen == "fight")
+	print("MENU_FLOW_OK")
+	_smoke_key(KEY_ESCAPE)
+	_smoke_key(KEY_Q)
+	_smoke_key(KEY_DOWN)
+	_smoke_key(KEY_ENTER)
+	_smoke_key(KEY_RIGHT)
+	_smoke_key(KEY_RIGHT)
+	_smoke_key(KEY_ENTER)
+	assert(screen == "select" and selecting_player == 1 and selection == 2)
+	_smoke_key(KEY_ESCAPE)
+	assert(screen == "select" and selecting_player == 0 and selection == 2)
+	_smoke_key(KEY_ENTER)
+	_smoke_key(KEY_RIGHT)
+	_smoke_key(KEY_RIGHT)
+	_smoke_key(KEY_F4)
+	assert(show_moves and _reference_fighter() == "nox")
+	_smoke_key(KEY_ESCAPE)
+	assert(not show_moves and opponent_selection == 3)
+
+func _smoke_tick() -> void:
+	smoke_frames += 1
+	if smoke_frames == 12:
+		assert(screen == "select" and selecting_player == 1)
+		var saved := get_viewport().get_texture().get_image().save_png("res://builds/smoke-select.png")
+		assert(saved == OK)
+		_smoke_key(KEY_ENTER)
+		assert(screen == "fight" and game.state.fighters[0].id == "atlas" and game.state.fighters[1].id == "nox")
+		print("FOUR_ROSTER_FLOW_OK")
+	if game.state.tick == 180:
+		var saved := get_viewport().get_texture().get_image().save_png("res://builds/smoke-fight.png")
+		assert(saved == OK)
+	if game.state.tick == 240:
+		var expected: String = JSON.stringify(game.snapshot())
+		_save_replay()
+		_load_replay()
+		for pair in replay:
+			game.step(pair)
+		assert(replay.size() == 240 and JSON.stringify(game.snapshot()) == expected)
+		print("REPLAY_FILE_OK inputs=", replay.size())
+		print("WINDOW_SMOKE_OK tick=", game.state.tick)
+		get_tree().quit()
 
 func _save_replay() -> void:
 	var file := FileAccess.open(replay_path,FileAccess.WRITE)
@@ -210,6 +251,7 @@ func _load_replay() -> void:
 	replay = value.inputs
 	replay_index = 0
 	paused = false
+	_reset_presentation()
 
 func text(at: Vector2, content: String, size: int = 20, color: Color = Color.WHITE) -> void:
 	draw_string(font,at,content,HORIZONTAL_ALIGNMENT_LEFT,-1,size,color)
@@ -232,29 +274,23 @@ func _draw() -> void:
 		for i in range(3):
 			text(Vector2(72,350+i*35),(" > " if i==mode else "   ")+["ARCADE / VS CPU","LOCAL / VERSUS","LAB / TRAINING"][i],23,Color("ffd78a") if mode==i else Color("91a1b6"))
 		text(Vector2(72,496),"UP / DOWN   SELECT       ENTER   CONFIRM",16)
-		_sprite("cinder",Vector2(690,422),1,"idle",gui_ticks,Color.WHITE,4.0)
+		art.draw_pose(self, "cinder", Vector2(690, 422), -1, art.idle_pose("cinder", gui_ticks), Color.WHITE, 1.25)
 		return
 	if screen == "select":
-		text(Vector2(45,100),"PLAYER %d / CHOOSE YOUR FIGHTER" % (selecting_player+1),32)
-		for i in range(4):
-			var x := 35+i*235
-			var selected: bool = (selection if selecting_player==0 else opponent_selection)==i
-			draw_rect(Rect2(x,140,220,310),Color("203446") if selected else Color("101b2d"))
-			text(Vector2(x+20,190),"0%d" % (i+1),38,Color("ef6846"))
-			text(Vector2(x+20,250),ROSTER[i].to_upper(),27)
-			text(Vector2(x+20,285),ROLES[i],16,Color("ffd78a"))
-			text(Vector2(x+20,350),"ART PENDING",15,Color("8295ac"))
-			text(Vector2(x+20,405),"READY" if selected else "SELECT",19)
-		text(Vector2(45,493),"LEFT / RIGHT  SELECT   ENTER CONFIRM   F4 MOVES   F7 AI: " + ["EASY","NORMAL","HARD"][difficulty],15)
+		_draw_selection()
 		return
+	var shake: Vector2 = fx.offset()
 	for i in range(2):
 		var f: Dictionary = game.state.fighters[i]
-		var pos := Vector2(float(f.x)/100,420+float(f.y)/100)+fx.offset()
-		draw_ellipse_shadow(Vector2(pos.x,423))
-		_sprite(f.id,pos,int(f.facing),f.state,int(f.move_frame),Color("ffc4a0") if f.state=="hit" else Color.WHITE,1.0,str(f.move),_attack_progress(i))
+		var pos := Vector2(float(f.x)/100,420+float(f.y)/100)
+		draw_ellipse_shadow(Vector2(pos.x,423) + shake)
+		var pose: int = art.combat_pose(f, game.data[i].moves, anim_frame)
+		art.draw_pose(self, f.id, pos + shake, f.facing, pose, Color("ffc4a0") if f.state=="hit" else Color.WHITE)
 		if debug:
+			draw_set_transform(shake)
 			draw_rect(game.hurtbox(i),Color(0,1,0,0.2))
 			draw_rect(game.hitbox(i),Color(1,0,0,0.45))
+			draw_set_transform(Vector2.ZERO)
 		var bar_x := 45 if i==0 else 535
 		text(Vector2(bar_x,41),f.id.to_upper(),24)
 		draw_rect(Rect2(bar_x,55,380,18),Color("382b3d"))
@@ -284,72 +320,65 @@ func _draw() -> void:
 		text(Vector2(280,333),heading,38,Color("ffd78a"))
 		text(Vector2(250,374),"R REMATCH   /   ESC RESUME   /   Q MENU",17)
 
+func _draw_selection() -> void:
+	var heading := "CHOOSE YOUR FIGHTER" if mode == 0 else "PLAYER %d / CHOOSE A FIGHTER" % (selecting_player + 1)
+	if mode == 2 and selecting_player == 1:
+		heading = "CHOOSE A TRAINING DUMMY"
+	text(Vector2(40, 91), heading, 34)
+	var focused := selection if selecting_player == 0 else opponent_selection
+	for i in range(ROSTER.size()):
+		var id: String = ROSTER[i]
+		var x := 40 + i * 224
+		var card := Rect2(x, 118, 208, 326)
+		var is_focused := i == focused
+		var p1_locked := selecting_player == 1 and i == selection
+		draw_rect(card, Color("203446") if is_focused else Color("101b2d"))
+		draw_rect(card, Color("ffd78a") if is_focused else Color("384d64"), false, 3.0 if is_focused else 1.0)
+		var foot := Vector2(x + 104, 358)
+		draw_ellipse_shadow(foot)
+		var preview_tick := gui_ticks if is_focused else 0
+		art.draw_pose(self, id, foot, -1 if selecting_player == 1 and is_focused else 1, art.idle_pose(id, preview_tick), Color.WHITE, 0.9)
+		var label := ""
+		if p1_locked:
+			label = "P1 LOCKED"
+		if is_focused:
+			var cursor := "DUMMY" if mode == 2 and selecting_player == 1 else "P%d" % (selecting_player + 1)
+			label = label + "  /  > " + cursor if p1_locked else "> " + cursor
+		if not label.is_empty():
+			draw_rect(Rect2(x + 2, 120, 204, 32), Color("090f21"))
+			text(Vector2(x + 14, 142), label, 16, Color("ffd78a"))
+		text(Vector2(x + 16, 395), id.to_upper(), 28)
+		text(Vector2(x + 16, 420), ROLES[i], 16, Color("b7c5d3"))
+	text(Vector2(40, 491), "LEFT / RIGHT  SELECT     ENTER  CONFIRM     ESC  BACK     F4  MOVES", 16)
+	if mode == 0:
+		text(Vector2(746, 491), "F7  AI  /  " + ["EASY", "NORMAL", "HARD"][difficulty], 16, Color("ffd78a"))
+
+func _reference_fighter() -> String:
+	if screen == "fight":
+		return game.state.fighters[0].id
+	return ROSTER[opponent_selection if screen == "select" and selecting_player == 1 else selection]
+
 func _draw_moves() -> void:
 	draw_rect(Rect2(30,50,900,440),Color("101b2d"))
-	text(Vector2(55,90),ROSTER[selection].to_upper()+" / COMMAND REFERENCE",28)
-	var definition = JSON.parse_string(FileAccess.get_file_as_string("res://characters/%s.json" % ROSTER[selection]))
+	text(Vector2(55,90),_reference_fighter().to_upper()+" / COMMAND REFERENCE",28)
 	text(Vector2(55,125),"MOVE             START / ACTIVE / RECOVERY     DAMAGE",17,Color("ffd78a"))
 	var row := 0
 	for key in ["a","b","c","d","special","super","throw"]:
-		var m: Dictionary = definition.moves[key]
-		text(Vector2(55,158+row*27),"%-15s  %02d / %02d / %02d                 %03d" % [key.to_upper(),m.startup,m.active,m.recovery,m.damage],18)
+		var m: Dictionary = move_reference.moves[key]
+		var name: String = key.to_upper()
+		if m.get("kind") == "command_throw":
+			name += " THROW"
+		text(Vector2(55,158+row*27),"%-15s  %02d / %02d / %02d                 %03d" % [name,m.startup,m.active,m.recovery,m.damage],18)
 		row += 1
 	text(Vector2(55,370),"236+A/C SPECIAL | 236236+C SUPER | FORWARD+C THROW | C THROW TECH",16)
 	text(Vector2(55,400),"AB EVADE / QUICK RISE | BC POWER | DOUBLE FORWARD RUN | TAP UP HOP",16)
-	text(Vector2(55,440),"F4 CLOSE  /  F8 REBIND P1  /  SHIFT+F8 P2  /  F9 LAB DUMMY",16)
+	text(Vector2(55,440),"F4 / ESC CLOSE",16)
 
 func draw_ellipse_shadow(pos: Vector2) -> void:
 	draw_set_transform(pos,0,Vector2(1,0.22))
 	draw_circle(Vector2.ZERO,39,Color(0,0,0,0.45))
 	draw_set_transform(Vector2.ZERO)
 
-func _sprite(id: String, pos: Vector2, facing: int, state_name: String, frame: int, tint: Color, scale_value: float = 1.0, move: String = "", progress: float = 0.0) -> void:
-	var idx: int = ROSTER.find(id)
-	if idx < 0: idx = 0
-	var sheet_meta: Dictionary = sheets[idx]
-	var clip: String = "idle"
-	match state_name:
-		"walk": clip = "walk"
-		"run": clip = "run"
-		"crouch": clip = "crouch"
-		"jump": clip = "jump"
-		"prejump": clip = "jump"
-		"block": clip = "block"
-		"hit": clip = "hit"
-		"down": clip = "down"
-		"evade": clip = "evade"
-		"burst": clip = "burst"
-	if state_name == "attack" and move != "" and sheet_meta.clips.has(move):
-		clip = move
-	var start: int = 0
-	var count: int = 1
-	if sheet_meta.clips.has(clip):
-		start = int(sheet_meta.clips[clip][0])
-		count = int(sheet_meta.clips[clip][1])
-	var local: int = 0
-	if state_name == "attack" and clip == move:
-		local = clampi(int(progress * float(count)), 0, count - 1)
-	elif clip in ["idle","walk","run"]:
-		local = (int(frame) / 9) % count
-	elif clip in ["block","hit","down","evade","burst","crouch","jump"]:
-		local = clampi(int(frame) / 5, 0, count - 1)
-	else:
-		local = clampi(int(anim_frame_safe(frame)), 0, count - 1)
-	local = (local % count + count) % count
-	var index: int = start + local
-	var cols: int = int(sheet_meta.cols)
-	var cw: float = float(sheet_meta.cell[0])
-	var ch: float = float(sheet_meta.cell[1])
-	var feet: float = float(sheet_meta.feet)
-	var src := Rect2(float(index % cols) * cw, float(index / cols) * ch, cw, ch)
-	var origin := pos + fx.offset()
-	if facing < 0:
-		draw_texture_rect_region(textures[idx], Rect2(origin.x - cw / 2.0, origin.y - feet, cw, ch), Rect2(src.position.x + cw, src.position.y, -cw, ch), tint)
-	else:
-		draw_texture_rect_region(textures[idx], Rect2(origin.x - cw / 2.0, origin.y - feet, cw, ch), src, tint)
-
-func anim_frame_safe(frame: int) -> int:
-	return frame
 func _stage() -> void:
 	draw_rect(Rect2(0,0,960,540),Color("090f21"))
 	draw_circle(Vector2(764,158),50,Color("d9bfa2"))

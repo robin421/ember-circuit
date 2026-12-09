@@ -453,8 +453,11 @@ def main():
         rows = (len(frames) + COLS - 1) // COLS
         W, H = COLS * CELL_W, rows * CELL_H
         canvas = bytearray(W * H * 4)
+        frame_feet = []
         for i, frame in enumerate(frames):
             fx, fy = (i % COLS) * CELL_W, (i // COLS) * CELL_H
+            last_pixel = next(pixel for pixel in range(len(frame) - 1, -1, -1) if frame[pixel][3])
+            frame_feet.append(last_pixel // CELL_W + 1)
             row_bytes = [bytes(sum((list(px) for px in frame[y * CELL_W:(y + 1) * CELL_W]), [])) for y in range(CELL_H)]
             for y in range(CELL_H):
                 dst = ((fy + y) * W + fx) * 4
@@ -462,7 +465,7 @@ def main():
         png(ASSETS / f"{ch}.png", W, H, canvas)
         (ASSETS / f"{ch}.json").write_text(json.dumps({
             "character": ch, "cell": [CELL_W, CELL_H], "cols": COLS, "rows": rows,
-            "feet": FEET_Y, "frame_count": len(frames), "clips": index,
+            "feet": FEET_Y, "frame_feet": frame_feet, "frame_count": len(frames), "clips": index,
             "source": "procedural original pixel art (tools/pixel_figure.py)",
         }, indent=2) + "\n")
         print(ch, "frames", len(frames), "sheet", W, "x", H)

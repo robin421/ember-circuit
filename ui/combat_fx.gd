@@ -4,6 +4,13 @@ var sparks: Array = []
 var banner := ""
 var banner_frames := 0
 var shake_frames := 0
+
+func reset() -> void:
+	sparks.clear()
+	banner_frames = 0
+	shake_frames = 0
+	queue_redraw()
+
 func emit(event: Dictionary, location: Vector2) -> void:
 	var type: String = event.get("type","")
 	if type in ["hit","block"]:
