@@ -13,20 +13,26 @@ func _initialize() -> void:
 
 func _run() -> void:
 	var art = FighterArt.new(ROSTER)
+	var silhouettes: Array[PackedByteArray] = []
 	for id in ROSTER:
-		_check_sheet(art, id)
-		_check_move_phases(art, id)
+		var silhouette := _check_sheet(art, id)
+		_require(silhouette not in silhouettes, id + " has its own idle silhouette")
+		silhouettes.append(silhouette)
+		_check_move_phases(art, id, false)
+		_check_move_phases(art, id, true)
+		_check_transitions(art, id)
+	_check_portraits(art)
 	_check_selection()
 	print("FIGHTER_ART_QA fighters=", ROSTER.size(), " failures=", failures)
 	quit(1 if failures else 0)
 
-func _check_sheet(art, id: String) -> void:
+func _check_sheet(art, id: String) -> PackedByteArray:
 	var texture: Texture2D = art.textures[id]
 	var sheet: Dictionary = art.sheets[id]
 	var size := Vector2i(int(sheet.cell[0]), int(sheet.cell[1]))
 	_require(texture != null, id + " sheet texture imported")
 	if texture == null:
-		return
+		return PackedByteArray()
 	_require(texture.get_size() == Vector2(size * Vector2i(int(sheet.cols), int(sheet.rows))), id + " sheet dimensions")
 	_require(sheet.frame_feet.size() == int(sheet.frame_count), id + " one foot anchor per pose")
 	var pixels := texture.get_image()
@@ -38,28 +44,52 @@ func _check_sheet(art, id: String) -> void:
 			var bounds := pixels.get_region(Rect2i(origin, size)).get_used_rect()
 			_require(bounds.has_area(), "%s %s pose %d is visible" % [id, clip, index])
 			_require(bounds.end.y == int(sheet.frame_feet[index]), "%s %s pose %d foot alignment" % [id, clip, index])
+			_require(bounds.position.x > 0 and bounds.position.y > 0 and bounds.end.x < size.x and bounds.end.y < size.y,
+				"%s %s pose %d stays within the tile" % [id, clip, index])
+			if clip == "defeat" and index == int(span[0]) + int(span[1]) - 1:
+				_require(bounds.size.x >= bounds.size.y * 2, id + " final KO pose lies down")
+	var idle := pixels.get_region(Rect2i(Vector2i.ZERO, size))
+	var mask := PackedByteArray()
+	for y in range(size.y):
+		for x in range(size.x):
+			mask.append(int(idle.get_pixel(x, y).a > 0.5))
+	return mask
 
-func _check_move_phases(art, id: String) -> void:
+func _check_portraits(art) -> void:
+	var texture: Texture2D = art.portraits
+	_require(texture != null, "select screen portrait atlas imported")
+	if texture == null:
+		return
+	var picture := texture.get_image()
+	var tile := picture.get_size() / 2
+	for index in range(ROSTER.size()):
+		var origin := Vector2i(index % 2, index / 2) * tile
+		_require(picture.get_region(Rect2i(origin, tile)).get_used_rect().has_area(), ROSTER[index] + " has a portrait")
+
+func _check_move_phases(art, id: String, airborne: bool) -> void:
 	var game = Combat.new([id, "cinder"])
 	var fighter: Dictionary = game.state.fighters[0]
 	var moves: Dictionary = game.data[0].moves
 	var clips: Dictionary = art.sheets[id].clips
 	fighter.state = "attack"
+	fighter.y = -1000 if airborne else 0
 	for key in moves:
 		fighter.move = key
 		var move: Dictionary = moves[key]
-		var clip: String = "throw" if move.get("kind") == "command_throw" else key
+		if airborne and move.get("kind", "strike") != "strike":
+			continue
+		var clip: String = "air_" + key if airborne else key
 		var start: int = clips[clip][0]
 		var count: int = clips[clip][1]
-		var first_active: int = start + FIRST_ACTIVE_POSE[clip]
-		var first_recovery: int = start + FIRST_RECOVERY_POSE[clip]
+		var first_active: int = start + FIRST_ACTIVE_POSE[key]
+		var first_recovery: int = start + FIRST_RECOVERY_POSE[key]
 		var startup: int = move.startup
 		var active: int = move.active
 		var recovery: int = move.recovery
 		for frame in range(1, startup + active + recovery + 1):
 			fighter.move_frame = frame
 			var pose: int = art.combat_pose(fighter, moves, 0)
-			var label := "%s %s frame %d" % [id, key, frame]
+			var label := "%s %s frame %d" % [id, clip, frame]
 			if frame <= startup:
 				_require(pose >= start and pose < first_active, label + " uses startup pose")
 			elif frame <= startup + active:
@@ -67,14 +97,38 @@ func _check_move_phases(art, id: String) -> void:
 			else:
 				_require(pose >= first_recovery and pose < start + count, label + " uses recovery pose")
 			_require(pose == art.combat_pose(fighter, moves, 60), label + " pose follows combat frame")
+
+func _check_transitions(art, id: String) -> void:
+	var game = Combat.new([id, id])
+	var fighter: Dictionary = game.state.fighters[0]
+	var moves: Dictionary = game.data[0].moves
+	var clips: Dictionary = art.sheets[id].clips
 	fighter.state = "walk"
 	_require(art.combat_pose(fighter, moves, 0) != art.combat_pose(fighter, moves, 5), id + " walk cycle animates")
+	fighter.input.x = -int(fighter.facing)
+	_require(art.combat_pose(fighter, moves, 0) == int(clips.back[0]), id + " retreat uses backstep")
+	fighter.state = "prejump"
+	fighter.jump_start = 3
+	_require(art.combat_pose(fighter, moves, 0) == int(clips.prejump[0]) + 1, id + " takeoff uses its own clip")
 	fighter.state = "jump"
 	fighter.vy = 1
 	_require(art.combat_pose(fighter, moves, 0) == int(clips.fall[0]), id + " descending jump uses fall clip")
 	fighter.state = "down"
 	fighter.action_timer = 4
 	_require(art.combat_pose(fighter, moves, 0) == int(clips.rise[0]) + 1, id + " down recovery uses rise clip")
+	fighter.state = "block"
+	fighter.input.y = 1
+	fighter.stun = 6
+	_require(art.combat_pose(fighter, moves, 0) == int(clips.low_block[0]), id + " low guard uses its own clip")
+	fighter.state = "thrown"
+	fighter.action_timer = 3
+	_require(art.combat_pose(fighter, moves, 0) == int(clips.thrown[0]) + 2, id + " throw victim uses its own clip")
+	fighter.state = "idle"
+	_require(art.combat_pose(fighter, moves, 0, 2) == int(clips.land[0]) + 1, id + " landing uses its own clip")
+	_require(art.result_pose(fighter, 0, 0, 14) == int(clips.victory[0]) + 2, id + " winning pose")
+	_require(art.result_pose(fighter, 0, 1, 0) == int(clips.timeout_loss[0]), id + " timeout loss pose")
+	fighter.hp = 0
+	_require(art.result_pose(fighter, 0, 1, 0) == int(clips.defeat[0]), id + " KO pose")
 
 func _check_selection() -> void:
 	var main = Main.instantiate()
@@ -94,6 +148,25 @@ func _check_selection() -> void:
 	_press(main, KEY_ENTER)
 	_press(main, KEY_ENTER)
 	_require(main.screen == "fight" and main.game.state.fighters[0].id == "atlas" and main.game.state.fighters[1].id == "nox", "confirmed roster reaches the fight")
+	var neutral := {"x": 0, "y": 0, "buttons": 0}
+	var jump := {"x": 0, "y": -1, "buttons": 0}
+	main._step_animation([jump, neutral])
+	var landed := false
+	for tick in range(90):
+		main._step_animation([neutral, neutral])
+		if main.landing_frames[0] == 0:
+			landed = true
+			break
+	_require(landed, "real combat landing triggers the presentation")
+	for tick in range(6):
+		main._step_animation([neutral, neutral])
+	_require(main.landing_frames[0] == -1, "landing returns to normal poses")
+	main.game.state.time = 1
+	main._physics_process(0.0)
+	var final_tick: int = main.game.state.tick
+	main._physics_process(0.0)
+	_require(main.game.state.over and main.round_animation == 1 and main.game.state.tick == final_tick,
+		"round result animation advances after the combat clock stops")
 	main.free()
 
 func _press(main, key: int) -> void:

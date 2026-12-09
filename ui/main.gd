@@ -31,6 +31,8 @@ var replay: Array = []
 var replay_index := 0
 var initial: Dictionary
 var anim_frame := 0
+var landing_frames := [-1, -1]
+var round_animation := 0
 var player := AudioStreamPlayer.new()
 var fx = preload("res://ui/combat_fx.gd").new()
 var flash := 0
@@ -139,6 +141,8 @@ func _start() -> void:
 
 func _reset_presentation() -> void:
 	anim_frame = 0
+	landing_frames = [-1, -1]
+	round_animation = 0
 	flash = 0
 	fx.reset()
 
@@ -156,6 +160,15 @@ func _physics_process(_delta: float) -> void:
 	if flash > 0: flash -= 1
 	if screen == "fight" and not show_moves and not remapping and (not paused or single_step):
 		single_step = false
+		if game.state.over:
+			round_animation += 1
+			queue_redraw()
+			if smoke and round_animation == 48:
+				var saved := get_viewport().get_texture().get_image().save_png("res://builds/smoke-result.png")
+				assert(saved == OK)
+				print("ROUND_ART_OK winner=", game.state.winner)
+				get_tree().quit()
+			return
 		var inputs: Array
 		if not replay.is_empty():
 			if replay_index >= replay.size():
@@ -168,9 +181,7 @@ func _physics_process(_delta: float) -> void:
 			inputs = [_poll(0),_poll(1) if mode==1 else (AI.input_for(game.state,1,difficulty) if mode==0 else _dummy_input())]
 			if smoke: inputs = [AI.input_for(game.state,0),AI.input_for(game.state,1)]
 			recording.append(inputs.duplicate(true))
-		if not game.state.over and game.state.hitstop == 0:
-			anim_frame += 1
-		game.step(inputs)
+		_step_animation(inputs)
 		for e in game.events:
 			var target: int = clampi(int(e.get("target",0)),0,1)
 			var center: Vector2 = game.hurtbox(target).get_center()
@@ -182,6 +193,22 @@ func _physics_process(_delta: float) -> void:
 	queue_redraw()
 	if smoke:
 		_smoke_tick()
+
+func _step_animation(inputs: Array) -> void:
+	var players: Array = game.state.fighters
+	var was_airborne := [players[0].y < 0, players[1].y < 0]
+	var advances: bool = game.state.hitstop == 0
+	game.step(inputs)
+	if not advances:
+		return
+	anim_frame += 1
+	for index in range(2):
+		if was_airborne[index] and players[index].y == 0:
+			landing_frames[index] = 0
+		elif landing_frames[index] >= 0:
+			landing_frames[index] += 1
+			if landing_frames[index] >= 6 or players[index].y < 0:
+				landing_frames[index] = -1
 
 func _smoke_key(key: int) -> void:
 	var event := InputEventKey.new()
@@ -234,7 +261,11 @@ func _smoke_tick() -> void:
 		assert(replay.size() == 240 and JSON.stringify(game.snapshot()) == expected)
 		print("REPLAY_FILE_OK inputs=", replay.size())
 		print("WINDOW_SMOKE_OK tick=", game.state.tick)
-		get_tree().quit()
+		for tick in range(9000):
+			if game.state.over:
+				break
+			game.step([AI.input_for(game.state, 0), AI.input_for(game.state, 1)])
+		assert(game.state.over)
 
 func _save_replay() -> void:
 	var file := FileAccess.open(replay_path,FileAccess.WRITE)
@@ -284,8 +315,14 @@ func _draw() -> void:
 		var f: Dictionary = game.state.fighters[i]
 		var pos := Vector2(float(f.x)/100,420+float(f.y)/100)
 		draw_ellipse_shadow(Vector2(pos.x,423) + shake)
-		var pose: int = art.combat_pose(f, game.data[i].moves, anim_frame)
+		var pose: int = art.combat_pose(f, game.data[i].moves, anim_frame, landing_frames[i])
+		if game.state.over and round_animation >= 14:
+			var progress := clampf(float(round_animation - 14) / 12.0, 0.0, 1.0)
+			pos.y = lerpf(pos.y, 420.0, progress)
+			pose = art.result_pose(f, i, game.state.winner, round_animation - 14)
 		art.draw_pose(self, f.id, pos + shake, f.facing, pose, Color("ffc4a0") if f.state=="hit" else Color.WHITE)
+		if not game.state.over and f.state == "attack" and f.move in ["special", "super"]:
+			art.draw_special(self, f, game.data[i].moves[f.move], game.hitbox(i), shake)
 		if debug:
 			draw_set_transform(shake)
 			draw_rect(game.hurtbox(i),Color(0,1,0,0.2))
@@ -314,10 +351,14 @@ func _draw() -> void:
 			var f: Dictionary = game.state.fighters[i]
 			text(Vector2(22,198+i*25),"P%d %s %s F:%d / stun:%d | inputs: %s" % [i+1,f.state,f.move,f.move_frame,f.stun,str(f.history.slice(maxi(0,f.history.size()-7)))],13)
 	text(Vector2(45,530),"P1 WASD + J K U I   |   P2 ARROWS + NUM 1 2 4 5   |   F1 DEBUG   |   ESC PAUSE",13,Color("8295ac"))
-	if paused or game.state.over:
+	if game.state.over:
+		draw_rect(Rect2(270,124,420,87),Color(0.02,0.03,0.08,0.95))
+		var heading := "DRAW" if game.state.winner == -1 else "PLAYER %d WINS" % (game.state.winner + 1)
+		text(Vector2(302,165),heading,34,Color("ffd78a"))
+		text(Vector2(302,192),"R REMATCH   /   ESC THEN Q MENU",15)
+	elif paused:
 		draw_rect(Rect2(190,280,580,125),Color(0.02,0.03,0.08,0.95))
-		var heading := "PAUSED" if paused else ("DRAW" if game.state.winner==-1 else "PLAYER %d WINS" % (game.state.winner+1))
-		text(Vector2(280,333),heading,38,Color("ffd78a"))
+		text(Vector2(280,333),"PAUSED",38,Color("ffd78a"))
 		text(Vector2(250,374),"R REMATCH   /   ESC RESUME   /   Q MENU",17)
 
 func _draw_selection() -> void:
@@ -334,10 +375,9 @@ func _draw_selection() -> void:
 		var p1_locked := selecting_player == 1 and i == selection
 		draw_rect(card, Color("203446") if is_focused else Color("101b2d"))
 		draw_rect(card, Color("ffd78a") if is_focused else Color("384d64"), false, 3.0 if is_focused else 1.0)
-		var foot := Vector2(x + 104, 358)
-		draw_ellipse_shadow(foot)
-		var preview_tick := gui_ticks if is_focused else 0
-		art.draw_pose(self, id, foot, -1 if selecting_player == 1 and is_focused else 1, art.idle_pose(id, preview_tick), Color.WHITE, 0.9)
+		var accent: Color = FighterArt.ACCENTS[id]
+		draw_rect(Rect2(x + 10, 350, 188, 3), accent)
+		art.draw_portrait(self, i, Vector2(x + 9, 176), 190.0, Color.WHITE if is_focused else Color("e4e9f0"))
 		var label := ""
 		if p1_locked:
 			label = "P1 LOCKED"

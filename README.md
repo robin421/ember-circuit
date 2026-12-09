@@ -34,10 +34,10 @@ F1 调试显示；F2 暂停；F3 单步（先暂停）；F5 保存输入录制�
 F8 修改 P1 键位，Shift+F8 修改 P2 键位。多键同时输入受键盘 rollover 限制。游戏提供基础手柄映射，真实手柄仍待验收。
 
 ## 验证
-`sh tools/test.sh` 验证 36 项核心断言、四人图集、出招动画帧和双人选角流程。`sh tools/run.sh -- --smoke` 在图形窗口验证 ATLAS 对 NOX 的选角、240 tick 对战及录制回放，截图保存到 `builds/smoke-select.png` 和 `builds/smoke-fight.png`。详见 [QA](docs/QA.md)。
+`sh tools/test.sh` 验证 36 项核心断言、四人图集、出招动画帧和双人选角流程。`sh tools/run.sh -- --smoke` 在图形窗口验证 ATLAS 对 NOX 的选角、240 tick 对战录制与回放，以及结算动画。截图保存到 `builds/smoke-select.png`、`builds/smoke-fight.png` 和 `builds/smoke-result.png`。详见 [QA](docs/QA.md)。
 
 ## 开发上下文
 [协议与职责](AGENTS.md) · [设计](docs/GDD.md) · [架构](docs/ARCHITECTURE.md) · [路线](docs/ROADMAP.md) · [任务](docs/TASKS.md) · [变更](docs/CHANGELOG.md)
 
 ## 原创素材
-当前角色图集及逐帧足底锚点由 `tools/pixel_figure.py` 生成。音效为数学波形合成，夜港场景由代码绘制。Godot 为独立第三方 MIT 引擎，其许可证随本地工具包保留。项目本身的分发许可由项目所有者另行决定。
+四名角色采用原创选角肖像、各自的拳架和必杀动作。对战图集及足底锚点由 `tools/pixel_figure.py` 与 `tools/fighter_poses.py` 生成，姿势来源与重烘焙命令见 [美术流程](docs/ART_PIPELINE.md)。音效为数学波形合成，夜港场景由代码绘制。Godot 为独立第三方 MIT 引擎，其许可证随本地工具包保留。项目本身的分发许可由项目所有者另行决定。
