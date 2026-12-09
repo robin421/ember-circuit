@@ -23,18 +23,18 @@ sh tools/run.sh -- --smoke
 | 功能 | P1 | P2 |
 |---|---|---|
 | 移动/跳跃/蹲下 | A D / W / S | 左右 / 上 / 下 |
-| A / B / C / D 四攻击 | J / K / U / I | 数字小键盘 1 / 2 / 4 / 5 |
+| 轻拳 / 重拳 / 轻手 / 重手 | U / I / J / K | 数字小键盘 1 / 4 / 2 / 5 |
 | 防御 | 按住相对后方；低段需蹲后 | 同左 |
-| 两种必杀 | 下→下前→前 + J 或 U，分别释放不同技能 | 同样方向 + A/C |
-| 超必杀 | 下→下前→前两次 + U；至少一格能量 | 同左 |
+| 两种必杀 | 下→下前→前 + U 或 I，分别释放不同技能 | 同样方向 + A/C |
+| 超必杀 | 下→下前→前两次 + I；至少一格能量 | 同左 |
 
-首次试玩可直接按 Enter 开始新手教学。六节课逐步练习，R 重练，Tab 跳过一课，Esc 返回主菜单。菜单用上下键选择，Enter 确认。选角用左右键切换，F4 查看当前角色的出招帧数，Esc 返回上一步。本地双人依次确认 P1 和 P2，可选同一名角色。训练模式允许选择木桩，F9 切换木桩防御或 CPU。
+首次试玩可直接按 Enter 开始新手教学。九节课从四方向和四键起步，进阶到命中确认、投技和拆投，最后打一场实战。R 重练，Tab 跳过一课，Esc 返回主菜单。菜单用 W / S 或上下键选择，Enter 确认。选角用 A / D 或左右键切换，F4 查看当前角色的出招表，Esc 返回上一步。本地双人依次确认 P1 和 P2，可选同一名角色。训练模式允许选择木桩，F9 切换木桩防御或 CPU。
 Esc 暂停/继续，暂停时 Q 返回菜单，R 重赛。
 F1 调试显示；F2 暂停；F3 单步（先暂停）；F5 保存输入录制；F6 播放已存录制。
 F8 修改 P1 键位，Shift+F8 修改 P2 键位，F10 切换减弱震动和闪光。v0.3 使用独立的 `replay-v3.json`，旧版录像保留。多键同时输入受键盘 rollover 限制。游戏提供基础手柄映射，真实手柄仍待验收。
 
 ## 验证
-`sh tools/test.sh` 验证战斗核心、图集和武器，以及六节教程的完整真实输入路径。`sh tools/run.sh -- --smoke` 在图形窗口验证教学、选角、普通对战、240 tick 回放、结算与超必杀。截图保存到 `builds/v3-*.png`。另可用 `sh tools/run.sh --headless --script res://tests/test_roster.gd` 运行 48 场 AI 回归。详见 [QA](docs/QA.md)。
+`sh tools/test.sh` 验证战斗核心、图集和武器，以及九节教程的完整输入路径和 UIJK / WASD 物理键采样。`sh tools/run.sh -- --smoke` 在图形窗口验证教学、选角、普通对战、240 tick 回放、结算与超必杀。截图保存到 `builds/v3-*.png`。另可用 `sh tools/run.sh --headless --script res://tests/test_roster.gd` 运行 48 场 AI 回归。详见 [QA](docs/QA.md)。
 
 ## 开发上下文
 [协议与职责](AGENTS.md) · [设计](docs/GDD.md) · [架构](docs/ARCHITECTURE.md) · [路线](docs/ROADMAP.md) · [任务](docs/TASKS.md) · [变更](docs/CHANGELOG.md)

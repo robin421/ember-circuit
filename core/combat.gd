@@ -135,7 +135,7 @@ func _update(i: int) -> void:
 			f.state = "down"
 			f.action_timer = 32
 			f.x -= int(f.facing)*2400
-			events.append({"type":"hit","target":i,"damage":f.throw_damage})
+			events.append({"type":"hit","target":i,"damage":f.throw_damage,"move":"throw","level":"throw"})
 		return
 	if f.state == "down" and int(f.pressed) & 3 == 3:
 		f.action_timer = mini(int(f.action_timer),8)
@@ -208,6 +208,7 @@ func _update(i: int) -> void:
 		var m: Dictionary = data[i].moves[command.move]
 		if f.y < 0 and (m.get("ground_only",false) or m.get("kind","strike") in ["throw","command_throw"]): permitted = false
 		if permitted and f.meter >= m.cost:
+			var cancelled_from: String = f.move if f.state == "attack" else ""
 			f.meter -= int(m.cost)
 			f.state = "attack"
 			f.move = command.move
@@ -215,7 +216,7 @@ func _update(i: int) -> void:
 			f.hit = false
 			f.confirmed = false
 			f.command = {}
-			events.append({"type":"move_start","target":i,"move":f.move})
+			events.append({"type":"move_start","target":i,"move":f.move,"cancelled_from":cancelled_from})
 	if f.state == "attack":
 		return
 	var forward: bool = f.input.x == f.facing

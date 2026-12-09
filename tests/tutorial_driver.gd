@@ -1,15 +1,17 @@
 extends RefCounted
 
 const NEUTRAL := {"x":0,"y":0,"buttons":0}
+const AI = preload("res://characters/ai.gd")
 
 static func finish(main) -> Array[String]:
 	var tutorial = main.tutorial
 	var incomplete: Array[String] = []
-	for lesson in range(6):
+	for lesson in range(tutorial.TITLES.size()):
 		var rhythm := 0
+		var motion_step := 0
 		var previous: String = tutorial.target()
-		for tick in range(750):
-			if tutorial.passed(): break
+		for tick in range(7200 if tutorial.target()=="fight" else 750):
+			if tutorial.passed() or tutorial.failed: break
 			var goal: String = tutorial.target()
 			if goal != previous:
 				rhythm = 0
@@ -21,10 +23,13 @@ static func finish(main) -> Array[String]:
 			var distance := absi(int(fighter.x - foe.x))
 			var input: Dictionary = NEUTRAL
 			match goal:
-				"walk": input = {"x":x}
+				"left": input = {"x":-1}
+				"right": input = {"x":1}
 				"jump": input = {"y":-1} if rhythm == 0 else NEUTRAL
-				"a", "c":
-					input = {"x":x} if distance > 4800 else {"buttons":(1 if goal=="a" else 4) if rhythm%2==0 else 0}
+				"crouch": input = {"y":1}
+				"a", "b", "c", "d":
+					var button: int = [1,2,4,8][["a","b","c","d"].find(goal)]
+					input = {"x":x} if distance > 4800 else {"buttons":button if rhythm%2==0 else 0}
 				"mid", "low", "block":
 					input = {"x":-x,"y":1 if goal=="low" else 0} if foe.state=="attack" or fighter.state=="block" else NEUTRAL
 				"special", "special_alt", "super":
@@ -34,6 +39,19 @@ static func finish(main) -> Array[String]:
 					input = sequence[rhythm] if rhythm < sequence.size() else NEUTRAL
 				"punish":
 					input = {"x":x} if distance > 5600 else {"buttons":1 if rhythm%2==0 else 0}
+				"confirm":
+					if fighter.state == "attack" and fighter.move == "a" and fighter.confirmed and motion_step < 3:
+						input = [{"y":1},{"x":x,"y":1},{"x":x,"buttons":1}][motion_step]
+						motion_step += 1
+					elif fighter.state == "idle" or fighter.state == "walk":
+						motion_step = 0
+						input = {"x":x} if distance > 5700 else {"buttons":1 if rhythm%2==0 else 0}
+				"throw":
+					input = {"x":x,"buttons":4 if rhythm%2==0 else 0}
+				"tech":
+					input = {"buttons":4} if fighter.state=="thrown" and fighter.action_timer==4 else NEUTRAL
+				"fight":
+					input = AI.input_for(game.state,0,2,game.data)
 			main._step_lesson(input)
 			rhythm += 1
 		if not tutorial.passed():

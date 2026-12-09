@@ -6,7 +6,7 @@ const AMBER := Color("ffb36f")
 const CYAN := Color("7ce2de")
 const INK := Color("0b141d")
 const MODES := ["新手教学", "单人街机", "本地双人", "自由训练"]
-const DETAILS := ["六节可跳过的短练习", "连续挑战三名对手", "同屏对战，双方独立选角", "任选木桩与防御方式"]
+const DETAILS := ["从四键入门到一回合考核", "连续挑战三名对手", "同屏对战，双方独立选角", "任选木桩与防御方式"]
 var host
 var layout_key := ""
 var status: Label
@@ -15,6 +15,7 @@ var fighters: Array[Dictionary] = []
 var tutorial_title: Label
 var tutorial_hint: Label
 var notice: Label
+var tutorial_keys: Array[Label] = []
 
 func setup(game_host) -> void:
 	host = game_host
@@ -42,8 +43,9 @@ func refresh() -> void:
 			var content: Array = host.tutorial.prompt(host.controls, host.game.state.fighters[0].facing)
 			tutorial_title.text = content[0]
 			tutorial_hint.text = content[1] if host.tutorial.feedback.is_empty() else host.tutorial.feedback
-			status.text = "训练结束" if host.tutorial.done() else "%02d / 06    %s" % [
-				host.tutorial.lesson + 1, host.tutorial.TITLES[host.tutorial.lesson]]
+			status.text = "训练结束" if host.tutorial.done() else "%02d / %02d    %s" % [
+				host.tutorial.lesson + 1, host.tutorial.TITLES.size(), host.tutorial.TITLES[host.tutorial.lesson]]
+			_update_tutorial_keys()
 		for index in range(2):
 			var fighter: Dictionary = host.game.state.fighters[index]
 			var slot := fighters[index]
@@ -114,6 +116,7 @@ func _rebuild() -> void:
 		remove_child(child)
 		child.queue_free()
 	fighters.clear()
+	tutorial_keys.clear()
 	timer = null
 	match host.screen:
 		"menu": _menu()
@@ -124,7 +127,8 @@ func _rebuild() -> void:
 	elif host.remapping:
 		_panel(Rect2(237,163,486,206), INK, AMBER)
 		_label("修改 %dP 键位" % (host.remap_player+1),Rect2(265,187,420,38),28)
-		_label("按下新键  ·  %s" % host.controls.LABELS[host.remap_index],Rect2(265,240,420,38),20)
+		var slot: int = host.controls.DISPLAY_ORDER[host.remap_index]
+		_label("按下新键  ·  %s" % host.controls.LABELS[slot],Rect2(265,240,420,38),20)
 		_label("Esc 取消",Rect2(265,295,420,24),15,MUTED)
 	notice = _label("", Rect2(94,474,772,32), 17, AMBER, HORIZONTAL_ALIGNMENT_CENTER)
 
@@ -136,7 +140,8 @@ func _menu() -> void:
 		var y := 180 + 66 * index
 		_button(MODES[index],Rect2(65,y,139,48),host.menu_choice == index,host.choose_mode.bind(index))
 		_label(DETAILS[index],Rect2(216,y,223,48),15,MUTED)
-	_label("↑ ↓ 选择     Enter 确认     F10 减弱特效",Rect2(67,456,363,26),14,MUTED)
+	_label("%s / %s 或 ↑ ↓ 选择    Enter 确认    F10 减弱特效" % [
+		host.controls.key_label(0,2),host.controls.key_label(0,3)],Rect2(67,456,363,26),14,MUTED)
 
 func _select() -> void:
 	var selection: int = host.opponent_selection if host.selecting_player == 1 else host.selection
@@ -180,6 +185,11 @@ func _fight() -> void:
 		status = _label("",Rect2(161,96,638,22),13,AMBER,HORIZONTAL_ALIGNMENT_CENTER)
 		tutorial_title = _label("",Rect2(155,121,650,41),27,WHITE,HORIZONTAL_ALIGNMENT_CENTER)
 		tutorial_hint = _label("",Rect2(155,163,650,25),15,MUTED,HORIZONTAL_ALIGNMENT_CENTER)
+		for index in range(host.controls.DISPLAY_ORDER.size()):
+			var slot: int = host.controls.DISPLAY_ORDER[index]
+			var x := 92 + index*98
+			_panel(Rect2(x,451,90,30),Color("0b141def"),Color("46606b"))
+			tutorial_keys.append(_label("",Rect2(x+2,452,86,28),14,MUTED,HORIZONTAL_ALIGNMENT_CENTER))
 		_label("R 重练    Tab 跳过    F4 出招表    Esc 返回",Rect2(172,516,616,22),13,MUTED,HORIZONTAL_ALIGNMENT_CENTER)
 	elif host.game.state.over or host.paused:
 		_panel(Rect2(275,124,410,116),Color("0b141df0"),AMBER)
@@ -193,6 +203,16 @@ func _fight() -> void:
 		_label(action,Rect2(294,189,372,27),16,AMBER,HORIZONTAL_ALIGNMENT_CENTER)
 	elif host.mode == 2:
 		_label("F9 木桩   " + ["静止","站防","蹲防","电脑"][host.dummy_mode],Rect2(370,80,220,27),15,MUTED,HORIZONTAL_ALIGNMENT_CENTER)
+
+func _update_tutorial_keys() -> void:
+	var input: Dictionary = host.game.state.fighters[0].input
+	var held := [input.x < 0,input.x > 0,input.y < 0,input.y > 0,
+		(input.buttons & 1) != 0,(input.buttons & 2) != 0,(input.buttons & 4) != 0,(input.buttons & 8) != 0]
+	for index in range(tutorial_keys.size()):
+		var slot: int = host.controls.DISPLAY_ORDER[index]
+		var label := tutorial_keys[index]
+		label.text = "%s  %s" % [host.controls.key_label(0,slot),host.controls.LABELS[slot]]
+		label.add_theme_color_override("font_color", AMBER if held[slot] else MUTED)
 
 func _portrait(index: int, rect: Rect2) -> void:
 	var image := AtlasTexture.new()
@@ -214,8 +234,8 @@ func _moves() -> void:
 	var light: String = host.controls.key_label(player,4)
 	var heavy: String = host.controls.key_label(player,6)
 	var entries := [
-		["轻击 / 低击", light + " / " + host.controls.key_label(player,5)],
-		["重击 / 上段", heavy + " / " + host.controls.key_label(player,7)],
+		["轻拳 / 重拳", light + " / " + heavy],
+		["轻手（低段） / 重手（上段）", host.controls.key_label(player,5) + " / " + host.controls.key_label(player,7)],
 		[host.move_reference.moves.special.name, forward + " ＋ " + light],
 		[host.move_reference.moves.special_alt.name, forward + " ＋ " + heavy],
 		[host.move_reference.moves.super.name, forward + "  " + forward + " ＋ " + heavy + "  ·  一格能量"],

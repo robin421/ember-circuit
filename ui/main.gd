@@ -20,6 +20,7 @@ var move_reference: Dictionary = {}
 var remap_player := 0
 var remap_index := 0
 var remapping := false
+var pending_keys: Array = []
 var settings_path := "user://controls.json"
 var paused := false
 var debug := false
@@ -153,18 +154,21 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		if key == KEY_ESCAPE:
 			remapping = false
 			return
-		if key in controls.bindings[remap_player]: return
-		controls.bindings[remap_player][remap_index] = key
+		if key in pending_keys: return
+		pending_keys.append(key)
 		remap_index += 1
 		if remap_index==8:
+			for index in range(pending_keys.size()):
+				controls.bindings[remap_player][Profile.DISPLAY_ORDER[index]] = pending_keys[index]
 			remapping = false
 			controls.save_profile(settings_path)
 		return
 	if key == KEY_F8:
 		remap_player = 1 if event.shift_pressed else 0
 		remap_index = 0
+		pending_keys.clear()
+		show_moves = false
 		remapping = true
-		paused = true
 		return
 	if key == KEY_F4 or (show_moves and key == KEY_ESCAPE):
 		show_moves = not show_moves
@@ -182,12 +186,12 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		reduce_fx = not reduce_fx
 		_notified("已减弱震动和闪光" if reduce_fx else "已恢复完整特效")
 	if screen == "menu":
-		if key == KEY_DOWN: menu_choice = (menu_choice+1)%4
-		if key == KEY_UP: menu_choice = (menu_choice+3)%4
+		if key in [KEY_DOWN,controls.bindings[0][3]]: menu_choice = (menu_choice+1)%4
+		if key in [KEY_UP,controls.bindings[0][2]]: menu_choice = (menu_choice+3)%4
 		if key == KEY_ENTER: choose_mode(menu_choice)
 	elif screen == "select":
-		if key in [KEY_LEFT,KEY_RIGHT]:
-			var change := 1 if key == KEY_RIGHT else -1
+		if key in [KEY_LEFT,KEY_RIGHT,controls.bindings[0][0],controls.bindings[0][1]]:
+			var change := 1 if key in [KEY_RIGHT,controls.bindings[0][1]] else -1
 			if selecting_player == 0:
 				selection = posmod(selection + change, ROSTER.size())
 			else:
@@ -256,8 +260,11 @@ func _physics_process(_delta: float) -> void:
 	if showcase_index >= 0:
 		_refresh_view()
 		return
-	if screen == "tutorial" and not show_moves and not remapping and not tutorial.done() and not tutorial.passed():
-		_step_lesson(_poll(0))
+	if screen == "tutorial":
+		if game.state.over:
+			round_animation += 1
+		elif not show_moves and not remapping and not tutorial.done() and not tutorial.passed():
+			_step_lesson(_poll(0))
 	if screen == "fight" and not show_moves and not remapping and (not paused or single_step):
 		single_step = false
 		if game.state.over:
@@ -292,10 +299,10 @@ func _refresh_view() -> void:
 
 func _step_lesson(input: Dictionary) -> void:
 	var previous: String = tutorial.target()
-	_step_animation([input, tutorial.opponent(game.state)])
+	_step_animation([input, tutorial.opponent(game.state,game.data)])
 	tutorial.observe(game.state, game.events)
 	_play_events()
-	if previous == "special" and tutorial.target() == "special_alt":
+	if (previous == "special" and tutorial.target() == "special_alt") or (previous == "throw" and tutorial.target() == "tech"):
 		game = tutorial.restart(false)
 		_reset_presentation()
 

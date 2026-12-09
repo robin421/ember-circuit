@@ -3,6 +3,7 @@ extends SceneTree
 const Combat = preload("res://core/combat.gd")
 const Tutorial = preload("res://ui/tutorial.gd")
 const Main = preload("res://scenes/main.tscn")
+const Profile = preload("res://ui/input_profile.gd")
 const NEUTRAL := {"x":0,"y":0,"buttons":0}
 var failures := 0
 
@@ -10,6 +11,7 @@ func _initialize() -> void:
 	call_deferred("_run")
 
 func _run() -> void:
+	_check_keyboard()
 	_check_shield(1, true)
 	_check_shield(2, false)
 	_check_showcase_moves()
@@ -38,6 +40,54 @@ func _run() -> void:
 	_check_tutorial()
 	print("WEAPON_TUTORIAL_QA failures=",failures)
 	quit(1 if failures else 0)
+
+func _check_keyboard() -> void:
+	var controls = Profile.new()
+	for row in [[KEY_U,1,4],[KEY_I,4,6],[KEY_J,2,5],[KEY_K,8,7]]:
+		var key: int = row[0]
+		var event := InputEventKey.new()
+		event.physical_keycode = key
+		event.keycode = key
+		event.pressed = true
+		Input.parse_input_event(event)
+		Input.flush_buffered_events()
+		_require(controls.sample(0).buttons == row[1],"physical input " + OS.get_keycode_string(key))
+		_require(controls.key_label(0,row[2]) == OS.get_keycode_string(key),"label matches input")
+		event = event.duplicate()
+		event.pressed = false
+		Input.parse_input_event(event)
+		Input.flush_buffered_events()
+	for row in [[KEY_W,0,-1],[KEY_A,-1,0],[KEY_S,0,1],[KEY_D,1,0]]:
+		var event := InputEventKey.new()
+		event.physical_keycode = row[0]
+		event.keycode = row[0]
+		event.pressed = true
+		Input.parse_input_event(event)
+		Input.flush_buffered_events()
+		var sampled: Dictionary = controls.sample(0)
+		_require(sampled.x==row[1] and sampled.y==row[2],"WASD physical direction")
+		event = event.duplicate()
+		event.pressed = false
+		Input.parse_input_event(event)
+		Input.flush_buffered_events()
+	var path := "res://builds/qa-controls-%d.json" % Time.get_ticks_usec()
+	_store_controls(path,[Profile.LEGACY_P1, Profile.DEFAULT_BINDINGS[1]])
+	controls.load_profile(path)
+	_require(controls.bindings[0]==Profile.DEFAULT_BINDINGS[0],"old default migrates to UIJK")
+	var customized: Array = Profile.LEGACY_P1.duplicate()
+	customized[2] = KEY_T
+	_store_controls(path,[customized, Profile.DEFAULT_BINDINGS[1]])
+	controls.load_profile(path)
+	_require(controls.bindings[0]==customized,"old custom bindings stay intact")
+	controls.bindings[0] = Profile.LEGACY_P1.duplicate()
+	controls.save_profile(path)
+	controls.load_profile(path)
+	_require(controls.bindings[0]==Profile.LEGACY_P1,"explicit current mapping is not migrated")
+	DirAccess.remove_absolute(path)
+
+func _store_controls(path: String, rows: Array) -> void:
+	var file := FileAccess.open(path,FileAccess.WRITE)
+	file.store_string(JSON.stringify(rows))
 
 func _motion(game, button: int) -> void:
 	for input in [{"y":1},{"x":1,"y":1},{"x":1,"buttons":button}]:
@@ -94,10 +144,14 @@ func _check_tutorial() -> void:
 	var main = Main.instantiate()
 	root.add_child(main)
 	main.set_physics_process(false)
+	main._smoke_key(KEY_S)
+	_require(main.menu_choice==1,"S navigates the main menu down")
+	main._smoke_key(KEY_W)
+	_require(main.menu_choice==0,"W navigates the main menu up")
 	main._smoke_key(KEY_ENTER)
 	_require(main.screen == "tutorial","tutorial is first entry")
 	var incomplete: Array = preload("res://tests/tutorial_driver.gd").finish(main)
-	_require(incomplete.is_empty(),"six tutorial lessons pass with real input: " + str(incomplete))
+	_require(incomplete.is_empty(),"all tutorial lessons pass with real input: " + str(incomplete))
 	_require(main.tutorial.done(),"all lessons reach end")
 	main._smoke_key(KEY_ENTER)
 	_require(main.screen == "select" and main.mode==0,"tutorial offers arcade path")
@@ -110,6 +164,19 @@ func _check_tutorial() -> void:
 	main.controls.bindings[0][0] = KEY_F
 	var prompt: Array = main.tutorial.prompt(main.controls,-1)
 	_require("↙" in prompt[0] and "F" in prompt[1],"left-facing prompt picks the current remapped key")
+	main.tutorial.lesson = 6
+	main.tutorial.task = 0
+	main.game = main.tutorial.restart()
+	main.tutorial.observe(main.game.state,[
+		{"type":"move_start","target":0,"move":"special","cancelled_from":""},
+		{"type":"hit","target":1,"move":"special"},
+	])
+	_require(not main.tutorial.passed(),"raw special does not qualify as a hit-confirm combo")
+	var previous: Array = main.controls.bindings.duplicate(true)
+	main._smoke_key(KEY_F8)
+	main._smoke_key(KEY_Y)
+	main._smoke_key(KEY_ESCAPE)
+	_require(main.controls.bindings == previous,"cancelling a partial rebind preserves controls")
 	main.free()
 
 func _require(test: bool, message: String) -> void:
