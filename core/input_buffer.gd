@@ -28,6 +28,8 @@ static func sample(f: Dictionary, raw: Dictionary, tick: int) -> void:
 				if pressed & (1 << i):
 					move = ["a","b","c","d"][i]
 		f.command = {"move":move,"expires":tick+6}
+		if move == "evade":
+			f.command.x = x
 	f.input = {"x":x,"y":y,"buttons":buttons}
 
 static func motion(history: Array, sequence: Array) -> bool:

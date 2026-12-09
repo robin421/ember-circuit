@@ -226,6 +226,126 @@
       "travel": 75,
       "name": "船坞重砸",
       "ground_only": true
+    },
+    "crouch_a": {
+      "startup": 6,
+      "active": 3,
+      "recovery": 15,
+      "damage": 43,
+      "hitstun": 22,
+      "blockstun": 12,
+      "hitstop": 7,
+      "push": 900,
+      "hitbox": [
+        8,
+        -54,
+        58,
+        30
+      ],
+      "cancel_window": [
+        7,
+        18
+      ],
+      "cancels": [
+        "special",
+        "special_alt",
+        "super"
+      ],
+      "cost": 0,
+      "level": "mid",
+      "kind": "strike",
+      "travel": 0,
+      "name": "蹲轻拳",
+      "ground_only": true,
+      "stance": "crouch"
+    },
+    "crouch_c": {
+      "startup": 15,
+      "active": 5,
+      "recovery": 31,
+      "damage": 97,
+      "hitstun": 30,
+      "blockstun": 12,
+      "hitstop": 11,
+      "push": 1600,
+      "hitbox": [
+        13,
+        -38,
+        84,
+        25
+      ],
+      "cancel_window": [
+        13,
+        26
+      ],
+      "cancels": [
+        "special",
+        "special_alt",
+        "super"
+      ],
+      "cost": 0,
+      "level": "low",
+      "kind": "strike",
+      "travel": 0,
+      "name": "蹲重拳",
+      "ground_only": true,
+      "stance": "crouch"
+    },
+    "air_a": {
+      "startup": 7,
+      "active": 3,
+      "recovery": 13,
+      "damage": 48,
+      "hitstun": 22,
+      "blockstun": 12,
+      "hitstop": 7,
+      "push": 900,
+      "hitbox": [
+        8,
+        -64,
+        57,
+        62
+      ],
+      "cancel_window": [
+        0,
+        0
+      ],
+      "cancels": [],
+      "cost": 0,
+      "level": "overhead",
+      "kind": "strike",
+      "travel": 0,
+      "name": "跳轻拳",
+      "stance": "air",
+      "landing": 5
+    },
+    "air_c": {
+      "startup": 12,
+      "active": 6,
+      "recovery": 27,
+      "damage": 105,
+      "hitstun": 30,
+      "blockstun": 12,
+      "hitstop": 11,
+      "push": 1600,
+      "hitbox": [
+        8,
+        -48,
+        82,
+        81
+      ],
+      "cancel_window": [
+        0,
+        0
+      ],
+      "cancels": [],
+      "cost": 0,
+      "level": "overhead",
+      "kind": "strike",
+      "travel": 0,
+      "name": "跳重拳",
+      "stance": "air",
+      "landing": 9
     }
   },
   "weapon": "码头重锤",

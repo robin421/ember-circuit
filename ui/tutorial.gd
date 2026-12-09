@@ -2,9 +2,10 @@ extends RefCounted
 
 const Combat = preload("res://core/combat.gd")
 const AI = preload("res://characters/ai.gd")
-const TITLES := ["四方向移动", "四种普通攻击", "站防与蹲防", "两种必杀", "超必杀", "挡住后反击", "命中确认与连段", "近身投与拆投", "实战考核"]
+const TITLES := ["四方向移动", "四种普通攻击", "站防与蹲防", "两种必杀", "超必杀", "挡住后反击", "命中确认与连段", "近身投与拆投", "蹲拳和跳拳", "前滚换边与后滚", "实战考核"]
 const TASKS := [["left","right","jump","crouch"], ["a","c","b","d"], ["mid","low"], ["special","special_alt"],
-	["super"], ["block","punish"], ["confirm"], ["throw","tech"], ["fight"]]
+	["super"], ["block","punish"], ["confirm"], ["throw","tech"],
+	["crouch_a","crouch_c","air_a","air_c"], ["roll_cross","roll_back"], ["fight"]]
 const NEUTRAL := {"x":0,"y":0,"buttons":0}
 var lesson := 0
 var task := 0
@@ -28,14 +29,14 @@ func restart(reset_task: bool = true):
 	failed = false
 	under_throw = false
 	var spawn := [397, 449]
-	if lesson in [0,8]:
+	if lesson == 0 or target() == "fight":
 		spawn = [350, 610]
 	if lesson == 3 or lesson == 4:
 		spawn = [374, 469]
 	if lesson == 5:
 		spawn = [68, 120]
 	moved_from = spawn[0] * 100
-	return Combat.new(["cinder", "atlas" if lesson == 5 else "vale"], {"training":lesson != 8, "spawn":spawn, "refill_meter":lesson != 4})
+	return Combat.new(["cinder", "atlas" if lesson == 5 else "vale"], {"training":target() != "fight", "spawn":spawn, "refill_meter":lesson != 4})
 
 func done() -> bool:
 	return lesson >= TITLES.size()
@@ -51,7 +52,7 @@ func next() -> void:
 	task = 0
 
 func opponent(state: Dictionary, definitions: Array) -> Dictionary:
-	if lesson == 8:
+	if target() == "fight":
 		return AI.input_for(state,1,0,definitions)
 	if passed() or (lesson not in [2,5] and target() != "tech"):
 		return NEUTRAL
@@ -92,7 +93,8 @@ func observe(state: Dictionary, events: Array) -> void:
 			feedback = "刚才出了其他招式。完整输入方向，再按对应攻击键。"
 			feedback_until = state.tick + 105
 		match goal:
-			"a", "b", "c", "d": matched = matched or (event.type == "hit" and event.target == 1 and event.get("move") == goal)
+			"a", "b", "c", "d", "crouch_a", "crouch_c", "air_a", "air_c":
+				matched = matched or (event.type == "hit" and event.target == 1 and event.get("move") == goal)
 			"mid", "low": matched = matched or (event.type == "block" and event.target == 0 and event.level == goal)
 			"special", "special_alt": matched = matched or (event.type == "move_start" and event.target == 0 and event.get("move") == goal)
 			"super": matched = matched or (event.type == "move_start" and event.target == 0 and event.get("move") == goal)
@@ -115,6 +117,8 @@ func observe(state: Dictionary, events: Array) -> void:
 				if event.type == "hit" and event.target == 0 and event.get("move") == "throw":
 					feedback = "要在被抓住时按重拳。等对手再抓一次。"
 					feedback_until = state.tick + 105
+			"roll_cross": matched = matched or (event.type == "roll_cross" and event.target == 0)
+			"roll_back": matched = matched or (event.type == "roll_start" and event.target == 0 and event.back)
 	if matched:
 		task += 1
 		task_started = state.tick
@@ -159,4 +163,10 @@ func prompt(controls, facing: int) -> Array:
 		"confirm": return ["%s 轻拳 → %s ＋ %s" % [light,motion,light], "轻拳命中后立刻接升炉斧，两招都命中才算通过。"]
 		"throw": return ["贴近对手，按 %s ＋ %s 投技" % [forward,heavy], "保持贴身，按前方向和重拳。"]
 		"tech": return ["现在按 %s 拆投！" % heavy, "被抓住后，重拳可以打断普通投。"] if under_throw else ["等对手抓住你，再按 %s" % heavy, "不要提前出重拳。看到拆投提示再按。"]
+		"crouch_a": return ["贴近后按 %s ＋ %s，命中蹲轻拳" % [down,light], "先按住下方向，再按轻拳。"]
+		"crouch_c": return ["按住 %s 再按 %s，命中蹲重拳" % [down,heavy], "蹲重拳打低段，站防挡不住。"]
+		"air_a": return ["按 %s 跳起，再按 %s 命中跳轻拳" % [up,light], "靠近后轻点跳跃，在空中出拳。"]
+		"air_c": return ["按 %s 跳起，再按 %s 命中跳重拳" % [up,heavy], "跳重拳向下劈，落地后有一小段硬直。"]
+		"roll_cross": return ["按 %s ＋ %s 滚到对手背后" % [light,low_hand], "贴近并同时按轻拳和轻手。不按方向默认朝对手翻滚。"]
+		"roll_back": return ["按 %s ＋ %s ＋ %s 向后滚" % [back,light,low_hand], "换边后，背离对手的方向也会反过来。"]
 		_: return ["实战考核：击败 VALE", "一回合对战。试着用刚学会的格挡、连段和投技。"]

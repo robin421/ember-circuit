@@ -44,6 +44,9 @@ const SHOWCASES := [
 	["wave",["nox","cinder"],[365,690],true,17],
 	["spin",["vale","atlas"],[392,542],false,12],
 	["launcher",["cinder","vale"],[395,444],false,10],
+	["roll",["vale","atlas"],[398,450],false,14],
+	["crouch-punch",["atlas","cinder"],[397,486],false,15],
+	["air-punch",["cinder","atlas"],[397,481],false,9],
 ]
 var smoke_started := false
 const Tutorial = preload("res://ui/tutorial.gd")
@@ -58,8 +61,7 @@ var stage_art: Texture2D
 var reduce_fx := false
 var notice := ""
 var notice_until := 0
-var replay_path := "user://replay-v3.json"
-var legacy_replay_path := "user://replay.json"
+var replay_path := "user://replay-v%d.json" % Combat.REPLAY_VERSION
 
 func _ready() -> void:
 	art = FighterArt.new(ROSTER)
@@ -86,13 +88,12 @@ func _ready() -> void:
 	interface.setup(self)
 	initial = game.snapshot()
 	if not DirAccess.dir_exists_absolute(OS.get_user_data_dir()):
-		replay_path = "res://builds/replay-v3.json"
-		legacy_replay_path = "res://builds/replay.json"
+		replay_path = "res://builds/replay-v%d.json" % Combat.REPLAY_VERSION
 		settings_path = "res://builds/controls.json"
 	controls.load_profile(settings_path)
 	smoke = "--smoke" in OS.get_cmdline_user_args()
 	if smoke:
-		replay_path = "res://builds/smoke-replay-v3.json"
+		replay_path = "res://builds/smoke-replay-v%d.json" % Combat.REPLAY_VERSION
 		_smoke_key(KEY_ENTER)
 		call_deferred("_smoke_begin")
 
@@ -184,6 +185,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		debug = not debug
 	if key == KEY_F10:
 		reduce_fx = not reduce_fx
+		fx.reduced = reduce_fx
 		_notified("已减弱震动和闪光" if reduce_fx else "已恢复完整特效")
 	if screen == "menu":
 		if key in [KEY_DOWN,controls.bindings[0][3]]: menu_choice = (menu_choice+1)%4
@@ -311,9 +313,13 @@ func _play_events() -> void:
 		var target: int = clampi(int(event.get("target",0)),0,1)
 		fx.emit(event, game.hurtbox(target).get_center())
 		var sound: String = event.type
+		if event.type == "roll_start":
+			sound = "roll"
+		elif event.type == "hit" and int(event.get("damage",0)) >= 60:
+			sound = "heavy-hit"
 		if event.type == "move_start" and event.move in ["special","special_alt","super"]:
 			sound = "%s-%s" % [game.state.fighters[target].id, event.move]
-		if sound in ["hit","block","shield"] or event.get("move") in ["special","special_alt","super"] and event.type == "move_start":
+		if sound in ["hit","block","shield","roll","heavy-hit"] or event.get("move") in ["special","special_alt","super"] and event.type == "move_start":
 			var path := "res://assets/%s.wav" % sound if sound in ["hit","block"] else "res://assets/audio/%s.wav" % sound
 			if DisplayServer.get_name() != "headless" and ResourceLoader.exists(path):
 				player.stream = load(path)
@@ -407,7 +413,7 @@ func _smoke_tick() -> void:
 
 func _capture_smoke(kind: String) -> void:
 	var height := DisplayServer.window_get_size().y
-	var saved := get_viewport().get_texture().get_image().save_png("res://builds/v3-%s-%d.png" % [kind,height])
+	var saved := get_viewport().get_texture().get_image().save_png("res://builds/v%d-%s-%d.png" % [Combat.REPLAY_VERSION,kind,height])
 	assert(saved == OK)
 
 func _smoke_showcase() -> void:
@@ -425,6 +431,10 @@ func _smoke_showcase() -> void:
 	if shot[3]:
 		command += command.duplicate(true)
 	command[-1] = {"x":1,"buttons":4 if shot[3] else 1}
+	match shot[0]:
+		"roll": command = [{"buttons":3}]
+		"crouch-punch": command = [{"y":1,"buttons":4}]
+		"air-punch": command = [{"y":-1},neutral,neutral,neutral,neutral,{"buttons":4}]
 	for input in command:
 		_step_animation([input,neutral])
 	for tick in range(int(shot[4])):
@@ -434,6 +444,9 @@ func _smoke_showcase() -> void:
 		"wave": assert(game.state.waves.size() == 1)
 		"spin": assert(game.state.fighters[0].move == "special")
 		"launcher": assert(game.state.fighters[1].y < 0)
+		"roll": assert(game.state.fighters[0].x > game.state.fighters[1].x)
+		"crouch-punch": assert(game.state.fighters[0].move == "crouch_c")
+		"air-punch": assert(game.state.fighters[0].move == "air_c")
 	_refresh_view()
 	await RenderingServer.frame_post_draw
 	await RenderingServer.frame_post_draw
@@ -445,14 +458,16 @@ func _save_replay() -> void:
 	if file == null:
 		push_warning("Replay save failed: " + str(FileAccess.get_open_error()))
 		return
-	file.store_string(JSON.stringify({"version":3,"initial":initial,"inputs":recording}))
+	file.store_string(JSON.stringify({"version":Combat.REPLAY_VERSION,"initial":initial,"inputs":recording}))
 
 func _load_replay() -> void:
 	if not FileAccess.file_exists(replay_path):
-		_notified("旧版录像已保留，无法在本版播放" if FileAccess.file_exists(legacy_replay_path) else "暂无本版录像")
+		var folder := replay_path.get_base_dir()
+		var has_legacy := FileAccess.file_exists(folder.path_join("replay-v3.json")) or FileAccess.file_exists(folder.path_join("replay.json"))
+		_notified("旧版录像已保留，无法在本版播放" if has_legacy else "暂无本版录像")
 		return
 	var value = JSON.parse_string(FileAccess.get_file_as_string(replay_path))
-	if not value is Dictionary or value.get("version") != 3 or not value.get("initial") is Dictionary or not value.get("inputs") is Array:
+	if not value is Dictionary or value.get("version") != Combat.REPLAY_VERSION or not value.get("initial") is Dictionary or not value.get("inputs") is Array:
 		_notified("无法读取录像")
 		return
 	game.restore(value.initial)
@@ -470,7 +485,10 @@ func _draw_world() -> void:
 	if _super_in_progress():
 		world.draw_rect(Rect2(0,0,960,540),Color(0.01,0.03,0.08,0.35))
 	var shake: Vector2 = Vector2.ZERO if reduce_fx else fx.offset()
-	for index in range(2):
+	var fighters: Array = game.state.fighters
+	var active_states := ["attack","evade"]
+	var order := [1,0] if fighters[0].state in active_states and fighters[1].state not in active_states else [0,1]
+	for index in order:
 		var fighter: Dictionary = game.state.fighters[index]
 		var pos := Vector2(float(fighter.x)/100.0,420+float(fighter.y)/100.0)
 		world.draw_set_transform(Vector2(pos.x,423) + shake,0,Vector2(1,0.18))
@@ -483,9 +501,17 @@ func _draw_world() -> void:
 		var visual_facing: int = fighter.facing
 		if fighter.id == "vale" and fighter.state == "attack" and fighter.move == "special" and fighter.move_frame in [12,13,14,17,18]:
 			visual_facing *= -1
-		art.draw_pose(world,fighter.id,pos+shake,visual_facing,pose)
-		if not game.state.over and fighter.state == "attack" and fighter.move in ["special","special_alt","super"]:
-			art.draw_special(world,fighter,game.data[index].moves[fighter.move],game.hitbox(index),shake)
+		var rolling: bool = fighter.state == "evade" and fighter.action_timer >= Combat.ROLL_MOBILE
+		if rolling:
+			visual_facing = signi(int(fighter.vx))
+			if not reduce_fx:
+				art.draw_roll_effect(world,fighter,pos+shake,pose,anim_frame)
+		art.draw_pose(world,fighter.id,pos+shake,visual_facing,pose,Color.WHITE,1.0,not rolling)
+		if not game.state.over and fighter.state == "attack":
+			if fighter.move in ["special","special_alt","super"]:
+				art.draw_special(world,fighter,game.data[index].moves[fighter.move],game.hitbox(index),shake)
+			elif not reduce_fx:
+				art.draw_normal_effect(world,fighter,game.hitbox(index),shake)
 		if debug:
 			world.draw_set_transform(shake)
 			world.draw_rect(game.hurtbox(index),Color(0,1,0,0.22))

@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Combat = preload("res://core/combat.gd")
 # The poses in each attack clip are ordered startup, active, recovery.
 const ATTACK_POSES := {
 	"a": [2, 2], "b": [2, 2], "c": [2, 3], "d": [2, 3],
@@ -40,9 +41,11 @@ func combat_pose(fighter: Dictionary, moves: Dictionary, tick: int, landing_fram
 			var move: Dictionary = moves[fighter.move]
 			var move_name: String = fighter.move
 			var clip := move_name
-			if fighter.y < 0 and move.get("kind", "strike") == "strike":
+			var stance: String = move.get("stance","")
+			if stance == "" and fighter.y < 0 and move.get("kind", "strike") == "strike":
 				clip = "air_" + move_name
-			var span: Array = ATTACK_POSES[move_name]
+			var pose_key := move_name if stance == "" else move_name.get_slice("_",1)
+			var span: Array = ATTACK_POSES[pose_key]
 			var frame: int = fighter.move_frame - 1
 			var startup: int = int(move.startup)
 			var active: int = int(move.active)
@@ -78,7 +81,11 @@ func combat_pose(fighter: Dictionary, moves: Dictionary, tick: int, landing_fram
 				return _pose(id, "rise", int(fighter.action_timer <= 4))
 			return _pose(id, "down", clampi((32 - int(fighter.action_timer)) / 2, 0, 3))
 		"evade":
-			return _pose(id, "evade", _segment(28 - int(fighter.action_timer), 28, 4))
+			var elapsed := Combat.ROLL_TICKS - int(fighter.action_timer)
+			var pose_count: int = sheets[id].clips.evade[1]
+			if elapsed < Combat.ROLL_TICKS - Combat.ROLL_MOBILE:
+				return _pose(id,"evade",_segment(elapsed,Combat.ROLL_TICKS - Combat.ROLL_MOBILE,pose_count - 2))
+			return _pose(id,"evade",pose_count - 2 + int(fighter.action_timer <= 5))
 		"burst":
 			return _pose(id, "burst", clampi((16 - int(fighter.action_timer)) / 5, 0, 2))
 	return idle_pose(id, tick)
@@ -157,7 +164,7 @@ func draw_wave(canvas: CanvasItem, wave: Dictionary, shake: Vector2, tick: int) 
 		var drift: int = (tick*5+index*19)%84
 		canvas.draw_rect(Rect2(center.x-float(drift*facing),center.y+sin(float(index))*28,4,2),Color("d58bea"))
 
-func draw_pose(canvas: CanvasItem, id: String, position: Vector2, facing: int, index: int, tint: Color = Color.WHITE, zoom: float = 1.0) -> void:
+func draw_pose(canvas: CanvasItem, id: String, position: Vector2, facing: int, index: int, tint: Color = Color.WHITE, zoom: float = 1.0, show_weapon: bool = true) -> void:
 	var sheet: Dictionary = sheets[id]
 	var cols: int = int(sheet.cols)
 	var size := Vector2(float(sheet.cell[0]), float(sheet.cell[1]))
@@ -166,12 +173,41 @@ func draw_pose(canvas: CanvasItem, id: String, position: Vector2, facing: int, i
 	canvas.draw_set_transform(position, 0.0, Vector2(zoom * facing, zoom))
 	canvas.draw_texture_rect_region(textures[id], destination, source, tint)
 	canvas.draw_set_transform(Vector2.ZERO)
-	if not sheet.has("frame_grips"):
+	if not show_weapon or not sheet.has("frame_grips"):
 		return
 	var grip: Array = sheet.frame_grips[index]
 	_draw_weapon(canvas, id, grip[0], position, facing, zoom, destination.position)
 	if id in ["vale", "cinder"]:
 		_draw_weapon(canvas, "shield" if id == "cinder" else id, grip[1], position, facing, zoom, destination.position)
+
+func draw_roll_effect(canvas: CanvasItem, fighter: Dictionary, pos: Vector2, pose: int, tick: int) -> void:
+	var facing := signi(int(fighter.vx))
+	var amber: Color = ACCENTS[fighter.id]
+	draw_pose(canvas,fighter.id,pos-Vector2(27*facing,0),facing,pose,Color(amber,0.23),1.0,false)
+	draw_pose(canvas,fighter.id,pos-Vector2(13*facing,0),facing,pose,Color(amber,0.39),1.0,false)
+	_slash(canvas,pos-Vector2(57*facing,-2),pos+Vector2(13*facing,0),Vector2(-4,-6),Color(amber,0.46),6)
+	for shard in range(7):
+		var drift: int = (tick*(2+shard%3)+shard*13)%55
+		var splinter := pos - Vector2(facing*(drift+7),shard*2)
+		canvas.draw_line(splinter,splinter-Vector2(5*facing,-2),Color(amber,0.48),2)
+
+func draw_normal_effect(canvas: CanvasItem, fighter: Dictionary, box: Rect2, shake: Vector2) -> void:
+	if not box.has_area():
+		return
+	var move: String = fighter.move
+	var facing: int = fighter.facing
+	var heavy := move in ["c","crouch_c","air_c","d"]
+	var tint: Color = ACCENTS[fighter.id]
+	var behind := box.position.x if facing > 0 else box.end.x
+	var tip := box.end.x if facing > 0 else box.position.x
+	var center := box.get_center() + shake
+	var drop := box.size.y*0.65 if move.begins_with("air_") else box.size.y*0.28
+	var flare := box.size.y*0.33 if heavy else box.size.y*0.18
+	var origin := Vector2(behind + float(facing)*6,center.y - drop) + Vector2(shake.x,0)
+	var destination := Vector2(tip,center.y + drop*0.48) + Vector2(shake.x,0)
+	_slash(canvas,origin,destination,Vector2(7*facing,-flare),Color(tint,0.84),13.0 if heavy else 6.0)
+	if heavy:
+		_slash(canvas,origin+Vector2(-8*facing,9),destination+Vector2(-12*facing,3),Vector2(4*facing,-4),Color("fff4c6"),4.0)
 
 func _draw_weapon(canvas: CanvasItem, id: String, grip: Array, origin: Vector2, facing: int, zoom: float, offset: Vector2) -> void:
 	var pos := (offset + Vector2(float(grip[0]),float(grip[1]))) * zoom

@@ -76,13 +76,17 @@ func _check_move_phases(art, id: String, airborne: bool) -> void:
 	for key in moves:
 		fighter.move = key
 		var move: Dictionary = moves[key]
+		var stance: String = move.get("stance","")
 		if airborne and (move.get("kind", "strike") != "strike" or move.get("ground_only", false)):
 			continue
-		var clip: String = "air_" + key if airborne else key
+		if not airborne and stance == "air":
+			continue
+		var clip: String = "air_" + key if airborne and stance == "" else key
+		var pose_key: String = key if stance == "" else key.get_slice("_",1)
 		var start: int = clips[clip][0]
 		var count: int = clips[clip][1]
-		var first_active: int = start + FIRST_ACTIVE_POSE[key]
-		var first_recovery: int = start + FIRST_RECOVERY_POSE[key]
+		var first_active: int = start + FIRST_ACTIVE_POSE[pose_key]
+		var first_recovery: int = start + FIRST_RECOVERY_POSE[pose_key]
 		var startup: int = move.startup
 		var active: int = move.active
 		var recovery: int = move.recovery

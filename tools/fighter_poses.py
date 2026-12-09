@@ -135,6 +135,22 @@ def animate_character(ch, clips):
         clips["air_" + name] = air
 
     duck = clips["crouch"][0]
+    low_guard = construct((32, 40, (-44, 112), (-72, 144), (-60, 101), (45, -92)))
+    low_jab = construct((42, 45, (-17, 13), (-65, 139), (-63, 101), (48, -98)), hipx=6)
+    low_windup = construct((-8, 47, (-142, 25), (-56, 131), (-57, 110), (56, -91)), hipx=-10)
+    low_heavy = construct((42, 38, (5, 12), (-82, 112), (-66, 109), (52, -88)), hipx=12)
+    clips["crouch_a"] = [low_guard, interpolate(low_guard, low_jab, 0.27), low_jab,
+                           interpolate(low_jab, low_guard, 0.24), low_guard]
+    clips["crouch_c"] = [low_guard, low_windup, interpolate(low_windup, low_heavy, 0.87),
+                           low_heavy, interpolate(low_heavy, low_guard, 0.36), low_guard]
+    air_guard = construct((11, 25, (-55, 118), (-73, 144), (-66, 103), (33, -99)))
+    air_jab = construct((25, 29, (-17, 6), (-62, 134), (-71, 115), (43, -92)))
+    air_coil = construct((-17, 24, (66, 35), (-59, 115), (-69, 122), (58, -113)))
+    air_heavy = construct((49, 23, (-59, -7), (-117, 32), (-52, 53), (58, -99)), hipx=5)
+    clips["air_a"] = [air_guard, interpolate(air_guard, air_jab, 0.38), air_jab,
+                       interpolate(air_jab, air_guard, 0.28), air_guard]
+    clips["air_c"] = [air_guard, air_coil, interpolate(air_coil, air_heavy, 0.82),
+                       air_heavy, interpolate(air_heavy, air_guard, 0.40), air_guard]
     clips["prejump"] = [interpolate(guard, duck, weight) for weight in (0.27, 0.50, 0.78, 1.0)]
     clips["land"] = [interpolate(duck, guard, weight) for weight in (0.17, 0.52, 0.84)]
     clips["low_block"] = [pose | {"lean": -14, "crouch": 38,
@@ -150,8 +166,13 @@ def animate_character(ch, clips):
     clips["down"] = [fall, impact, prone, prone | {"lean": -96, "crouch": 95}]
     kneel = construct((-35, 69, (-44, 113), (-46, 130), (-71, 115), (53, -22)), floor=0.45)
     clips["rise"] = [kneel, interpolate(kneel, guard | {"floor": 0.0}, 0.74)]
-    evasion = construct((59, 55, (-56, 133), (-109, 70), (-70, 125), (47, -100)))
-    clips["evade"] = [interpolate(guard, evasion, 0.53), evasion, interpolate(evasion, guard, 0.55), guard]
+    tuck = construct((26, 41, (-56, 130), (-46, 127), (-96, 142), (-81, 126)), floor=1.0)
+    clips["evade"] = [
+        interpolate(guard, tuck, 0.43), tuck | {"roll_angle": 56},
+        tuck | {"roll_angle": 119}, tuck | {"roll_angle": 184},
+        tuck | {"roll_angle": 252}, tuck | {"roll_angle": 314},
+        interpolate(tuck, guard, 0.54), guard,
+    ]
     celebration = construct(CELEBRATE[ch])
     clips["victory"] = [guard, interpolate(guard, celebration, 0.54), celebration,
                         interpolate(celebration, guard, 0.14)]

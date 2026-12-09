@@ -85,6 +85,24 @@ for ident,p in profiles.items():
         cancels = moves[command]["cancels"]
         if "special" in cancels:
             cancels.insert(cancels.index("special") + 1, "special_alt")
+    light, heavy = moves["a"], moves["c"]
+    moves["crouch_a"] = light | dict(
+        name="蹲轻拳", ground_only=True, stance="crouch", hitbox=[8, -54, light["hitbox"][2] + 4, 30],
+        damage=light["damage"] - 5, recovery=light["recovery"] + 2,
+    )
+    moves["crouch_c"] = heavy | dict(
+        name="蹲重拳", ground_only=True, stance="crouch", level="low",
+        hitbox=[13, -38, heavy["hitbox"][2] + 10, 25],
+        startup=heavy["startup"] + 3, recovery=heavy["recovery"] + 4, damage=heavy["damage"] - 8,
+    )
+    moves["air_a"] = light | dict(
+        name="跳轻拳", stance="air", level="overhead", hitbox=[8, -64, light["hitbox"][2] + 3, 62],
+        startup=light["startup"] + 1, landing=5, cancels=[], cancel_window=[0, 0],
+    )
+    moves["air_c"] = heavy | dict(
+        name="跳重拳", stance="air", level="overhead", hitbox=[8, -48, heavy["hitbox"][2] + 8, 81],
+        active=heavy["active"] + 1, landing=9, cancels=[], cancel_window=[0, 0],
+    )
     p.update(id=ident, name=ident.upper(), moves=moves, weapon=weapon, strength=strength, weakness=weakness)
     destination = root / "characters" / f"{ident}.json"
     if "--check" in sys.argv:

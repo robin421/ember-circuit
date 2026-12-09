@@ -240,9 +240,11 @@ func _moves() -> void:
 		[host.move_reference.moves.special_alt.name, forward + " ＋ " + heavy],
 		[host.move_reference.moves.super.name, forward + "  " + forward + " ＋ " + heavy + "  ·  一格能量"],
 		["近身投", "前 ＋ " + heavy],
+		["翻滚（朝按住的方向）", light + " ＋ " + host.controls.key_label(player,5)],
+		["蹲拳 / 跳拳", "蹲下或跳起后 ＋ " + light + " / " + heavy],
 	]
 	for index in range(entries.size()):
-		var y := 151 + index*43
+		var y := 137 + index*36
 		_label(entries[index][0],Rect2(143,y,305,30),19)
 		_label(entries[index][1],Rect2(455,y,352,30),17,AMBER)
 	_label("F4 / Esc 关闭　　F8 修改键位",Rect2(143,429,668,29),15,MUTED)

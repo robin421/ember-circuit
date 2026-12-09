@@ -229,6 +229,128 @@
       "travel": 290,
       "name": "贴地滑刃",
       "ground_only": true
+    },
+    "crouch_a": {
+      "startup": 3,
+      "active": 2,
+      "recovery": 11,
+      "damage": 23,
+      "hitstun": 22,
+      "blockstun": 12,
+      "hitstop": 7,
+      "push": 900,
+      "hitbox": [
+        8,
+        -54,
+        46,
+        30
+      ],
+      "cancel_window": [
+        4,
+        14
+      ],
+      "cancels": [
+        "b",
+        "c",
+        "special",
+        "special_alt",
+        "super"
+      ],
+      "cost": 0,
+      "level": "mid",
+      "kind": "strike",
+      "travel": 0,
+      "name": "蹲轻拳",
+      "ground_only": true,
+      "stance": "crouch"
+    },
+    "crouch_c": {
+      "startup": 10,
+      "active": 3,
+      "recovery": 22,
+      "damage": 56,
+      "hitstun": 30,
+      "blockstun": 12,
+      "hitstop": 11,
+      "push": 1600,
+      "hitbox": [
+        13,
+        -38,
+        72,
+        25
+      ],
+      "cancel_window": [
+        8,
+        19
+      ],
+      "cancels": [
+        "special",
+        "special_alt",
+        "super"
+      ],
+      "cost": 0,
+      "level": "low",
+      "kind": "strike",
+      "travel": 0,
+      "name": "蹲重拳",
+      "ground_only": true,
+      "stance": "crouch"
+    },
+    "air_a": {
+      "startup": 4,
+      "active": 2,
+      "recovery": 9,
+      "damage": 28,
+      "hitstun": 22,
+      "blockstun": 12,
+      "hitstop": 7,
+      "push": 900,
+      "hitbox": [
+        8,
+        -64,
+        45,
+        62
+      ],
+      "cancel_window": [
+        0,
+        0
+      ],
+      "cancels": [],
+      "cost": 0,
+      "level": "overhead",
+      "kind": "strike",
+      "travel": 0,
+      "name": "跳轻拳",
+      "stance": "air",
+      "landing": 5
+    },
+    "air_c": {
+      "startup": 7,
+      "active": 4,
+      "recovery": 18,
+      "damage": 64,
+      "hitstun": 30,
+      "blockstun": 12,
+      "hitstop": 11,
+      "push": 1600,
+      "hitbox": [
+        8,
+        -48,
+        70,
+        81
+      ],
+      "cancel_window": [
+        0,
+        0
+      ],
+      "cancels": [],
+      "cost": 0,
+      "level": "overhead",
+      "kind": "strike",
+      "travel": 0,
+      "name": "跳重拳",
+      "stance": "air",
+      "landing": 9
     }
   },
   "weapon": "双短刃",

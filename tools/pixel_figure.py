@@ -208,8 +208,15 @@ def draw_figure(pose, palette, ch):
     bottom = min(feet, hands, fig.head[1] - 24 * mass,
                  fig.hip[1] - 59 if ch == "nox" else fig.hip[1])
     sprite_origin_y = min(FEET_Y - lift, CELL_H - 5 + bottom)
+    rotation = math.radians(-pose.get("roll_angle", 0))
+    cos_roll, sin_roll = math.cos(rotation), math.sin(rotation)
+    if rotation:
+        sprite_origin_y = CELL_H / 2 + fig.hip[1]
 
     def project(point):
+        if rotation:
+            x, y = point[0] - fig.hip[0], point[1] - fig.hip[1]
+            point = fig.hip[0] + x * cos_roll - y * sin_roll, fig.hip[1] + x * sin_roll + y * cos_roll
         return center_x + point[0], sprite_origin_y - point[1]
 
     def stroke(a, b, r0, r1, color, depth=1.0, shade=True):

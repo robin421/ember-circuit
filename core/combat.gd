@@ -1,6 +1,9 @@
 extends RefCounted
 const Buffer = preload("res://core/input_buffer.gd")
 const SCALE = 100
+const REPLAY_VERSION = 4
+const ROLL_TICKS = 28
+const ROLL_MOBILE = 12
 var data: Array = []
 var state: Dictionary
 var events: Array = []
@@ -12,7 +15,7 @@ func _init(ids: Array = ["cinder","vale"], options: Dictionary = {}) -> void:
 		var definition = JSON.parse_string(FileAccess.get_file_as_string("res://characters/%s.json" % ids[i]))
 		data.append(definition)
 		fighters.append({"id":ids[i],"x":int(spawn[i])*SCALE,"y":0,"vy":0,"facing":1 if i==0 else -1,"hp":int(definition.health),"meter":3000 if options.get("training",false) else 0,"state":"idle","move":"","move_frame":0,"hit":false,"confirmed":false,"stun":0,"combo":0,"previous_buttons":0,"pressed":0,"jump_pressed":false,"jump_start":0,"vx":0,"action_timer":0,"invulnerable":0,"burst":0,"throw_immune":0,"throw_attacker":-1,"throw_damage":0,"last_forward":-99,"was_forward":false,"run":false,"input":{"x":0,"y":0,"buttons":0},"history":[],"command":{}})
-	state = {"version":3,"training":options.get("training",false),"refill_meter":options.get("refill_meter",true),"idle_reset":0,"tick":0,"time":99*60,"hitstop":0,"winner":-1,"over":false,"fighters":fighters,"waves":[]}
+	state = {"version":REPLAY_VERSION,"training":options.get("training",false),"refill_meter":options.get("refill_meter",true),"idle_reset":0,"tick":0,"time":99*60,"hitstop":0,"winner":-1,"over":false,"fighters":fighters,"waves":[]}
 
 func snapshot() -> Dictionary:
 	return state.duplicate(true)
@@ -55,6 +58,12 @@ func step(inputs: Array) -> void:
 	for i in range(2):
 		_update(i)
 	_pushboxes()
+	for event in events:
+		if event.type == "roll_cross":
+			for i in range(2):
+				var fighter: Dictionary = state.fighters[i]
+				if fighter.state not in ["attack","evade"]:
+					fighter.facing = 1 if fighter.x < state.fighters[1-i].x else -1
 	var contacts: Array = []
 	for i in range(2):
 		var a: Dictionary = state.fighters[i]
@@ -112,7 +121,7 @@ func step(inputs: Array) -> void:
 func _update(i: int) -> void:
 	var f: Dictionary = state.fighters[i]
 	var opponent: Dictionary = state.fighters[1-i]
-	if f.state != "attack":
+	if f.state not in ["attack","evade"]:
 		f.facing = 1 if f.x < opponent.x else -1
 	f.invulnerable = maxi(0, int(f.invulnerable)-1)
 	f.burst = maxi(0, int(f.burst)-1)
@@ -143,7 +152,13 @@ func _update(i: int) -> void:
 		events.append({"type":"recovery","target":i})
 	if f.action_timer > 0:
 		f.action_timer -= 1
-		if f.state == "evade": f.x += int(f.vx)
+		if f.state == "evade" and f.action_timer >= ROLL_MOBILE:
+			var was_left: bool = f.x < opponent.x
+			f.x = clampi(int(f.x) + int(f.vx),50*SCALE,910*SCALE)
+			if was_left != (f.x < opponent.x):
+				events.append({"type":"roll_cross","target":i})
+		elif f.state == "evade" and f.action_timer == ROLL_MOBILE - 1:
+			f.facing = 1 if f.x < opponent.x else -1
 		if f.action_timer == 0: f.state = "idle"
 		return
 	if f.jump_start > 0:
@@ -160,6 +175,11 @@ func _update(i: int) -> void:
 		if f.y >= 0:
 			f.y = 0
 			f.vy = 0
+			if f.state == "attack" and data[i].moves[f.move].has("landing"):
+				f.action_timer = int(data[i].moves[f.move].landing)
+				f.state = "idle"
+				f.move = ""
+				return
 	if f.stun > 0:
 		f.stun -= 1
 		if f.stun == 0:
@@ -181,18 +201,32 @@ func _update(i: int) -> void:
 			f.move = ""
 	var command: Dictionary = f.command
 	if not command.is_empty() and command.expires >= state.tick:
+		var base: String = command.move
+		var move_name := base
+		if base in ["a","c"]:
+			if f.y < 0:
+				move_name = "air_" + base
+			elif f.input.y > 0:
+				move_name = "crouch_" + base
 		var permitted: bool = f.state != "attack"
 		if not permitted:
 			var old: Dictionary = data[i].moves[f.move]
-			permitted = f.confirmed and command.move in old.cancels and f.move_frame >= old.cancel_window[0] and f.move_frame <= old.cancel_window[1]
-		if command.move in ["evade","burst"]:
+			permitted = f.confirmed and move_name in old.cancels and f.move_frame >= old.cancel_window[0] and f.move_frame <= old.cancel_window[1]
+			if base == "evade" and f.move in ["a","b","crouch_a"] and f.move_frame <= mini(3,int(old.startup)):
+				permitted = true
+		if base in ["evade","burst"]:
 			if permitted and f.y == 0:
-				if command.move == "evade":
+				if base == "evade":
 					f.state = "evade"
-					f.action_timer = 28
+					f.move = ""
+					f.action_timer = ROLL_TICKS
 					f.invulnerable = 18
-					f.vx = int(f.facing)*420
+					var direction: int = command.get("x",0)
+					if direction == 0: direction = f.facing
+					f.vx = direction * (720 if direction == f.facing else 520)
+					f.run = false
 					f.command = {}
+					events.append({"type":"roll_start","target":i,"direction":direction,"back":direction != f.facing})
 					return
 				elif f.meter >= 1000:
 					f.meter -= 1000
@@ -203,15 +237,15 @@ func _update(i: int) -> void:
 					events.append({"type":"burst","target":i})
 					return
 			return
-		if permitted and command.move == "c" and f.input.x == f.facing and f.y == 0 and absi(int(f.x-opponent.x)) <= int(data[i].get("throw_range",62))*SCALE:
-			command.move = "throw"
-		var m: Dictionary = data[i].moves[command.move]
+		if permitted and move_name == "c" and f.input.x == f.facing and f.y == 0 and absi(int(f.x-opponent.x)) <= int(data[i].get("throw_range",62))*SCALE:
+			move_name = "throw"
+		var m: Dictionary = data[i].moves[move_name]
 		if f.y < 0 and (m.get("ground_only",false) or m.get("kind","strike") in ["throw","command_throw"]): permitted = false
 		if permitted and f.meter >= m.cost:
 			var cancelled_from: String = f.move if f.state == "attack" else ""
 			f.meter -= int(m.cost)
 			f.state = "attack"
-			f.move = command.move
+			f.move = move_name
 			f.move_frame = 1
 			f.hit = false
 			f.confirmed = false
@@ -239,6 +273,8 @@ func _update(i: int) -> void:
 func _pushboxes() -> void:
 	var a: Dictionary = state.fighters[0]
 	var b: Dictionary = state.fighters[1]
+	if (a.state == "evade" and a.action_timer >= ROLL_MOBILE) or (b.state == "evade" and b.action_timer >= ROLL_MOBILE):
+		return
 	if absi(int(a.y-b.y)) > 7500:
 		return
 	var distance := absi(int(a.x-b.x))
@@ -355,7 +391,8 @@ func _resolve(contact: Dictionary) -> void:
 
 func hurtbox(i: int) -> Rect2:
 	var f: Dictionary = state.fighters[i]
-	var height: float = 52 if f.state=="crouch" else float(data[i].get("height",88))
+	var crouched: bool = f.state == "crouch" or (f.state == "attack" and data[i].moves[f.move].get("stance") == "crouch")
+	var height: float = 52 if crouched else float(data[i].get("height",88))
 	var width: float = data[i].get("width",38)
 	return Rect2(float(f.x)/SCALE-width/2,420+float(f.y)/SCALE-height,width,height)
 

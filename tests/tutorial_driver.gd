@@ -50,6 +50,17 @@ static func finish(main) -> Array[String]:
 					input = {"x":x,"buttons":4 if rhythm%2==0 else 0}
 				"tech":
 					input = {"buttons":4} if fighter.state=="thrown" and fighter.action_timer==4 else NEUTRAL
+				"crouch_a","crouch_c":
+					input = {"x":x} if distance > 5900 else {"y":1,"buttons":(1 if goal=="crouch_a" else 4) if rhythm%2==0 else 0}
+				"air_a","air_c":
+					if fighter.state=="idle" or fighter.state=="walk":
+						input = {"x":x} if distance > 6200 else {"y":-1}
+					elif fighter.state=="jump":
+						input = {"buttons":1 if goal=="air_a" else 4}
+				"roll_cross":
+					input = {"x":x} if distance > 6000 else {"buttons":3 if rhythm%2==0 else 0}
+				"roll_back":
+					input = {"x":-x,"buttons":3 if fighter.state!="evade" and rhythm%2==0 else 0}
 				"fight":
 					input = AI.input_for(game.state,0,2,game.data)
 			main._step_lesson(input)

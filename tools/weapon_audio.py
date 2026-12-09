@@ -31,3 +31,5 @@ if __name__ == "__main__":
         for move, pitch, length in [("special",1.0,0.21),("special_alt",0.81,0.27),("super",0.63,0.43)]:
             save_cue(id+"-"+move,base*pitch,metal*pitch,length,0.5)
     save_cue("shield",155,1730,0.26,0.32)
+    save_cue("roll",125,360,0.20,0.22)
+    save_cue("heavy-hit",88,1020,0.25,0.70)
