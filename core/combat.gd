@@ -1,0 +1,300 @@
+extends RefCounted
+const Buffer = preload("res://core/input_buffer.gd")
+const SCALE = 100
+var data: Array = []
+var state: Dictionary
+var events: Array = []
+
+func _init(ids: Array = ["cinder","vale"], options: Dictionary = {}) -> void:
+	var fighters: Array = []
+	for i in range(2):
+		var definition = JSON.parse_string(FileAccess.get_file_as_string("res://characters/%s.json" % ids[i]))
+		data.append(definition)
+		fighters.append({"id":ids[i],"x":(350+i*260)*SCALE,"y":0,"vy":0,"facing":1 if i==0 else -1,"hp":int(definition.health),"meter":3000 if options.get("training",false) else 0,"state":"idle","move":"","move_frame":0,"hit":false,"confirmed":false,"stun":0,"combo":0,"previous_buttons":0,"pressed":0,"jump_pressed":false,"jump_start":0,"vx":0,"action_timer":0,"invulnerable":0,"burst":0,"throw_immune":0,"throw_attacker":-1,"throw_damage":0,"last_forward":-99,"was_forward":false,"run":false,"input":{"x":0,"y":0,"buttons":0},"history":[],"command":{}})
+	state = {"version":2,"training":options.get("training",false),"idle_reset":0,"tick":0,"time":99*60,"hitstop":0,"winner":-1,"over":false,"fighters":fighters}
+
+func snapshot() -> Dictionary:
+	return state.duplicate(true)
+
+func restore(value: Dictionary) -> void:
+	state = _normalize(value)
+	data.clear()
+	for f in state.fighters:
+		data.append(JSON.parse_string(FileAccess.get_file_as_string("res://characters/%s.json" % f.id)))
+	events.clear()
+
+func _normalize(value):
+	if value is float:
+		return int(value)
+	if value is Dictionary:
+		var result := {}
+		for key in value: result[key] = _normalize(value[key])
+		return result
+	if value is Array:
+		var result: Array = []
+		for item in value: result.append(_normalize(item))
+		return result
+	return value
+
+func step(inputs: Array) -> void:
+	events.clear()
+	if state.over:
+		return
+	state.tick += 1
+	for i in range(2):
+		Buffer.sample(state.fighters[i], inputs[i], state.tick)
+	if state.hitstop > 0:
+		for f in state.fighters:
+			if not f.command.is_empty(): f.command.expires += 1
+		state.hitstop -= 1
+		return
+	if not state.get("training",false): state.time -= 1
+	for i in range(2):
+		_update(i)
+	_pushboxes()
+	var contacts: Array = []
+	for i in range(2):
+		var a: Dictionary = state.fighters[i]
+		var b: Dictionary = state.fighters[1-i]
+		if a.state == "attack" and not a.hit:
+			var m: Dictionary = data[i].moves[a.move]
+			if a.move_frame > m.startup and a.move_frame <= m.startup + m.active:
+				var kind: String = m.get("kind", "strike")
+				if kind in ["throw","command_throw"]:
+					if a.y == 0 and b.y == 0 and b.throw_immune == 0 and b.stun == 0 and b.state not in ["thrown","down","prejump"] and absi(int(a.x-b.x)) <= int(m.hitbox[2])*SCALE:
+						contacts.append({"attacker":i,"blocked":false,"move":a.move,"facing":a.facing,"kind":kind})
+					continue
+				if b.invulnerable == 0 and b.state not in ["thrown","down"] and hitbox(i).intersects(hurtbox(1-i)):
+					var guarding: bool = b.state in ["idle","walk","crouch","block"] and b.y == 0 and b.input.x == -b.facing
+					guarding = guarding and (m.level != "low" or b.input.y > 0) and (m.level != "overhead" or b.input.y <= 0)
+					contacts.append({"attacker":i,"blocked":guarding,"move":a.move,"facing":a.facing,"counter":b.state == "attack"})
+	if contacts.size() == 2 and contacts[0].get("kind", "strike") == "throw" and contacts[1].get("kind", "strike") == "throw":
+		for f in state.fighters:
+			f.state = "idle"
+			f.move = ""
+			f.action_timer = 12
+			f.throw_immune = 30
+		events.append({"type":"throw_tech","target":-1})
+	else:
+		for contact in contacts:
+			_resolve(contact)
+	for f in state.fighters:
+		f.x = clampi(int(f.x), 50*SCALE, 910*SCALE)
+	if state.get("training",false):
+		var neutral: bool = true
+		for f in state.fighters:
+			f.meter = 3000
+			if f.state in ["attack","hit","block","down","thrown"]: neutral = false
+		state.idle_reset = int(state.idle_reset)+1 if neutral else 0
+		if state.idle_reset >= 90 or state.fighters[0].hp<=0 or state.fighters[1].hp<=0:
+			for i in range(2): state.fighters[i].hp = int(data[i].health)
+		return
+	if state.fighters[0].hp <= 0 or state.fighters[1].hp <= 0 or state.time <= 0:
+		state.over = true
+		# Compare remaining life ratio, not raw HP, for asymmetric maximum health.
+		var h0: int = int(state.fighters[0].hp)*int(data[1].health)
+		var h1: int = int(state.fighters[1].hp)*int(data[0].health)
+		state.winner = -1 if h0==h1 else (0 if h0>h1 else 1)
+		events.append({"type":"round_end"})
+
+func _update(i: int) -> void:
+	var f: Dictionary = state.fighters[i]
+	var opponent: Dictionary = state.fighters[1-i]
+	if f.state != "attack":
+		f.facing = 1 if f.x < opponent.x else -1
+	f.invulnerable = maxi(0, int(f.invulnerable)-1)
+	f.burst = maxi(0, int(f.burst)-1)
+	f.throw_immune = maxi(0, int(f.throw_immune)-1)
+	if f.state == "thrown":
+		if int(f.pressed) & 4:
+			f.state = "idle"
+			f.action_timer = 12
+			f.throw_immune = 30
+			var thrower: Dictionary = state.fighters[int(f.throw_attacker)]
+			thrower.state = "idle"
+			thrower.move = ""
+			thrower.action_timer = 12
+			thrower.x -= int(thrower.facing)*1800
+			events.append({"type":"throw_tech","target":i})
+			return
+		f.action_timer -= 1
+		if f.action_timer <= 0:
+			f.hp = maxi(0,int(f.hp)-int(f.throw_damage))
+			f.state = "down"
+			f.action_timer = 32
+			f.x -= int(f.facing)*2400
+			events.append({"type":"hit","target":i,"damage":f.throw_damage})
+		return
+	if f.state == "down" and int(f.pressed) & 3 == 3:
+		f.action_timer = mini(int(f.action_timer),8)
+		f.throw_immune = 30
+		events.append({"type":"recovery","target":i})
+	if f.action_timer > 0:
+		f.action_timer -= 1
+		if f.state == "evade": f.x += int(f.vx)
+		if f.action_timer == 0: f.state = "idle"
+		return
+	if f.jump_start > 0:
+		f.jump_start -= 1
+		if f.jump_start == 0:
+			f.vy = int(data[i].jump) if f.input.y < 0 else int(data[i].jump)*65/100
+			f.y = -1
+			f.state = "jump"
+		return
+	if f.y < 0 or f.vy < 0:
+		f.x += int(f.vx)
+		f.y += f.vy
+		f.vy += 55
+		if f.y >= 0:
+			f.y = 0
+			f.vy = 0
+	if f.stun > 0:
+		f.stun -= 1
+		if f.stun == 0:
+			f.state = "idle"
+			f.combo = 0
+		return
+	if f.state == "attack":
+		f.move_frame += 1
+		var current: Dictionary = data[i].moves[f.move]
+		if f.y == 0 and f.move_frame <= current.startup + current.active:
+			f.x += int(current.get("travel",0))*int(f.facing)
+		var old: Dictionary = data[i].moves[f.move]
+		if f.move_frame > old.startup + old.active + old.recovery:
+			f.state = "idle"
+			f.move = ""
+	var command: Dictionary = f.command
+	if not command.is_empty() and command.expires >= state.tick:
+		var permitted: bool = f.state != "attack"
+		if not permitted:
+			var old: Dictionary = data[i].moves[f.move]
+			permitted = f.confirmed and command.move in old.cancels and f.move_frame >= old.cancel_window[0] and f.move_frame <= old.cancel_window[1]
+		if command.move in ["evade","burst"]:
+			if permitted and f.y == 0:
+				if command.move == "evade":
+					f.state = "evade"
+					f.action_timer = 28
+					f.invulnerable = 18
+					f.vx = int(f.facing)*420
+					f.command = {}
+					return
+				elif f.meter >= 1000:
+					f.meter -= 1000
+					f.burst = 360
+					f.action_timer = 16
+					f.state = "burst"
+					f.command = {}
+					events.append({"type":"burst","target":i})
+					return
+			return
+		if permitted and command.move == "c" and f.input.x == f.facing and f.y == 0 and absi(int(f.x-opponent.x)) <= int(data[i].get("throw_range",62))*SCALE:
+			command.move = "throw"
+		var m: Dictionary = data[i].moves[command.move]
+		if m.get("kind","strike") in ["throw","command_throw"] and f.y < 0: permitted = false
+		if permitted and f.meter >= m.cost:
+			f.meter -= int(m.cost)
+			f.state = "attack"
+			f.move = command.move
+			f.move_frame = 1
+			f.hit = false
+			f.confirmed = false
+			f.command = {}
+	if f.state == "attack":
+		return
+	var forward: bool = f.input.x == f.facing
+	if forward and not f.was_forward:
+		if state.tick - f.last_forward <= 12: f.run = true
+		f.last_forward = state.tick
+	f.was_forward = forward
+	if not forward: f.run = false
+	if f.jump_pressed and f.y == 0:
+		f.jump_start = 4
+		f.vx = int(f.input.x) * int(data[i].speed) * (2 if f.run else 1)
+		f.state = "prejump"
+		return
+	f.state = "jump" if f.y < 0 else ("crouch" if f.input.y > 0 else ("walk" if f.input.x != 0 else "idle"))
+	if f.state != "crouch" and f.y == 0:
+		f.x += int(f.input.x) * int(data[i].speed) * (2 if f.run else 1)
+		if f.run: f.state = "run"
+	f.x = clampi(int(f.x), 50*SCALE, 910*SCALE)
+
+func _pushboxes() -> void:
+	var a: Dictionary = state.fighters[0]
+	var b: Dictionary = state.fighters[1]
+	if absi(int(a.y-b.y)) > 7500:
+		return
+	var distance := absi(int(a.x-b.x))
+	if distance < 4200:
+		var sign_x := 1 if a.x <= b.x else -1
+		var correction := (4200-distance)/2
+		a.x -= int(correction)*sign_x
+		b.x += int(correction)*sign_x
+		if a.x < 5000:
+			b.x += 5000-a.x
+		if b.x > 91000:
+			a.x -= b.x-91000
+		if b.x < 5000:
+			a.x += 5000-b.x
+		if a.x > 91000:
+			b.x -= a.x-91000
+
+func _resolve(contact: Dictionary) -> void:
+	var i: int = contact.attacker
+	var a: Dictionary = state.fighters[i]
+	var b: Dictionary = state.fighters[1-i]
+	var m: Dictionary = data[i].moves[contact.move]
+	if contact.get("kind", "strike") in ["throw","command_throw"]:
+		# Captured contacts are resolved in a dedicated branch, without guard or strike invulnerability.
+		if a.state != "attack" or b.state in ["thrown","down"]: return
+		a.hit = true
+		a.confirmed = false
+		b.move = ""
+		b.jump_start = 0
+		b.invulnerable = 0
+		b.throw_attacker = i
+		b.throw_damage = int(m.damage)
+		b.state = "thrown" if contact.kind == "throw" else "down"
+		b.action_timer = 7 if contact.kind == "throw" else 40
+		if contact.kind == "command_throw":
+			b.hp = maxi(0,int(b.hp)-int(m.damage))
+			state.hitstop = int(m.hitstop)
+			events.append({"type":"hit","target":1-i,"damage":m.damage})
+		a.meter = mini(3000,int(a.meter)+100)
+		return
+	a.hit = true
+	a.confirmed = true
+	var damage: int = 0 if contact.blocked else maxi(10, int(m.damage)*(100-mini(int(b.combo)*10,60))/100)
+	if a.burst > 0: damage = damage * 120 / 100
+	var counter: bool = not contact.blocked and contact.get("counter", false)
+	if counter: damage = damage * 115 / 100
+	b.hp = maxi(0,int(b.hp)-damage)
+	b.stun = int(m.blockstun if contact.blocked else m.hitstun)
+	b.state = "block" if contact.blocked else "hit"
+	b.move = ""
+	b.action_timer = 0
+	b.jump_start = 0
+	b.run = false
+	b.x += int(m.push)*int(contact.facing)
+	if not contact.blocked:
+		b.combo += 1
+	a.meter = mini(3000,int(a.meter)+120)
+	b.meter = mini(3000,int(b.meter)+70)
+	state.hitstop = maxi(int(state.hitstop),int(m.hitstop))
+	events.append({"type":"block" if contact.blocked else "hit","target":1-i,"damage":damage,"counter":counter})
+
+func hurtbox(i: int) -> Rect2:
+	var f: Dictionary = state.fighters[i]
+	var height: float = 52 if f.state=="crouch" else float(data[i].get("height",88))
+	var width: float = data[i].get("width",38)
+	return Rect2(float(f.x)/SCALE-width/2,420+float(f.y)/SCALE-height,width,height)
+
+func hitbox(i: int) -> Rect2:
+	var f: Dictionary = state.fighters[i]
+	if f.state != "attack":
+		return Rect2()
+	var m: Dictionary = data[i].moves[f.move]
+	if f.move_frame <= m.startup or f.move_frame > m.startup+m.active:
+		return Rect2()
+	var box: Array = m.hitbox
+	var offset: float = box[0] if f.facing==1 else -box[0]-box[2]
+	return Rect2(float(f.x)/SCALE+offset,420+float(f.y)/SCALE+box[1],box[2],box[3])

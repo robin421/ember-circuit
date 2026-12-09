@@ -1,0 +1,90 @@
+{
+  "character": "nox",
+  "cell": [
+    200,
+    264
+  ],
+  "cols": 10,
+  "rows": 9,
+  "feet": 250,
+  "frame_count": 82,
+  "clips": {
+    "idle": [
+      0,
+      4
+    ],
+    "walk": [
+      4,
+      6
+    ],
+    "run": [
+      10,
+      6
+    ],
+    "crouch": [
+      16,
+      2
+    ],
+    "jump": [
+      18,
+      3
+    ],
+    "fall": [
+      21,
+      2
+    ],
+    "block": [
+      23,
+      2
+    ],
+    "hit": [
+      25,
+      3
+    ],
+    "down": [
+      28,
+      4
+    ],
+    "rise": [
+      32,
+      2
+    ],
+    "a": [
+      34,
+      5
+    ],
+    "b": [
+      39,
+      5
+    ],
+    "c": [
+      44,
+      6
+    ],
+    "d": [
+      50,
+      6
+    ],
+    "special": [
+      56,
+      7
+    ],
+    "super": [
+      63,
+      8
+    ],
+    "throw": [
+      71,
+      6
+    ],
+    "evade": [
+      77,
+      2
+    ],
+    "burst": [
+      79,
+      3
+    ]
+  },
+  "source": "procedural original pixel art (tools/pixel_figure.py)"
+}

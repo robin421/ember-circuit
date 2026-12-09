@@ -1,0 +1,199 @@
+{
+  "role": "GRAPPLER",
+  "health": 1150,
+  "speed": 235,
+  "jump": -970,
+  "width": 48,
+  "height": 98,
+  "throw_range": 78,
+  "id": "atlas",
+  "name": "ATLAS",
+  "moves": {
+    "a": {
+      "startup": 6,
+      "active": 3,
+      "recovery": 13,
+      "damage": 48,
+      "hitstun": 22,
+      "blockstun": 12,
+      "hitstop": 7,
+      "push": 900,
+      "hitbox": [
+        12,
+        -75,
+        54,
+        48
+      ],
+      "cancel_window": [
+        7,
+        18
+      ],
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "cost": 0,
+      "level": "mid",
+      "kind": "strike",
+      "travel": 0
+    },
+    "b": {
+      "startup": 9,
+      "active": 4,
+      "recovery": 18,
+      "damage": 62,
+      "hitstun": 22,
+      "blockstun": 12,
+      "hitstop": 7,
+      "push": 900,
+      "hitbox": [
+        12,
+        -30,
+        67,
+        28
+      ],
+      "cancel_window": [
+        10,
+        22
+      ],
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "cost": 0,
+      "level": "low",
+      "kind": "strike",
+      "travel": 0
+    },
+    "c": {
+      "startup": 12,
+      "active": 5,
+      "recovery": 27,
+      "damage": 105,
+      "hitstun": 30,
+      "blockstun": 12,
+      "hitstop": 11,
+      "push": 1600,
+      "hitbox": [
+        12,
+        -75,
+        74,
+        48
+      ],
+      "cancel_window": [
+        13,
+        26
+      ],
+      "cancels": [
+        "special",
+        "super"
+      ],
+      "cost": 0,
+      "level": "mid",
+      "kind": "strike",
+      "travel": 0
+    },
+    "d": {
+      "startup": 22,
+      "active": 6,
+      "recovery": 30,
+      "damage": 120,
+      "hitstun": 30,
+      "blockstun": 12,
+      "hitstop": 11,
+      "push": 1600,
+      "hitbox": [
+        12,
+        -75,
+        92,
+        48
+      ],
+      "cancel_window": [
+        23,
+        37
+      ],
+      "cancels": [],
+      "cost": 0,
+      "level": "overhead",
+      "kind": "strike",
+      "travel": 0
+    },
+    "special": {
+      "startup": 6,
+      "active": 2,
+      "recovery": 36,
+      "damage": 175,
+      "hitstun": 30,
+      "blockstun": 12,
+      "hitstop": 11,
+      "push": 1600,
+      "hitbox": [
+        12,
+        -75,
+        80,
+        48
+      ],
+      "cancel_window": [
+        7,
+        17
+      ],
+      "cancels": [
+        "super"
+      ],
+      "cost": 0,
+      "level": "mid",
+      "kind": "command_throw",
+      "travel": 0
+    },
+    "super": {
+      "startup": 5,
+      "active": 2,
+      "recovery": 44,
+      "damage": 310,
+      "hitstun": 30,
+      "blockstun": 12,
+      "hitstop": 11,
+      "push": 1600,
+      "hitbox": [
+        12,
+        -75,
+        90,
+        48
+      ],
+      "cancel_window": [
+        6,
+        16
+      ],
+      "cancels": [],
+      "cost": 1000,
+      "level": "mid",
+      "kind": "command_throw",
+      "travel": 0
+    },
+    "throw": {
+      "startup": 3,
+      "active": 2,
+      "recovery": 27,
+      "damage": 145,
+      "hitstun": 32,
+      "blockstun": 0,
+      "hitstop": 9,
+      "push": 2600,
+      "hitbox": [
+        0,
+        -80,
+        78,
+        80
+      ],
+      "cancel_window": [
+        0,
+        0
+      ],
+      "cancels": [],
+      "cost": 0,
+      "level": "throw",
+      "kind": "throw",
+      "travel": 0
+    }
+  }
+}
