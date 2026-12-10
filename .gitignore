@@ -4,3 +4,10 @@ tools/godot.zip
 tools/editor_data/
 builds/
 .DS_Store
+**/__pycache__/
+*.pyc
+export_templates/
+feature_profiles/
+script_templates/
+text_editor_themes/
+docs/screenshots/*.import
