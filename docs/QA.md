@@ -1,5 +1,96 @@
 # QA 验证记录
 
+## v1.3 拳皇全员原型、Y 投 H 波、拉距、复盘、故事、最终 Boss 与彩蛋乱斗
+
+- `PYTHONDONTWRITEBYTECODE=1 python3 tools/create_data.py --check`：全 21 份角色 JSON（20 人 + Boss `ember`，每人 39 招 + 国家梗故事文案）与 `assets/lore_rivals.json` 一致性通过。
+- `tools/pixel_figure.py` 与 `tools/generate_portraits.py`：重烘 20 × 333 + Boss 333 = **6,993 格**（3360×7392）与 `assets/boss_portrait.png`（240×240），一次性自检通过：`IDLE_DISTINCTNESS max_iou=0.774 (atlas vs ren) height_spread=1.302`、`ALL 20 FIGHTERS BAKED AND PASSED SELF-CHECK`。
+- `sh tools/test.sh` 全部 **8 组测试套件 0 失败通过**（退出码 0）：
+  - `test_combat.gd`：36/36 核心断言通过，10,000 tick 基准 294,447 μs。
+  - `test_fighter_art.gd`：`fighters=20 failures=0`（新增 `ranged`/`special_3`/`sig_throw`/`taunt`/`backdash` 全部验证）。
+  - `test_weapon_tutorial.gd`：`failures=0`（新增 P1 `Y/H/T`、P2 `KP_3/6/0` 锁存与旧 8 键配置自动迁移至 11 键）。
+  - `test_roll_stances.gd`：`failures=0`。
+  - `test_styles.gd`：`failures=0`（覆盖 20 人 `Y` 招牌投段数/伤害/换边/远距投空/7f 拆投/中途快照恢复、20 人 `H` 远程招、ATLAS 低段地裂蹲防、20 人 `↓↙←+拳` 第三必杀、NOX 消波、AMADOU 换边、BIANCA 镜反、挑衅扣气与打断、`←←` 后撤、×1.6 防御推开、版边反推）。
+  - `test_boss.gd`：`failures=0`（Boss 1400 HP、半血二阶段觉醒、二阶段 1 次霸体不打断出招、快照确定性、Boss vs 全 20 人 20/20 全部终结）。
+  - `test_chaos_easter.gd`：`failures=0`（确定性非零种子与中途快照一致、5 种擂台异变、4 种天降空投、重击拼招 `CLASH!`、对波与大招波碾压 `WAVE CLASH!`、暴击 `CRITICAL!`、`MatchReview` 统计与前 3 条建议、6 对宿敌/镜像/Boss 对白表）。
+  - `test_roster.gd`：`matches=400 failures=0 max_combo=12`。
+- `sh tools/run.sh -- --smoke` 全部标记通过（`TUTORIAL_WINDOW_OK` / `MENU_FLOW_OK` / `FOUR_ROSTER_FLOW_OK` / `REPLAY_FILE_OK inputs=240` / `WINDOW_SMOKE_OK tick=240` / `ROUND_ART_OK` / `SUPER_ART_OK`），已人工逐张核验 `builds/v6-select-720.png`、`builds/v6-kofi-toss-720.png`、`builds/v6-ren-roll-720.png`、`builds/v6-dae-swing-720.png`、`builds/v6-mateo-ride-720.png`、`builds/v6-cinder-ranged-720.png`、`builds/v6-backdash-720.png`、`builds/v6-boss-phase2-720.png`、`builds/v6-rival-drop-720.png`、`builds/v6-result-720.png`、`assets/boss_portrait.png`（实测发现并即时修复了选角页背景霓虹牌遮挡、大招波纵向碰撞高度、以及 MATEO 骑头时对手站姿三处细节）。
+
+## v1.2 二十人差异化、全员徒手与真实能量
+
+- `tools/pixel_figure.py` 重烘 20 × 300 = 6,000 格：首次自检拦截 REN 待机过低（蹲姿比例超限）与 CINDER/KOFI 剪影重叠 0.808，各调整一次后通过：`IDLE_DISTINCTNESS max_iou=0.774 height_spread=1.302`、`ALL 20 FIGHTERS BAKED AND PASSED SELF-CHECK`。
+- `create_data.py --check` 通过；角色 JSON 中已无斧、盾、锤、钩、剑、棍、杖字样。
+- `sh tools/test.sh`：`RESULT 36/36`，`FIGHTER_ART_QA`、`WEAPON_TUTORIAL_QA`、`ROLL_STANCES_QA`、`STYLE_QA`（含新能量用例）均 `failures=0`，`ROSTER_QA matches=400 failures=0 max_combo=16`。
+- `sh tools/run.sh -- --smoke` 全部标记通过；人工核验 `builds/v12-roster-idle.png`、`builds/v12-roster-faces.png`、`builds/v12-roster-win.png`、`builds/v12-roster-intro.png`、`builds/v5-select-720.png`、`builds/v5-style-bianca-720.png`：画面无任何武器，UI 显示徒手流派名与 `O(1格)/P(2格)/L(2格)`、`F11 无限气`。
+
+## v1.1 全 20 角色拳皇全流派技能复刻、KOF XIII 级精修立绘与 6 大动作体系
+
+- `PYTHONDONTWRITEBYTECODE=1 python3 tools/create_data.py --check` 校验 20 份角色 JSON（全 20 人拳皇技能体系、9 种 `wave_style` 与 30 套必杀 `vfx`）100% 一致。
+- `tools/pixel_figure.py` 重烘焙全部 20 × 291 = **5,820 格** 5 阶赛璐璐 + Rim Light 立绘与 6 大独立动作体系；视觉初检捕获并即时修复 `ayu` 蹲防高度超限 1px 与 `kofi`/`suri` 短裤分支漏画小腿两处问题，二次复烘全 20 人 `ISSUES: []`。
+- `sh tools/test.sh` 全部 6 组自动化测试一次性通过（退出码 0）：
+  - `test_combat.gd`：36/36 核心断言通过，10,000 tick 基准 217,363 μs。
+  - `test_fighter_art.gd`：`fighters=20 failures=0`（5,820 格零越格、400 握点签名唯一、20 独立站姿、全员深蹲/蹲防硬断言全过）。
+  - `test_weapon_tutorial.gd`、`test_roll_stances.gd`、`test_styles.gd`：全部 `failures=0`。
+  - `test_roster.gd`：`matches=400 failures=0 max_combo=11`。
+- macOS OpenGL 真窗口冒烟 `sh tools/run.sh -- --smoke` 退出码 0（全标记通过，覆盖 **24 项实机展示**），并生成 20 角色高清总览拼图 `builds/v11-roster-showcase.png`，已人工逐张复检 `builds/v11-roster-showcase.png`、`builds/v5-kof-geyser-720.png`、`builds/v5-kof-raikoken-720.png`、`builds/v5-kof-clone-720.png`、`builds/v5-kof-tornado-720.png`、`builds/v5-wave-720.png`、`builds/v5-select-720.png`，确认全 20 人造型清晰辨识、四肢完整、拳皇特写特效零遮挡。
+
+## v1.0 经典街机配音、3.5～4 秒多段超长必杀与零遮挡战场
+
+- `tools/weapon_audio.py` 烘焙 **78 条三层物理音效**（含 `hit.wav` / `block.wav` 升级）；`python3 tools/arcade_voice_sfx.py` 烘焙 **71 条 `edge-tts` 真声街机语音**（`edge-tts=71, say-fallback=0`，零降级通过 `22050Hz` Mono PCM 校验）。
+- `PYTHONDONTWRITEBYTECODE=1 python3 tools/create_data.py --check` 校验 20 份角色 JSON（每人 35 招含 `flurry_repeats` 多段配置）全部一致。
+- `sh tools/test.sh` 全量通过（退出码 0）：
+  - `test_combat.gd`：36/36 核心断言通过，10,000 tick 基准 211,420 μs。
+  - `test_fighter_art.gd`、`test_weapon_tutorial.gd`、`test_roll_stances.gd`：`failures=0`。
+  - `test_styles.gd`：验证 1 格多段超必杀（≥3 连）、2 格 7 连满能奥义（≥6 连 ≥330 伤）、`O` 12 连龙卷幻影破（`≥8` 连击且持续 `≥110` 逻辑 tick）、`P` 多波大蛇薙火墙（远距 ≥3 波命中 ≥240 伤）、`L` 8 爪狂撕 + 3 波紫炎雷柱（≥9 连 ≥340 伤）及 `flurry_left` 快照恢复 100% 一致性，全部 `failures=0`。
+  - `test_roster.gd`：400 场确定性 AI 全配对回归 `matches=400 failures=0 max_combo=11`。
+- macOS OpenGL 真窗口冒烟 `sh tools/run.sh -- --smoke` 退出码 0（全标记通过），已人工逐张核验 `builds/v5-orochinagi-720.png`、`builds/v5-yaotome-720.png`、`builds/v5-tatsumaki-genei-720.png`、`builds/v5-super-720.png`、`builds/v5-climax-720.png`、`builds/v5-fight-720.png`，确认外侧血条下边角徽章不挡人物与招式、大招期间顶部训练栏自动隐藏、无中央挡脸大字。
+
+## v0.9 疾步前前连招、O/P/L 三大金手指与零延迟反馈
+
+- `PYTHONDONTWRITEBYTECODE=1 python3 tools/weapon_audio.py` 与 `tools/pixel_figure.py` 重烘焙 **73 条音效** 与全 20 × 291 = **5,820 格**图集并一次性自检通过（`ALL 20 FIGHTERS BAKED AND PASSED SELF-CHECK`）。
+- `PYTHONDONTWRITEBYTECODE=1 python3 tools/create_data.py --check` 校验 20 份角色 JSON（每人 **35 招**）全部一致。
+- `sh tools/test.sh` 全量通过（退出码 0）：
+  - `test_combat.gd`：36/36 核心断言通过，10,000 tick 基准 212,221 μs。
+  - `test_fighter_art.gd`：20 名角色 5,820 格边界、足底对齐、深蹲/蹲防硬断言、35 招启动/生效/收招帧映射与 400 握点签名全过（`fighters=20 failures=0`）。
+  - `test_weapon_tutorial.gd`：新增 `_check_latch_input()` 验证瞬按锁存与 P1 `O/P/L` / P2 `KP_7/8/9` 金手指开关，全过（`failures=0`）。
+  - `test_roll_stances.gd`：`failures=0`。
+  - `test_styles.gd`：新增 `_check_dash_rush_combos()`（验证 `→→+U` 荒咬 3 连击倒、`→→+J` 龙卷→罗伯特幻影脚→飞燕龙神劈、奔跑中出脚、`[2,6]+U` 快搓波动）与 `_check_opl_cheats()`（验证 `O` 4 段、`P` 大蛇薙远程火墙、`L` 八稚女 3 段及快照恢复 bit-exact 一致性），全过（`failures=0`）。
+  - `test_roster.gd`：400 场确定性 AI 全配对回归 `matches=400 failures=0 max_combo=7`。
+- macOS OpenGL 真窗口冒烟 `sh tools/run.sh -- --smoke` 退出码 0（全标记通过），已人工核验 `builds/v5-orochinagi-914.png`、`builds/v5-yaotome-914.png`、`builds/v5-tatsumaki-genei-914.png`、`builds/v5-super-914.png`、`builds/v5-select-720.png`，确认直出 960×540 根视口无黑边、大蛇薙四层火墙/八稚女紫炎雷柱/罗伯特四腿幻影脚清晰饱满且 HUD 与选角卡片无遮挡。
+
+## v0.8 街霸 × 拳皇级动作、五大元素全周期特效与动态镜头演出
+
+- `PYTHONDONTWRITEBYTECODE=1 python3 tools/pixel_figure.py` 重烘焙全部 20 × 229 = **4,580 格**（含空翻/升龙/抱摔仰角与烘焙像素 Smear / 百裂幻影拳脚）并一次性通过自检（`ALL 20 FIGHTERS BAKED AND PASSED SELF-CHECK`）。
+- `PYTHONDONTWRITEBYTECODE=1 python3 tools/create_data.py --check && sh tools/test.sh` 全量通过（退出码 0）：
+  - `test_combat.gd`：36/36 核心断言通过，10,000 tick 基准 188,613 μs。
+  - `test_fighter_art.gd`：20 名角色 4,580 格边界、足底对齐、深蹲 `<=72%` / 蹲防 `<=74%` 硬断言、400 握点签名与选角全过（`fighters=20 failures=0`）。
+  - `test_weapon_tutorial.gd`、`test_roll_stances.gd`、`test_styles.gd`（含 20 角色 4 拍连招、双档大招、蹲轻腿与扫堂重腿击倒）均 `failures=0`。
+  - `test_roster.gd`：400 场确定性 AI 全配对回归 `matches=400 failures=0 max_combo=10`。
+- macOS OpenGL 真窗口冒烟 `sh tools/run.sh -- --smoke` 退出码 0（全标记通过），已人工核验 `builds/v5-climax-720.png`、`builds/v5-super-720.png`、`builds/v5-combo-ender-720.png`、`builds/v5-launcher-720.png`、`builds/v5-wave-720.png`、`builds/v5-heavy-kick-720.png`、`builds/v5-fight-720.png` 及 Smear/空翻特写拼图，确认动态推拉镜头无黑边、逆变换特写横幅不裁切、五大元素特效与六重残影/烟尘/速度线显示饱满清晰。
+
+## v0.7 专属连招、双档能量大招与高清精修动作特效
+
+- `PYTHONDONTWRITEBYTECODE=1 python3 tools/create_data.py --check` 校验 20 份角色 JSON（每人 20 招，含 `crouch_b` 蹲轻腿与 `crouch_d` 扫堂重腿）与数据生成器完全一致。
+- `sh tools/test.sh` 全量通过（退出码 0）：
+  - `test_combat.gd`：36/36 核心断言通过，10,000 tick 基准 189,079 μs（约 189 ms）。
+  - `test_fighter_art.gd`：20 名角色共 **4,580 格**（每人 229 格）高清图集全部通过边界、足底对齐、全 20 角色深蹲高度硬断言（`crouch <= 72%` / `low_block <= 74%`，实测 62%–70%）、20 个独立站姿剪影、400 个独立接触握点签名、20 宫格头像非空检查，以及 5 列二维选角和按 C 返选断言（`fighters=20 failures=0`）。
+  - `test_weapon_tutorial.gd`：十一节教程全通关、`J/K` 轻腿/重腿标签校验、UIJK/WASD 采样及改键迁移通过（`failures=0`）。
+  - `test_roll_stances.gd`：翻滚换边与蹲/跳姿态拳回归通过（`failures=0`）。
+  - `test_styles.gd`：20 角色 20 招 Schema 检查、`S+J` 蹲轻腿 / `S+K` 扫堂重腿击倒回归、全阵容 20 名角色真实按键 4 拍专属连招回归（全部触发 `combo_ender` 且 `max_combo >= 4`）、双档大招回归（1 格 `I+K` 超必杀 → `super_2`、2 格 `I+K` 满能奥义 → `climax_2` → `climax_3` ≥ 330 伤害、被防止步首段、`236236+K` 经典搓招满能奥义）及全部原有流派测试通过（`failures=0`）。
+  - `test_roster.gd`：20 × 20 = 400 场全有序配对确定性 AI 对战覆盖三档难度，全部终结、0 不变量/快照续跑错误、全部 400 招正整数帧数且 `cancels`/`chain_map`/`auto_chain` 取消图无环（`matches=400 failures=0 max_combo=10`）。
+- macOS OpenGL 真窗口冒烟 `sh tools/run.sh -- --smoke` 退出码 0（标记 `TUTORIAL_WINDOW_OK`、`MENU_FLOW_OK`、`FOUR_ROSTER_FLOW_OK`、`REPLAY_FILE_OK inputs=240`、`WINDOW_SMOKE_OK tick=240`、`ROUND_ART_OK winner=1`、`SUPER_ART_OK`），已人工逐张核验正前主光高清五官特写拼图及 `builds/v5-tutorial-720.png`、`builds/v5-heavy-kick-720.png`、`builds/v5-crouch-sweep-720.png`、`builds/v5-fight-720.png` 等 960×540 高清实机截图。
+
+## v0.6 二十名斗士扩展与全流程完善
+
+- `PYTHONDONTWRITEBYTECODE=1 python3 tools/create_data.py --check` 校验 20 份角色 JSON 与数据生成器完全一致。
+- `sh tools/test.sh` 全量通过（退出码 0）：
+  - `test_combat.gd`：36/36 核心断言通过，10,000 tick 基准约 181 ms。
+  - `test_fighter_art.gd`：20 名角色共 3,580 格动作全部通过边界、足底对齐、20 个独立站姿剪影、240 个独立接触握点签名、20 宫格头像非空检查，以及 5 列二维选角和按 C 返选断言（`fighters=20 failures=0`）。
+  - `test_weapon_tutorial.gd`：十一节教程全通关、UIJK/WASD 采样及改键迁移通过（`failures=0`）。
+  - `test_roll_stances.gd`：翻滚换边与蹲/跳姿态拳回归通过（`failures=0`）。
+  - `test_styles.gd`：20 角色完整字段与 12 招 Schema 检查，以及原 4 角色与新增流派（AKIRA/TARIQ 气浪、KOFI 护架、OLGA 低段击倒与指令投、MATEO 起跳上段、RAFA 轻攻击连锁、BIANCA 长剑远距）全部通过（`failures=0`）。
+  - `test_roster.gd`：20 × 20 = 400 场全有序配对确定性 AI 对战覆盖三档难度，全部终结、0 不变量/快照续跑错误、全部 240 招正整数帧数且取消图无环（`matches=400 failures=0 max_combo=3`）。
+- macOS OpenGL 真窗口冒烟 `sh tools/run.sh -- --smoke` 退出码 0，验证教学、20 人二维选角、240 tick 录像回放、双人计分结算及 BIANCA 击剑、TARIQ 杖风气浪等展示，已人工核验 `builds/v5-select-720.png`、`builds/v5-fight-720.png`、`builds/v5-style-bianca-720.png`、`builds/v5-tariq-wave-720.png`、`builds/v5-result-720.png`。
+
 ## v0.5 战斗流派
 
 - 四人共 48 套攻击动画的命中姿势逐项比对，与战斗帧分段相符。
