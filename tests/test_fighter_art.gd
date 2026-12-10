@@ -3,10 +3,31 @@ extends SceneTree
 const Combat = preload("res://core/combat.gd")
 const Main = preload("res://scenes/main.tscn")
 const FighterArt = preload("res://ui/fighter_art.gd")
-const ROSTER = ["cinder", "vale", "atlas", "nox"]
-const FIRST_ACTIVE_POSE = {"a": 2, "b": 2, "c": 2, "d": 2, "special": 3, "special_alt": 3, "super": 4, "throw": 2}
-const FIRST_RECOVERY_POSE = {"a": 4, "b": 4, "c": 5, "d": 5, "special": 5, "special_alt": 5, "super": 7, "throw": 4}
-const STYLE_CLIPS := ["a","b","c","d","crouch_a","crouch_c","air_a","air_c","throw","special","special_alt","super"]
+const ROSTER = Combat.ROSTER
+const FIRST_ACTIVE_POSE = {
+	"a": 2, "b": 2, "c": 2, "d": 2, "special": 3, "special_alt": 3, "super": 4, "throw": 2,
+	"combo_bridge": 2, "combo_ender": 2, "super_2": 2, "climax": 3, "climax_2": 2, "climax_3": 3,
+	"rush_fist": 2, "rush_fist_2": 2, "rush_fist_3": 2,
+	"rush_kick": 2, "rush_kick_2": 2, "rush_kick_3": 2,
+	"cheat_o": 2, "cheat_o_2": 2, "cheat_o_3": 2, "cheat_o_4": 2,
+	"cheat_p": 2, "cheat_p_2": 2,
+	"cheat_l": 2, "cheat_l_2": 2, "cheat_l_3": 2,
+	"ranged": 3, "special_3": 3, "sig_throw": 2,
+}
+const FIRST_RECOVERY_POSE = {
+	"a": 4, "b": 4, "c": 5, "d": 5, "special": 5, "special_alt": 5, "super": 7, "throw": 4,
+	"combo_bridge": 4, "combo_ender": 5, "super_2": 5, "climax": 5, "climax_2": 4, "climax_3": 6,
+	"rush_fist": 4, "rush_fist_2": 4, "rush_fist_3": 5,
+	"rush_kick": 5, "rush_kick_2": 5, "rush_kick_3": 5,
+	"cheat_o": 5, "cheat_o_2": 5, "cheat_o_3": 5, "cheat_o_4": 5,
+	"cheat_p": 4, "cheat_p_2": 5,
+	"cheat_l": 4, "cheat_l_2": 5, "cheat_l_3": 5,
+	"ranged": 5, "special_3": 5, "sig_throw": 4,
+}
+const STYLE_CLIPS := [
+	"a", "b", "c", "d", "crouch_a", "crouch_b", "crouch_c", "crouch_d", "air_a", "air_c", "throw", "special", "special_alt", "super",
+	"combo_bridge", "combo_ender", "super_2", "climax", "climax_2", "climax_3",
+]
 var failures := 0
 var style_grips: Dictionary = {}
 
@@ -41,11 +62,11 @@ func _check_sheet(art, id: String) -> PackedByteArray:
 	var pixels := texture.get_image()
 	var cols: int = sheet.cols
 	for clip in STYLE_CLIPS:
-		var pose_key: String = clip.get_slice("_",1) if clip.begins_with("air_") or clip.begins_with("crouch_") else clip
+		var pose_key: String = clip.get_slice("_", 1) if clip.begins_with("air_") or clip.begins_with("crouch_") else clip
 		var first_active: int = int(sheet.clips[clip][0]) + FIRST_ACTIVE_POSE[pose_key]
 		var grip: Array = sheet.frame_grips[first_active]
-		var signature := [int(grip[0][2]),int(grip[1][2]),int(grip[0][0])-int(grip[1][0])]
-		var known: Array = style_grips.get(clip,[])
+		var signature := [int(grip[0][2]), int(grip[1][2]), int(grip[0][0]) - int(grip[1][0])]
+		var known: Array = style_grips.get(clip, [])
 		_require(signature not in known, "%s %s has an independent contact pose" % [id, clip])
 		known.append(signature)
 		style_grips[clip] = known
@@ -61,6 +82,15 @@ func _check_sheet(art, id: String) -> PackedByteArray:
 			if clip == "defeat" and index == int(span[0]) + int(span[1]) - 1:
 				_require(bounds.size.x >= bounds.size.y * 2, id + " final KO pose lies down")
 	var idle := pixels.get_region(Rect2i(Vector2i.ZERO, size))
+	var idle_h: int = idle.get_used_rect().size.y
+	var crouch_idx: int = int(sheet.clips.crouch[0])
+	var crouch_origin := Vector2i(crouch_idx % cols, crouch_idx / cols) * size
+	var crouch_h: int = pixels.get_region(Rect2i(crouch_origin, size)).get_used_rect().size.y
+	_require(crouch_h <= int(float(idle_h) * 0.72), "%s crouch height %d must drop below 72%% of idle %d" % [id, crouch_h, idle_h])
+	var lb_idx: int = int(sheet.clips.low_block[0])
+	var lb_origin := Vector2i(lb_idx % cols, lb_idx / cols) * size
+	var lb_h: int = pixels.get_region(Rect2i(lb_origin, size)).get_used_rect().size.y
+	_require(lb_h <= int(float(idle_h) * 0.74), "%s low_block height %d must drop below 74%% of idle %d" % [id, lb_h, idle_h])
 	var mask := PackedByteArray()
 	for y in range(size.y):
 		for x in range(size.x):
@@ -69,14 +99,22 @@ func _check_sheet(art, id: String) -> PackedByteArray:
 
 func _check_portraits(art) -> void:
 	var texture: Texture2D = art.portraits
-	_require(texture != null, "select screen portrait atlas imported")
-	if texture == null:
+	_require(texture != null, "menu portrait atlas imported")
+	if texture != null:
+		var picture := texture.get_image()
+		var tile := picture.get_size() / 2
+		for index in range(4):
+			var origin := Vector2i(index % 2, index / 2) * tile
+			_require(picture.get_region(Rect2i(origin, tile)).get_used_rect().has_area(), ROSTER[index] + " has a legacy portrait")
+	var roster_tex: Texture2D = art.roster_portraits
+	_require(roster_tex != null, "20-fighter roster portrait atlas imported")
+	if roster_tex == null:
 		return
-	var picture := texture.get_image()
-	var tile := picture.get_size() / 2
+	var roster_img := roster_tex.get_image()
 	for index in range(ROSTER.size()):
-		var origin := Vector2i(index % 2, index / 2) * tile
-		_require(picture.get_region(Rect2i(origin, tile)).get_used_rect().has_area(), ROSTER[index] + " has a portrait")
+		var region: Rect2 = art.roster_portrait_region(index)
+		_require(roster_img.get_region(Rect2i(region.position, region.size)).get_used_rect().has_area(),
+			ROSTER[index] + " has a roster portrait")
 
 func _check_move_phases(art, id: String, airborne: bool) -> void:
 	var game = Combat.new([id, "cinder"])
@@ -86,15 +124,17 @@ func _check_move_phases(art, id: String, airborne: bool) -> void:
 	fighter.state = "attack"
 	fighter.y = -1000 if airborne else 0
 	for key in moves:
+		if key == "taunt":
+			continue
 		fighter.move = key
 		var move: Dictionary = moves[key]
-		var stance: String = move.get("stance","")
+		var stance: String = move.get("stance", "")
 		if airborne and (move.get("kind", "strike") != "strike" or move.get("ground_only", false)):
 			continue
 		if not airborne and stance == "air":
 			continue
 		var clip: String = "air_" + key if airborne and stance == "" else key
-		var pose_key: String = key if stance == "" else key.get_slice("_",1)
+		var pose_key: String = key if stance == "" else key.get_slice("_", 1)
 		var start: int = clips[clip][0]
 		var count: int = clips[clip][1]
 		var first_active: int = start + FIRST_ACTIVE_POSE[pose_key]
@@ -159,6 +199,10 @@ func _check_selection() -> void:
 	_require(main.opponent_selection == 3, "move list prevents selection behind the overlay")
 	_press(main, KEY_ESCAPE)
 	_require(not main.show_moves and main.selecting_player == 1, "escape first closes move list")
+	_press(main, KEY_DOWN)
+	_require(main.opponent_selection == 8 and main._reference_fighter() == "akira", "down moves across 5-column roster row")
+	_press(main, KEY_UP)
+	_require(main.opponent_selection == 3 and main._reference_fighter() == "nox", "up returns across 5-column roster row")
 	_press(main, KEY_ESCAPE)
 	_require(main.selecting_player == 0 and main.selection == 2, "escape then returns to P1 choice")
 	_press(main, KEY_ENTER)
@@ -183,6 +227,8 @@ func _check_selection() -> void:
 	main._physics_process(0.0)
 	_require(main.game.state.over and main.round_animation == 1 and main.game.state.tick == final_tick,
 		"round result animation advances after the combat clock stops")
+	_press(main, KEY_C)
+	_require(main.screen == "select" and main.selecting_player == 0, "C key returns from round over to 20-fighter select")
 	main.free()
 
 func _press(main, key: int) -> void:

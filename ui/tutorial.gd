@@ -2,7 +2,7 @@ extends RefCounted
 
 const Combat = preload("res://core/combat.gd")
 const AI = preload("res://characters/ai.gd")
-const TITLES := ["四方向移动", "四种普通攻击", "站防与蹲防", "两种必杀", "超必杀", "挡住后反击", "命中确认与连段", "近身投与拆投", "蹲拳和跳拳", "前滚换边与后滚", "实战考核"]
+const TITLES := ["四方向移动", "四种普通攻击", "站防与蹲防", "两种必杀", "超必杀", "挡住后反击", "命中确认与连段", "近身投与拆投", "蹲姿与空中攻击", "前滚换边与后滚", "实战考核"]
 const TASKS := [["left","right","jump","crouch"], ["a","c","b","d"], ["mid","low"], ["special","special_alt"],
 	["super"], ["block","punish"], ["confirm"], ["throw","tech"],
 	["crouch_a","crouch_c","air_a","air_c"], ["roll_cross","roll_back"], ["fight"]]
@@ -151,22 +151,22 @@ func prompt(controls, facing: int) -> Array:
 		"crouch": return ["落地后按 %s 蹲下" % down, "按住下方向即可蹲下。"]
 		"a": return ["靠近对手，按 %s 轻拳" % light, "轻拳起手快，进入近身距离才能命中。"]
 		"c": return ["松开方向键，按 %s 重拳" % heavy, "同时按前方向会变成近身投。"]
-		"b": return ["按 %s 轻手，命中低段" % low_hand, "轻手打低段，站防挡不住。"]
-		"d": return ["按 %s 重手，命中上段" % high_hand, "重手从上方攻击，蹲防挡不住，出招也更慢。"]
+		"b": return ["按 %s 轻腿，命中低段" % low_hand, "轻腿踢向低段，站防挡不住。"]
+		"d": return ["按 %s 重腿，命中上段" % high_hand, "重腿高抬下劈（上段），蹲防挡不住，出招更慢但威力大。"]
 		"mid": return ["按住 %s（后方向）站防" % back, "等对手出拳，按住背离对手的方向。"]
 		"low": return ["按住 %s＋%s 蹲防" % [down, back], "等对手扫腿，继续按住两个方向。"]
-		"special": return [motion + " ＋ " + light + "  升炉斧", directions + "同时按 " + light + "。"]
-		"special_alt": return [motion + " ＋ " + heavy + "  炉门反击", directions + "这次按 " + heavy + "。"]
+		"special": return [motion + " ＋ " + light + "  升炉碎石扣", directions + "同时按 " + light + "。"]
+		"special_alt": return [motion + " ＋ " + heavy + "  贴地熔岩冲", directions + "这次按 " + heavy + "。"]
 		"super": return [motion + "  " + motion + " ＋ " + heavy, "快速做两次下前方向，最后按重拳。超必杀消耗一格能量。"]
-		"block": return ["按住 %s，挡住重锤" % back, "重锤从头顶落下，用站防挡住。"]
+		"block": return ["按住 %s，挡住重拳" % back, "重拳从头顶砸下，用站防挡住。"]
 		"punish": return ["靠近后按 %s 反击" % light, "对手还在收招时命中才算成功。等下一次重砸也可以。"]
-		"confirm": return ["%s 轻拳 → %s ＋ %s" % [light,motion,light], "轻拳命中后立刻接升炉斧，两招都命中才算通过。"]
+		"confirm": return ["%s 轻拳 → %s ＋ %s" % [light,motion,light], "轻拳命中后立刻接升炉碎石扣，两招都命中才算通过。"]
 		"throw": return ["贴近对手，按 %s ＋ %s 投技" % [forward,heavy], "保持贴身，按前方向和重拳。"]
 		"tech": return ["现在按 %s 拆投！" % heavy, "被抓住后，重拳可以打断普通投。"] if under_throw else ["等对手抓住你，再按 %s" % heavy, "不要提前出重拳。看到拆投提示再按。"]
 		"crouch_a": return ["贴近后按 %s ＋ %s，命中蹲轻拳" % [down,light], "先按住下方向，再按轻拳。"]
 		"crouch_c": return ["按住 %s 再按 %s，命中蹲重拳" % [down,heavy], "蹲重拳打低段，站防挡不住。"]
 		"air_a": return ["按 %s 跳起，再按 %s 命中跳轻拳" % [up,light], "靠近后轻点跳跃，在空中出拳。"]
 		"air_c": return ["按 %s 跳起，再按 %s 命中跳重拳" % [up,heavy], "跳重拳向下劈，落地后有一小段硬直。"]
-		"roll_cross": return ["按 %s ＋ %s 滚到对手背后" % [light,low_hand], "贴近并同时按轻拳和轻手。不按方向默认朝对手翻滚。"]
+		"roll_cross": return ["按 %s ＋ %s 滚到对手背后" % [light,low_hand], "贴近并同时按轻拳和轻腿。不按方向默认朝对手翻滚。"]
 		"roll_back": return ["按 %s ＋ %s ＋ %s 向后滚" % [back,light,low_hand], "换边后，背离对手的方向也会反过来。"]
 		_: return ["实战考核：击败 VALE", "一回合对战。试着用刚学会的格挡、连段和投技。"]

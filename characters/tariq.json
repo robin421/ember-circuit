@@ -1,0 +1,1342 @@
+{
+  "id": "tariq",
+  "name": "TARIQ",
+  "role": "ZONER",
+  "style": "埃及 · 红莲拳法",
+  "weapon": "缠布护腕",
+  "strength": "火轮拳风与跃劈压制",
+  "weakness": "贴身起手较慢",
+  "health": 960,
+  "speed": 292,
+  "jump": -1010,
+  "width": 37,
+  "height": 88,
+  "throw_range": 59,
+  "ai_distance": 11800,
+  "ai_profile": "zoner",
+  "moves": {
+    "a": {
+      "startup": 5,
+      "active": 3,
+      "recovery": 12,
+      "damage": 32,
+      "hitstun": 23,
+      "blockstun": 11,
+      "hitstop": 8,
+      "push": 1200,
+      "hitbox": [
+        9,
+        -78,
+        58,
+        55
+      ],
+      "cancel_window": [
+        6,
+        15
+      ],
+      "cancels": [
+        "b",
+        "special",
+        "special_alt",
+        "special_3",
+        "super",
+        "climax"
+      ],
+      "level": "mid",
+      "kind": "strike",
+      "travel": 0,
+      "cost": 0,
+      "name": "肘尖短点"
+    },
+    "b": {
+      "startup": 8,
+      "active": 4,
+      "recovery": 18,
+      "damage": 46,
+      "hitstun": 23,
+      "blockstun": 11,
+      "hitstop": 8,
+      "push": 1200,
+      "hitbox": [
+        9,
+        -34,
+        84,
+        30
+      ],
+      "cancel_window": [
+        9,
+        19
+      ],
+      "cancels": [
+        "combo_bridge",
+        "special",
+        "special_alt",
+        "special_3",
+        "super",
+        "climax"
+      ],
+      "level": "low",
+      "kind": "strike",
+      "travel": 0,
+      "cost": 0,
+      "name": "踏步低踢",
+      "chain_map": {
+        "c": "combo_bridge"
+      }
+    },
+    "c": {
+      "startup": 12,
+      "active": 4,
+      "recovery": 26,
+      "damage": 84,
+      "hitstun": 23,
+      "blockstun": 11,
+      "hitstop": 8,
+      "push": 1200,
+      "hitbox": [
+        32,
+        -78,
+        112,
+        55
+      ],
+      "cancel_window": [
+        13,
+        23
+      ],
+      "cancels": [
+        "special",
+        "special_alt",
+        "special_3",
+        "super",
+        "climax"
+      ],
+      "level": "mid",
+      "kind": "strike",
+      "travel": 0,
+      "cost": 0,
+      "name": "平步长拳"
+    },
+    "d": {
+      "startup": 19,
+      "active": 5,
+      "recovery": 28,
+      "damage": 94,
+      "hitstun": 23,
+      "blockstun": 11,
+      "hitstop": 8,
+      "push": 1200,
+      "hitbox": [
+        9,
+        -95,
+        96,
+        62
+      ],
+      "cancel_window": [
+        0,
+        0
+      ],
+      "cancels": [],
+      "level": "overhead",
+      "kind": "strike",
+      "travel": 0,
+      "cost": 0,
+      "name": "旋身重鞭腿"
+    },
+    "crouch_a": {
+      "startup": 5,
+      "active": 3,
+      "recovery": 12,
+      "damage": 27,
+      "hitstun": 23,
+      "blockstun": 11,
+      "hitstop": 8,
+      "push": 1200,
+      "hitbox": [
+        8,
+        -52,
+        61,
+        29
+      ],
+      "cancel_window": [
+        6,
+        15
+      ],
+      "cancels": [
+        "b",
+        "special",
+        "special_alt",
+        "special_3",
+        "super",
+        "climax"
+      ],
+      "level": "mid",
+      "kind": "strike",
+      "travel": 0,
+      "cost": 0,
+      "name": "低架·肘尖短点",
+      "stance": "crouch",
+      "ground_only": true
+    },
+    "crouch_b": {
+      "startup": 8,
+      "active": 4,
+      "recovery": 18,
+      "damage": 42,
+      "hitstun": 23,
+      "blockstun": 11,
+      "hitstop": 8,
+      "push": 1200,
+      "hitbox": [
+        10,
+        -28,
+        88,
+        24
+      ],
+      "cancel_window": [
+        9,
+        19
+      ],
+      "cancels": [
+        "crouch_d",
+        "special",
+        "special_alt",
+        "special_3",
+        "super",
+        "climax"
+      ],
+      "level": "low",
+      "kind": "strike",
+      "travel": 0,
+      "cost": 0,
+      "name": "低蹲·踏步低踢",
+      "stance": "crouch",
+      "ground_only": true
+    },
+    "crouch_c": {
+      "startup": 14,
+      "active": 4,
+      "recovery": 30,
+      "damage": 76,
+      "hitstun": 23,
+      "blockstun": 11,
+      "hitstop": 8,
+      "push": 1200,
+      "hitbox": [
+        12,
+        -39,
+        117,
+        27
+      ],
+      "cancel_window": [
+        15,
+        25
+      ],
+      "cancels": [
+        "special",
+        "special_alt",
+        "special_3",
+        "super",
+        "climax"
+      ],
+      "level": "low",
+      "kind": "strike",
+      "travel": 0,
+      "cost": 0,
+      "name": "低架·平步长拳",
+      "stance": "crouch",
+      "ground_only": true
+    },
+    "crouch_d": {
+      "startup": 14,
+      "active": 4,
+      "recovery": 26,
+      "damage": 88,
+      "hitstun": 23,
+      "blockstun": 11,
+      "hitstop": 8,
+      "push": 1200,
+      "hitbox": [
+        12,
+        -30,
+        106,
+        26
+      ],
+      "cancel_window": [
+        15,
+        24
+      ],
+      "cancels": [
+        "special",
+        "special_alt",
+        "special_3",
+        "super",
+        "climax"
+      ],
+      "level": "low",
+      "kind": "strike",
+      "travel": 0,
+      "cost": 0,
+      "name": "扫堂重腿",
+      "stance": "crouch",
+      "ground_only": true,
+      "knockdown": 26
+    },
+    "air_a": {
+      "startup": 5,
+      "active": 3,
+      "recovery": 12,
+      "damage": 32,
+      "hitstun": 23,
+      "blockstun": 11,
+      "hitstop": 8,
+      "push": 1200,
+      "hitbox": [
+        8,
+        -63,
+        62,
+        64
+      ],
+      "cancel_window": [
+        0,
+        0
+      ],
+      "cancels": [],
+      "level": "overhead",
+      "kind": "strike",
+      "travel": 0,
+      "cost": 0,
+      "name": "空中·肘尖短点",
+      "stance": "air",
+      "landing": 5
+    },
+    "air_c": {
+      "startup": 12,
+      "active": 4,
+      "recovery": 26,
+      "damage": 84,
+      "hitstun": 23,
+      "blockstun": 11,
+      "hitstop": 8,
+      "push": 1200,
+      "hitbox": [
+        12,
+        -48,
+        117,
+        81
+      ],
+      "cancel_window": [
+        0,
+        0
+      ],
+      "cancels": [],
+      "level": "overhead",
+      "kind": "strike",
+      "travel": 0,
+      "cost": 0,
+      "name": "空中·平步长拳",
+      "stance": "air",
+      "landing": 11
+    },
+    "special": {
+      "startup": 12,
+      "active": 4,
+      "recovery": 28,
+      "damage": 98,
+      "hitstun": 23,
+      "blockstun": 11,
+      "hitstop": 8,
+      "push": 1200,
+      "hitbox": [
+        40,
+        -80,
+        100,
+        48
+      ],
+      "cancel_window": [
+        0,
+        0
+      ],
+      "cancels": [],
+      "level": "mid",
+      "kind": "strike",
+      "travel": 0,
+      "cost": 0,
+      "name": "旋风火轮拳波",
+      "ground_only": true,
+      "wave": [
+        1280,
+        22
+      ],
+      "wave_style": "fire_wheel"
+    },
+    "special_alt": {
+      "startup": 14,
+      "active": 5,
+      "recovery": 28,
+      "damage": 128,
+      "hitstun": 23,
+      "blockstun": 11,
+      "hitstop": 8,
+      "push": 1200,
+      "hitbox": [
+        26,
+        -108,
+        112,
+        76
+      ],
+      "cancel_window": [
+        0,
+        0
+      ],
+      "cancels": [],
+      "level": "overhead",
+      "kind": "strike",
+      "travel": 220,
+      "cost": 0,
+      "name": "撑地强袭飞劈",
+      "ground_only": true,
+      "knockdown": 26,
+      "vfx": "fire_wheel_spin"
+    },
+    "super": {
+      "startup": 10,
+      "active": 7,
+      "recovery": 36,
+      "damage": 228,
+      "hitstun": 31,
+      "blockstun": 11,
+      "hitstop": 13,
+      "push": 1200,
+      "hitbox": [
+        40,
+        -82,
+        132,
+        56
+      ],
+      "cancel_window": [
+        0,
+        0
+      ],
+      "cancels": [],
+      "level": "mid",
+      "kind": "strike",
+      "travel": 0,
+      "cost": 1000,
+      "name": "红莲大旋风拳",
+      "ground_only": true,
+      "wave": [
+        1580,
+        26
+      ],
+      "wave_style": "fire_wheel_super",
+      "vfx": "fire_wheel_spin"
+    },
+    "throw": {
+      "startup": 3,
+      "active": 2,
+      "recovery": 27,
+      "damage": 108,
+      "hitstun": 32,
+      "blockstun": 0,
+      "hitstop": 8,
+      "push": 2400,
+      "hitbox": [
+        0,
+        -80,
+        59,
+        80
+      ],
+      "cancel_window": [
+        0,
+        0
+      ],
+      "cancels": [],
+      "level": "throw",
+      "kind": "throw",
+      "travel": 0,
+      "cost": 0,
+      "name": "横臂别摔"
+    },
+    "combo_bridge": {
+      "startup": 8,
+      "active": 4,
+      "recovery": 18,
+      "damage": 56,
+      "hitstun": 26,
+      "blockstun": 12,
+      "hitstop": 8,
+      "push": 700,
+      "hitbox": [
+        10,
+        -84,
+        86,
+        58
+      ],
+      "cancel_window": [
+        9,
+        20
+      ],
+      "cancels": [
+        "combo_ender",
+        "special",
+        "special_alt",
+        "special_3",
+        "super",
+        "climax"
+      ],
+      "level": "mid",
+      "kind": "strike",
+      "travel": 150,
+      "cost": 0,
+      "name": "转腕火轮拳",
+      "chain_map": {
+        "d": "combo_ender"
+      },
+      "ground_only": true,
+      "vfx": "fire_wheel_spin"
+    },
+    "combo_ender": {
+      "startup": 9,
+      "active": 5,
+      "recovery": 23,
+      "damage": 84,
+      "hitstun": 32,
+      "blockstun": 13,
+      "hitstop": 11,
+      "push": 1250,
+      "hitbox": [
+        10,
+        -96,
+        102,
+        70
+      ],
+      "cancel_window": [
+        10,
+        22
+      ],
+      "cancels": [
+        "special",
+        "special_alt",
+        "special_3",
+        "super",
+        "climax"
+      ],
+      "level": "mid",
+      "kind": "strike",
+      "travel": 220,
+      "cost": 0,
+      "name": "三节旋风劈",
+      "ground_only": true,
+      "vfx": "fire_wheel_spin",
+      "launch": 560
+    },
+    "super_2": {
+      "startup": 7,
+      "active": 9,
+      "recovery": 32,
+      "damage": 108,
+      "hitstun": 34,
+      "blockstun": 13,
+      "hitstop": 14,
+      "push": 1650,
+      "hitbox": [
+        10,
+        -106,
+        128,
+        80
+      ],
+      "cancel_window": [
+        0,
+        0
+      ],
+      "cancels": [],
+      "level": "mid",
+      "kind": "strike",
+      "travel": 200,
+      "cost": 0,
+      "name": "红莲大旋风拳·爆",
+      "ground_only": true,
+      "no_meter_gain": true,
+      "vfx": "fire_wheel_spin",
+      "launch": 700
+    },
+    "climax": {
+      "startup": 9,
+      "active": 7,
+      "recovery": 30,
+      "damage": 110,
+      "hitstun": 34,
+      "blockstun": 14,
+      "hitstop": 10,
+      "push": 280,
+      "hitbox": [
+        12,
+        -94,
+        124,
+        68
+      ],
+      "cancel_window": [
+        0,
+        0
+      ],
+      "cancels": [],
+      "level": "mid",
+      "kind": "strike",
+      "travel": 300,
+      "cost": 2000,
+      "name": "火炎三节旋",
+      "auto_chain": "climax_2",
+      "lock_close": true,
+      "ground_only": true,
+      "vfx": "fire_wheel_spin"
+    },
+    "climax_2": {
+      "startup": 3,
+      "active": 5,
+      "recovery": 24,
+      "damage": 58,
+      "hitstun": 34,
+      "blockstun": 12,
+      "hitstop": 6,
+      "push": 160,
+      "hitbox": [
+        10,
+        -106,
+        122,
+        76
+      ],
+      "cancel_window": [
+        0,
+        0
+      ],
+      "cancels": [],
+      "level": "mid",
+      "kind": "strike",
+      "travel": 110,
+      "cost": 0,
+      "name": "烈焰风车阵",
+      "no_meter_gain": true,
+      "flurry_repeats": 4,
+      "lock_close": true,
+      "auto_chain": "climax_3",
+      "ground_only": true,
+      "vfx": "fire_wheel_spin"
+    },
+    "climax_3": {
+      "startup": 7,
+      "active": 9,
+      "recovery": 36,
+      "damage": 130,
+      "hitstun": 38,
+      "blockstun": 14,
+      "hitstop": 14,
+      "push": 1800,
+      "hitbox": [
+        10,
+        -112,
+        138,
+        86
+      ],
+      "cancel_window": [
+        0,
+        0
+      ],
+      "cancels": [],
+      "level": "mid",
+      "kind": "strike",
+      "travel": 150,
+      "cost": 0,
+      "name": "超火炎旋风裂天拳",
+      "no_meter_gain": true,
+      "flurry_repeats": 2,
+      "lock_close": true,
+      "ground_only": true,
+      "vfx": "fire_wheel_spin",
+      "knockdown": 34
+    },
+    "rush_fist": {
+      "startup": 6,
+      "active": 4,
+      "recovery": 18,
+      "damage": 48,
+      "hitstun": 26,
+      "blockstun": 11,
+      "hitstop": 8,
+      "push": 500,
+      "hitbox": [
+        10,
+        -86,
+        92,
+        58
+      ],
+      "cancel_window": [
+        7,
+        16
+      ],
+      "cancels": [
+        "rush_fist_2",
+        "special",
+        "special_alt",
+        "special_3",
+        "super",
+        "climax"
+      ],
+      "level": "mid",
+      "kind": "strike",
+      "travel": 440,
+      "cost": 0,
+      "name": "疾步荒咬拳",
+      "auto_chain": "rush_fist_2",
+      "ground_only": true,
+      "vfx": "slash"
+    },
+    "rush_fist_2": {
+      "startup": 5,
+      "active": 4,
+      "recovery": 18,
+      "damage": 54,
+      "hitstun": 28,
+      "blockstun": 11,
+      "hitstop": 9,
+      "push": 500,
+      "hitbox": [
+        10,
+        -90,
+        96,
+        62
+      ],
+      "cancel_window": [
+        6,
+        15
+      ],
+      "cancels": [
+        "rush_fist_3",
+        "special",
+        "special_alt",
+        "special_3",
+        "super",
+        "climax"
+      ],
+      "level": "mid",
+      "kind": "strike",
+      "travel": 240,
+      "cost": 0,
+      "name": "九伤连环摆",
+      "auto_chain": "rush_fist_3",
+      "grounded_chain": true,
+      "lock_close": true,
+      "ground_only": true,
+      "vfx": "slash"
+    },
+    "rush_fist_3": {
+      "startup": 6,
+      "active": 5,
+      "recovery": 22,
+      "damage": 76,
+      "hitstun": 32,
+      "blockstun": 12,
+      "hitstop": 12,
+      "push": 1450,
+      "hitbox": [
+        12,
+        -98,
+        108,
+        72
+      ],
+      "cancel_window": [
+        0,
+        0
+      ],
+      "cancels": [],
+      "level": "mid",
+      "kind": "strike",
+      "travel": 200,
+      "cost": 0,
+      "name": "七濑破甲劈",
+      "knockdown": 26,
+      "grounded_chain": true,
+      "ground_only": true,
+      "vfx": "pillar"
+    },
+    "rush_kick": {
+      "startup": 6,
+      "active": 7,
+      "recovery": 20,
+      "damage": 52,
+      "hitstun": 30,
+      "blockstun": 12,
+      "hitstop": 8,
+      "push": 450,
+      "hitbox": [
+        -24,
+        -96,
+        128,
+        70
+      ],
+      "cancel_window": [
+        7,
+        18
+      ],
+      "cancels": [
+        "rush_kick_2",
+        "super",
+        "climax"
+      ],
+      "level": "mid",
+      "kind": "strike",
+      "travel": 420,
+      "cost": 0,
+      "name": "龙卷旋风突",
+      "self_lift": 210,
+      "spin": true,
+      "auto_chain": "rush_kick_2",
+      "ground_only": true,
+      "vfx": "tatsumaki"
+    },
+    "rush_kick_2": {
+      "startup": 4,
+      "active": 6,
+      "recovery": 18,
+      "damage": 58,
+      "hitstun": 28,
+      "blockstun": 12,
+      "hitstop": 9,
+      "push": 450,
+      "hitbox": [
+        8,
+        -98,
+        112,
+        74
+      ],
+      "cancel_window": [
+        0,
+        0
+      ],
+      "cancels": [],
+      "level": "mid",
+      "kind": "strike",
+      "travel": 140,
+      "cost": 0,
+      "name": "幻影百裂脚",
+      "auto_chain": "rush_kick_3",
+      "grounded_chain": true,
+      "lock_close": true,
+      "ground_only": true,
+      "vfx": "genei_kick"
+    },
+    "rush_kick_3": {
+      "startup": 5,
+      "active": 5,
+      "recovery": 23,
+      "damage": 78,
+      "hitstun": 32,
+      "blockstun": 12,
+      "hitstop": 12,
+      "push": 1500,
+      "hitbox": [
+        10,
+        -118,
+        114,
+        88
+      ],
+      "cancel_window": [
+        0,
+        0
+      ],
+      "cancels": [],
+      "level": "mid",
+      "kind": "strike",
+      "travel": 180,
+      "cost": 0,
+      "name": "飞燕龙神劈",
+      "launch": 660,
+      "self_lift": 320,
+      "grounded_chain": true,
+      "ground_only": true,
+      "vfx": "pillar"
+    },
+    "cheat_o": {
+      "startup": 6,
+      "active": 8,
+      "recovery": 22,
+      "damage": 46,
+      "hitstun": 36,
+      "blockstun": 12,
+      "hitstop": 6,
+      "push": 220,
+      "hitbox": [
+        -36,
+        -102,
+        156,
+        78
+      ],
+      "cancel_window": [
+        0,
+        0
+      ],
+      "cancels": [],
+      "level": "mid",
+      "kind": "strike",
+      "travel": 210,
+      "cost": 1000,
+      "name": "龙卷旋风脚",
+      "self_lift": 190,
+      "spin": true,
+      "no_meter_gain": true,
+      "flurry_repeats": 4,
+      "always_flurry": true,
+      "auto_chain": "cheat_o_2",
+      "ground_only": true,
+      "vfx": "tatsumaki"
+    },
+    "cheat_o_2": {
+      "startup": 3,
+      "active": 5,
+      "recovery": 20,
+      "damage": 48,
+      "hitstun": 34,
+      "blockstun": 12,
+      "hitstop": 5,
+      "push": 150,
+      "hitbox": [
+        8,
+        -104,
+        128,
+        78
+      ],
+      "cancel_window": [
+        0,
+        0
+      ],
+      "cancels": [],
+      "level": "mid",
+      "kind": "strike",
+      "travel": 80,
+      "cost": 0,
+      "name": "罗伯特幻影脚·壹",
+      "no_meter_gain": true,
+      "flurry_repeats": 4,
+      "auto_chain": "cheat_o_3",
+      "grounded_chain": true,
+      "lock_close": true,
+      "ground_only": true,
+      "vfx": "genei_kick"
+    },
+    "cheat_o_3": {
+      "startup": 3,
+      "active": 5,
+      "recovery": 20,
+      "damage": 52,
+      "hitstun": 36,
+      "blockstun": 12,
+      "hitstop": 5,
+      "push": 150,
+      "hitbox": [
+        8,
+        -108,
+        130,
+        82
+      ],
+      "cancel_window": [
+        0,
+        0
+      ],
+      "cancels": [],
+      "level": "mid",
+      "kind": "strike",
+      "travel": 80,
+      "cost": 0,
+      "name": "罗伯特幻影脚·贰",
+      "no_meter_gain": true,
+      "flurry_repeats": 3,
+      "auto_chain": "cheat_o_4",
+      "grounded_chain": true,
+      "lock_close": true,
+      "ground_only": true,
+      "vfx": "genei_kick"
+    },
+    "cheat_o_4": {
+      "startup": 7,
+      "active": 10,
+      "recovery": 34,
+      "damage": 140,
+      "hitstun": 38,
+      "blockstun": 14,
+      "hitstop": 16,
+      "push": 1750,
+      "hitbox": [
+        10,
+        -130,
+        138,
+        98
+      ],
+      "cancel_window": [
+        0,
+        0
+      ],
+      "cancels": [],
+      "level": "mid",
+      "kind": "strike",
+      "travel": 190,
+      "cost": 0,
+      "name": "飞燕凤翼翔",
+      "launch": 840,
+      "self_lift": 390,
+      "no_meter_gain": true,
+      "grounded_chain": true,
+      "lock_close": true,
+      "ground_only": true,
+      "vfx": "pillar"
+    },
+    "cheat_p": {
+      "startup": 9,
+      "active": 8,
+      "recovery": 20,
+      "damage": 68,
+      "hitstun": 38,
+      "blockstun": 14,
+      "hitstop": 8,
+      "push": 220,
+      "hitbox": [
+        10,
+        -104,
+        136,
+        78
+      ],
+      "cancel_window": [
+        0,
+        0
+      ],
+      "cancels": [],
+      "level": "mid",
+      "kind": "strike",
+      "travel": 220,
+      "cost": 2000,
+      "name": "荒咬·聚火",
+      "no_meter_gain": true,
+      "flurry_repeats": 2,
+      "always_flurry": true,
+      "auto_chain": "cheat_p_2",
+      "always_chain": true,
+      "ground_only": true,
+      "vfx": "orochinagi_charge"
+    },
+    "cheat_p_2": {
+      "startup": 9,
+      "active": 11,
+      "recovery": 38,
+      "damage": 118,
+      "hitstun": 38,
+      "blockstun": 16,
+      "hitstop": 7,
+      "push": 340,
+      "hitbox": [
+        6,
+        -195,
+        310,
+        195
+      ],
+      "cancel_window": [
+        0,
+        0
+      ],
+      "cancels": [],
+      "level": "mid",
+      "kind": "strike",
+      "travel": 65,
+      "cost": 0,
+      "name": "里百八式·大蛇薙",
+      "launch": 860,
+      "no_meter_gain": true,
+      "flurry_repeats": 5,
+      "always_flurry": true,
+      "grounded_chain": true,
+      "ground_only": true,
+      "vfx": "orochinagi"
+    },
+    "cheat_l": {
+      "startup": 6,
+      "active": 8,
+      "recovery": 22,
+      "damage": 85,
+      "hitstun": 38,
+      "blockstun": 13,
+      "hitstop": 10,
+      "push": 160,
+      "hitbox": [
+        8,
+        -88,
+        152,
+        68
+      ],
+      "cancel_window": [
+        0,
+        0
+      ],
+      "cancels": [],
+      "level": "mid",
+      "kind": "strike",
+      "travel": 780,
+      "cost": 2000,
+      "name": "八稚女·暗影疾冲",
+      "no_meter_gain": true,
+      "auto_chain": "cheat_l_2",
+      "ground_only": true,
+      "vfx": "yaotome_dash"
+    },
+    "cheat_l_2": {
+      "startup": 2,
+      "active": 5,
+      "recovery": 22,
+      "damage": 48,
+      "hitstun": 36,
+      "blockstun": 14,
+      "hitstop": 5,
+      "push": 100,
+      "hitbox": [
+        6,
+        -106,
+        134,
+        82
+      ],
+      "cancel_window": [
+        0,
+        0
+      ],
+      "cancels": [],
+      "level": "mid",
+      "kind": "strike",
+      "travel": 45,
+      "cost": 0,
+      "name": "八稚女·狂爪八连",
+      "no_meter_gain": true,
+      "flurry_repeats": 8,
+      "auto_chain": "cheat_l_3",
+      "grounded_chain": true,
+      "lock_close": true,
+      "ground_only": true,
+      "vfx": "yaotome_slash"
+    },
+    "cheat_l_3": {
+      "startup": 11,
+      "active": 10,
+      "recovery": 38,
+      "damage": 115,
+      "hitstun": 40,
+      "blockstun": 16,
+      "hitstop": 11,
+      "push": 1850,
+      "hitbox": [
+        -24,
+        -220,
+        200,
+        220
+      ],
+      "cancel_window": [
+        0,
+        0
+      ],
+      "cancels": [],
+      "level": "mid",
+      "kind": "strike",
+      "travel": 30,
+      "cost": 0,
+      "name": "八稚女·紫炎终爆",
+      "launch": 880,
+      "no_meter_gain": true,
+      "flurry_repeats": 3,
+      "grounded_chain": true,
+      "lock_close": true,
+      "ground_only": true,
+      "vfx": "yaotome_pillar"
+    },
+    "sig_throw": {
+      "name": "旋转甩飞",
+      "kind": "sig_throw",
+      "level": "throw",
+      "ground_only": true,
+      "startup": 5,
+      "active": 2,
+      "recovery": 27,
+      "damage": 0,
+      "hitstun": 32,
+      "blockstun": 0,
+      "hitstop": 6,
+      "push": 0,
+      "hitbox": [
+        0,
+        -80,
+        74,
+        80
+      ],
+      "cancel_window": [
+        0,
+        0
+      ],
+      "cancels": [],
+      "travel": 0,
+      "cost": 0,
+      "throw_script": {
+        "stages": [
+          {
+            "frames": 14,
+            "damage": 38,
+            "atk_frame": 2,
+            "atk_dx": 0,
+            "atk_dy": 0,
+            "vic_dx": -46,
+            "vic_dy": -58,
+            "vic_rot": 180,
+            "vic_pose": "hit",
+            "hitstop": 4,
+            "shake": 8,
+            "vfx": "fire_wheel_spin"
+          },
+          {
+            "frames": 14,
+            "damage": 44,
+            "atk_frame": 4,
+            "atk_dx": 0,
+            "atk_dy": 0,
+            "vic_dx": 52,
+            "vic_dy": -68,
+            "vic_rot": 360,
+            "vic_pose": "hit",
+            "hitstop": 4,
+            "shake": 10,
+            "vfx": "fire_wheel_spin"
+          },
+          {
+            "frames": 15,
+            "damage": 58,
+            "atk_frame": 7,
+            "atk_dx": 0,
+            "atk_dy": 0,
+            "vic_dx": 106,
+            "vic_dy": -34,
+            "vic_rot": 130,
+            "vic_pose": "hit",
+            "hitstop": 7,
+            "shake": 15,
+            "vfx": "fire_wheel_spin"
+          }
+        ],
+        "end_dx": 145,
+        "end_swap": false,
+        "knockdown": 38
+      }
+    },
+    "ranged": {
+      "startup": 11,
+      "active": 4,
+      "recovery": 26,
+      "damage": 94,
+      "hitstun": 23,
+      "blockstun": 11,
+      "hitstop": 8,
+      "push": 1200,
+      "hitbox": [
+        36,
+        -80,
+        96,
+        48
+      ],
+      "cancel_window": [
+        0,
+        0
+      ],
+      "cancels": [],
+      "level": "mid",
+      "kind": "strike",
+      "travel": 0,
+      "cost": 0,
+      "name": "火轮波",
+      "wave": [
+        1300,
+        23
+      ],
+      "wave_style": "fire_wheel",
+      "wave_y": -5800,
+      "ground_only": true,
+      "vfx": "fire_wheel_spin"
+    },
+    "special_3": {
+      "startup": 9,
+      "active": 6,
+      "recovery": 24,
+      "damage": 118,
+      "hitstun": 23,
+      "blockstun": 11,
+      "hitstop": 8,
+      "push": 1200,
+      "hitbox": [
+        20,
+        -124,
+        96,
+        88
+      ],
+      "cancel_window": [
+        10,
+        21
+      ],
+      "cancels": [
+        "super",
+        "climax"
+      ],
+      "level": "mid",
+      "kind": "strike",
+      "travel": 0,
+      "cost": 0,
+      "name": "雀落",
+      "launch": 660,
+      "ground_only": true,
+      "vfx": "fire_wheel_spin"
+    },
+    "taunt": {
+      "startup": 1,
+      "active": 39,
+      "recovery": 1,
+      "damage": 0,
+      "hitstun": 23,
+      "blockstun": 11,
+      "hitstop": 8,
+      "push": 1200,
+      "hitbox": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "cancel_window": [
+        0,
+        0
+      ],
+      "cancels": [],
+      "level": "mid",
+      "kind": "taunt",
+      "travel": 0,
+      "cost": 0,
+      "name": "挑衅",
+      "ground_only": true,
+      "taunt_line": "来呀！纯手工拳头！"
+    }
+  },
+  "combo_hint": "U → J → I → K",
+  "combo_keys": [
+    "a",
+    "b",
+    "c",
+    "d"
+  ],
+  "climax_name": "火炎三节旋",
+  "ranged_move": "ranged",
+  "country": "埃及 · 开罗老城",
+  "tagline": "金字塔是我爷爷的爷爷搭的，真不是外星人！",
+  "bio": "开罗老城走出的红莲拳风大师，最讨厌游客问他金字塔是不是 UFO 修的。为了证明古埃及纯手工肌肉力量，他带着旋风火轮拳法环游世界，见到外星人阴谋论者见一个打一个。",
+  "win_quotes": [
+    "看清楚了吗？靠的是双手火轮，不是外星飞碟！",
+    "再说一遍：金字塔纯手工打造，拒绝造谣！"
+  ],
+  "ending": "TARIQ 高举奖杯大喊「没有外星人！」，结果头顶夜空恰好嗖地飞过一架发光飞碟。",
+  "taunt_line": "来呀！纯手工拳头！"
+}

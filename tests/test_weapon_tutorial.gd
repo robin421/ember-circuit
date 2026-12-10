@@ -12,6 +12,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	_check_keyboard()
+	_check_latch_input()
 	_check_shield(1, true)
 	_check_shield(2, false)
 	_check_showcase_moves()
@@ -43,6 +44,7 @@ func _run() -> void:
 
 func _check_keyboard() -> void:
 	var controls = Profile.new()
+	_require(Profile.LABELS[5] == "轻腿" and Profile.LABELS[7] == "重腿", "J/K labels match light and heavy kick")
 	for row in [[KEY_U,1,4],[KEY_I,4,6],[KEY_J,2,5],[KEY_K,8,7]]:
 		var key: int = row[0]
 		var event := InputEventKey.new()
@@ -71,23 +73,56 @@ func _check_keyboard() -> void:
 		Input.parse_input_event(event)
 		Input.flush_buffered_events()
 	var path := "res://builds/qa-controls-%d.json" % Time.get_ticks_usec()
-	_store_controls(path,[Profile.LEGACY_P1, Profile.DEFAULT_BINDINGS[1]])
+	_store_controls(path,[Profile.LEGACY_P1, Profile.DEFAULT_BINDINGS[1].slice(0, 8)])
 	controls.load_profile(path)
-	_require(controls.bindings[0]==Profile.DEFAULT_BINDINGS[0],"old default migrates to UIJK")
+	_require(controls.bindings[0]==Profile.DEFAULT_BINDINGS[0] and controls.bindings[0].size()==11,"old default migrates to 11-key UIJK+YHT")
 	var customized: Array = Profile.LEGACY_P1.duplicate()
 	customized[2] = KEY_T
-	_store_controls(path,[customized, Profile.DEFAULT_BINDINGS[1]])
+	_store_controls(path,[customized, Profile.DEFAULT_BINDINGS[1].slice(0, 8)])
 	controls.load_profile(path)
-	_require(controls.bindings[0]==customized,"old custom bindings stay intact")
-	controls.bindings[0] = Profile.LEGACY_P1.duplicate()
+	var expected_custom: Array = customized.duplicate()
+	expected_custom.append_array(Profile.DEFAULT_BINDINGS[0].slice(8))
+	_require(controls.bindings[0]==expected_custom,"old 8-key custom bindings stay intact and append Y/H/T")
+	var explicit_p1: Array = Profile.LEGACY_P1.duplicate()
+	explicit_p1.append_array(Profile.DEFAULT_BINDINGS[0].slice(8))
+	controls.bindings[0] = explicit_p1.duplicate()
 	controls.save_profile(path)
 	controls.load_profile(path)
-	_require(controls.bindings[0]==Profile.LEGACY_P1,"explicit current mapping is not migrated")
+	_require(controls.bindings[0]==explicit_p1,"explicit current 11-key mapping is not migrated")
 	DirAccess.remove_absolute(path)
 
 func _store_controls(path: String, rows: Array) -> void:
 	var file := FileAccess.open(path,FileAccess.WRITE)
 	file.store_string(JSON.stringify(rows))
+
+func _check_latch_input() -> void:
+	var controls = Profile.new()
+	# Fast tap latched before sample() must survive even when key is no longer physically held
+	controls.latch_key(KEY_U, true)
+	var first: Dictionary = controls.sample(0)
+	var second: Dictionary = controls.sample(0)
+	_require(first.buttons == 1 and not first.has("cheat") and second.buttons == 0, "fast button tap is latched for next physics tick and cleared")
+	# P1 O/P/L cheats fire when enabled and stay silent when disabled (e.g., tutorial)
+	for row in [[KEY_O, 1], [KEY_P, 2], [KEY_L, 3]]:
+		controls.latch_key(row[0], true)
+		var res: Dictionary = controls.sample(0)
+		_require(int(res.get("cheat", 0)) == row[1], "P1 cheat key %s maps to id %d" % [OS.get_keycode_string(row[0]), row[1]])
+		_require(not controls.sample(0).has("cheat"), "cheat latch clears after consumption")
+	controls.latch_key(KEY_O, false)
+	_require(not controls.sample(0).has("cheat"), "cheats disabled when allow_cheat is false")
+	# P2 numpad 7/8/9 cheats
+	for row in [[KEY_KP_7, 1], [KEY_KP_8, 2], [KEY_KP_9, 3]]:
+		controls.latch_key(row[0], true)
+		_require(int(controls.sample(1).get("cheat", 0)) == row[1], "P2 numpad cheat id %d" % row[1])
+	# P1 Y/H/T and P2 KP_3/KP_6/KP_0 macro keys
+	for row in [[KEY_Y, 1], [KEY_H, 2], [KEY_T, 3]]:
+		controls.latch_key(row[0], false)
+		var mres: Dictionary = controls.sample(0)
+		_require(int(mres.get("macro", 0)) == row[1], "P1 macro key %s maps to %d" % [OS.get_keycode_string(row[0]), row[1]])
+		_require(not controls.sample(0).has("macro"), "P1 macro clears after consumption")
+	for row in [[KEY_KP_3, 1], [KEY_KP_6, 2], [KEY_KP_0, 3]]:
+		controls.latch_key(row[0], false)
+		_require(int(controls.sample(1).get("macro", 0)) == row[1], "P2 numpad macro id %d" % row[1])
 
 func _motion(game, button: int) -> void:
 	for input in [{"y":1},{"x":1,"y":1},{"x":1,"buttons":button}]:
