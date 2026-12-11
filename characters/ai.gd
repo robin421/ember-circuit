@@ -18,8 +18,6 @@ const DEFAULT_PROFILE := {
 	"ember": "boss",
 }
 
-const KEY_TO_MASK := {"a": 1, "b": 2, "c": 4, "d": 8}
-
 static func input_for(state: Dictionary, index: int, difficulty: int = 1, definitions: Array = []) -> Dictionary:
 	var f: Dictionary = state.fighters[index]
 	var foe: Dictionary = state.fighters[1 - index]
@@ -35,14 +33,8 @@ static func input_for(state: Dictionary, index: int, difficulty: int = 1, defini
 	var cadence: int = [24, 14, 8][eff_diff]
 	if boss_p2:
 		cadence = 6
-	# Deterministic per-match personality drift from match seed (0 = classic pure style)
-	var seed_val: int = int(state.get("rng_seed", 0))
-	var drift_hash: int = ((seed_val * 2654435761) ^ (index * 7919)) & 0x7fffffff if seed_val != 0 else 0
-	var drift_dist: int = ((drift_hash % 3) - 1) * 1200 if seed_val != 0 else 0
-	var drift_jump: bool = seed_val != 0 and ((drift_hash >> 4) % 3 == 0)
-	var drift_taunt: bool = seed_val != 0 and ((drift_hash >> 6) % 4 == 0)
-	var decision := (tick + index * 5 + (drift_hash % 7)) % cadence
-	var desired: int = maxi(4000, int(def.get("ai_distance", DEFAULT_DISTANCE.get(f.id, 6500))) + drift_dist)
+	var decision := (tick + index * 5) % cadence
+	var desired: int = maxi(4000, int(def.get("ai_distance", DEFAULT_DISTANCE.get(f.id, 6500))))
 	var x := int(f.facing) if distance > desired else 0
 	var y := 0
 	var buttons := 0
@@ -50,12 +42,6 @@ static func input_for(state: Dictionary, index: int, difficulty: int = 1, defini
 		return {"x": 0, "y": 0, "buttons": 4 if eff_diff > 0 and tick % 3 == 0 else 0}
 	if f.state == "down":
 		return {"x": 0, "y": 0, "buttons": 3 if eff_diff > 0 and tick % 5 == 0 else 0}
-	# Chase arena drop if one landed close by
-	var drop: Dictionary = state.get("drop", {})
-	if not drop.is_empty() and String(drop.get("kind", "")) != "banana" and bool(drop.get("grounded", false)):
-		var to_drop: int = int(drop.x) - int(f.x)
-		if absi(to_drop) < 22000 and absi(to_drop) > 1500:
-			x = signi(to_drop)
 	# Guard is not omniscient: reaction delay and periodic mistakes are deliberate.
 	if foe.state == "attack" and int(foe.move_frame) > [10, 6, 3][eff_diff] and distance < 16000 and tick % 100 < (58 if is_boss else 55) + eff_diff * 15:
 		x = -int(f.facing)
@@ -73,24 +59,11 @@ static func input_for(state: Dictionary, index: int, difficulty: int = 1, defini
 		return {"x": 0 if bd_cycle == 1 else -int(f.facing), "y": 0, "buttons": 0}
 	if profile in ["zoner", "reach"] and distance < desired * 60 / 100:
 		x = -int(f.facing)
-	# Playful taunt when winning comfortably at long range (chaos/seeded matches only)
-	if drift_taunt and distance > 18000 and int(f.hp) > int(foe.hp) + 180 and (tick + index * 41) % 360 == 120:
-		return {"x": 0, "y": 0, "buttons": 0, "macro": 3}
-	# Opportunistic 2-bar Climax Ultimate via I+K chord on medium/hard difficulty.
-	if eff_diff > 0 and int(f.meter) >= 2000 and distance < 11500 and (tick + index * 37) % (120 if boss_p2 else 190) == 17:
-		return {"x": int(f.facing), "y": 0, "buttons": 12}
-	# Signature Y throw (macro=1) up close
+	# Close throw (towards + HP) when standing next to a grounded opponent.
 	if eff_diff > 0 and f.y == 0 and foe.y == 0 and foe.state not in ["down", "thrown", "throw_hold"]:
 		var throw_mod: int = 58 if profile in ["grappler", "boss"] else 145
-		var throw_dist: int = 7800 if profile in ["grappler", "boss"] else 6500
-		if distance < throw_dist and (tick + index * 17) % throw_mod == 7:
-			return {"x": 0, "y": 0, "buttons": 0, "macro": 1}
-	# Ranged H move (macro=2) for zoning or closing distance
-	if eff_diff > 0 and f.y == 0:
-		if profile in ["zoner", "reach", "boss"] and distance > 9200 and (tick + index * 29) % (55 if boss_p2 else 74) == 11:
-			return {"x": 0, "y": 0, "buttons": 0, "macro": 2}
-		elif profile in ["grappler", "rush", "counter"] and distance > 8200 and distance < 15500 and (tick + index * 31) % 108 == 23:
-			return {"x": 0, "y": 0, "buttons": 0, "macro": 2}
+		if distance <= int(def.get("throw_range", 60)) * 100 and (tick + index * 17) % throw_mod == 7:
+			return {"x": int(f.facing), "y": 0, "buttons": 4}
 	if decision == 0 and distance < desired + 3500:
 		var choice := (tick / cadence + index) % 4
 		buttons = 1 << choice
@@ -101,7 +74,7 @@ static func input_for(state: Dictionary, index: int, difficulty: int = 1, defini
 			buttons = 4 if distance > 7000 else 1
 		elif profile == "rush" and distance < 5600 and choice == 3:
 			buttons = 1
-		elif foe.state in ["evade", "burst", "backdash"]:
+		elif foe.state in ["evade", "backdash"]:
 			buttons = 4
 	# Input real quarter-circle motions (236 and 214) over six ticks.
 	var cycle := (tick + index * 19) % 90
@@ -137,23 +110,13 @@ static func input_for(state: Dictionary, index: int, difficulty: int = 1, defini
 		y = 1 if super_tick % 3 < 2 else 0
 		x = 0 if super_tick % 3 == 0 else int(f.facing)
 		buttons = 4 if super_tick == 11 else 0
-	# Hit-confirm follow-up: high difficulty uses character's exclusive target-combo or I+K ultimate.
+	# Hit-confirm follow-up: cancel a confirmed normal into a quarter-circle special.
 	if eff_diff > 0 and f.state == "attack" and f.confirmed:
-		if eff_diff == 2 and has_defs and def.has("combo_keys"):
-			var keys: Array = def.combo_keys
-			if f.move == "a":
-				return {"x": 0, "y": 0, "buttons": int(KEY_TO_MASK.get(keys[1], 2))}
-			elif f.move == "b":
-				return {"x": 0, "y": 0, "buttons": int(KEY_TO_MASK.get(keys[2], 4))}
-			elif f.move == "combo_bridge":
-				return {"x": 0, "y": 0, "buttons": int(KEY_TO_MASK.get(keys[3], 8))}
-			elif f.move == "combo_ender" and int(f.meter) >= 1000:
-				return {"x": 0, "y": 0, "buttons": 12}
 		if f.move in ["a", "b", "c"]:
 			var phase := int(state.hitstop) % 3
 			y = 1 if phase > 0 else 0
 			x = 0 if phase == 2 else int(f.facing)
 			buttons = 1 if phase == 0 else 0
-	if (profile == "rush" or drift_jump) and distance > 9000 and tick % (95 if drift_jump else 130) == 0:
+	if profile == "rush" and distance > 9000 and tick % 130 == 0:
 		y = -1
 	return {"x": x, "y": y, "buttons": buttons}

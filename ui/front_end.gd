@@ -7,7 +7,7 @@ const GOLD := Color("ffe17d")
 const CYAN := Color("7ce2de")
 const INK := Color("0b141d")
 const MODES := ["新手教学", "单人街机", "本地双人", "自由训练"]
-const DETAILS := ["从四键入门到一回合考核", "五战连闯 + 第六战最终Boss", "二十名斗士同屏对战", "专属连招、帧数与伤害面板"]
+const DETAILS := ["从四键入门到一回合考核", "五战连闯 + 第六战最终Boss", "二十名斗士同屏对战", "连招、帧数与伤害面板"]
 const ROLE_LABELS := {
 	"BALANCED": "均衡",
 	"RUSHDOWN": "突进",
@@ -44,13 +44,12 @@ func setup(game_host) -> void:
 	theme.default_font = font
 
 func refresh() -> void:
-	var key := "%s/%d/%d/%d/%d/%d/%s/%s/%s/%s/%s/%s/%s/%s/%s/%d/%s/%d/%d/%s/%s/%s/%d/%d/%s/%s" % [
+	var key := "%s/%d/%d/%d/%d/%d/%s/%s/%s/%s/%s/%s/%s/%s/%s/%d/%s/%d/%d/%s" % [
 		host.screen, host.menu_choice, host.selection, host.opponent_selection, host.selecting_player,
 		host.difficulty, host.paused, host.show_moves, host.show_bio, host.remapping, host.game.state.over, host.remap_index, host.dummy_mode,
 		host.game.state.fighters[0].id, host.game.state.fighters[1].id,
 		host.arcade_stage, host.arcade_cleared, host.session_wins[0], host.session_wins[1],
-		host.chaos_mode, host.boss_unlocked, host.secret_unlocked, host.skin_mode[0], host.skin_mode[1],
-		host.is_challenger_match, String(host.game.state.get("mutator", "none")),
+		host.boss_unlocked,
 	]
 	if key != layout_key:
 		layout_key = key
@@ -65,8 +64,6 @@ func refresh() -> void:
 			technique.text = data.style + "的起手式"
 		elif move == "climax":
 			technique.text = "★★ 奥义 · " + String(data.moves.climax.name)
-		elif move == "combo_ender":
-			technique.text = "专属连招终结 · " + String(data.moves.combo_ender.name)
 		else:
 			technique.text = String(data.moves[move].name)
 	var in_super: bool = host._super_tier_in_progress() > 0 or host.super_freeze > 0
@@ -78,8 +75,7 @@ func refresh() -> void:
 		lab_label.visible = not in_super
 		var info: Dictionary = host.lab_info
 		if String(info.move).is_empty():
-			var d0: Dictionary = host.game.data[0]
-			lab_label.text = "专属连招：%s (%s)  ·  Y 招牌投 · H 远程 · T 挑衅 · ←← 后撤" % [String(d0.get("combo_hint", "")), String(d0.moves.combo_ender.name)]
+			lab_label.text = "出招后这里显示帧数与伤害  ·  ↓↘→+拳 必杀  ·  ↓↘→↓↘→+重拳/重腿 超必杀"
 		else:
 			lab_label.text = "%s  |  %s  |  单次 %d  ·  连段 %d" % [info.move, info.frames, int(info.damage), int(info.combo_damage)]
 	if is_instance_valid(lab_input_label):
@@ -108,20 +104,14 @@ func refresh() -> void:
 				cells[c].value = clampf(float(meter - c * 1000) / 1000.0, 0.0, 1.0)
 			slot.stock.text = "MAX" if stocks >= 3 else str(stocks)
 			slot.stock.add_theme_color_override("font_color", GOLD if stocks >= 2 else (AMBER if stocks == 1 else MUTED))
-			if int(fighter.get("chili_timer", 0)) > 0:
-				slot.energy_hint.text = "🌶 魔鬼辣椒狂暴 (+40%伤 +25%速)"
-				slot.energy_hint.add_theme_color_override("font_color", Color("ff6438"))
-			elif bool(host.game.data[index].get("is_boss", false)) and int(fighter.get("phase", 1)) >= 2:
+			if bool(host.game.data[index].get("is_boss", false)) and int(fighter.get("phase", 1)) >= 2:
 				slot.energy_hint.text = "🔥 烬王二阶段 · 霸体觉醒 (+10%伤)"
 				slot.energy_hint.add_theme_color_override("font_color", Color("ff6a38"))
-			elif int(fighter.burst) > 0:
-				slot.energy_hint.text = "⚡ 爆气强化中 (+20%)"
-				slot.energy_hint.add_theme_color_override("font_color", GOLD)
 			elif stocks >= 2:
-				slot.energy_hint.text = "★★ I+K 满能奥义就绪！"
+				slot.energy_hint.text = "★★ 满能奥义就绪"
 				slot.energy_hint.add_theme_color_override("font_color", GOLD if (host.gui_ticks / 12) % 2 == 0 else CYAN)
 			elif stocks == 1:
-				slot.energy_hint.text = "★ I+K 超必杀 · J+I 爆气"
+				slot.energy_hint.text = "★ 超必杀就绪"
 				slot.energy_hint.add_theme_color_override("font_color", CYAN)
 			else:
 				slot.energy_hint.text = "能量 %d%%" % (meter / 10)
@@ -223,13 +213,12 @@ func _rebuild() -> void:
 func _menu() -> void:
 	_panel(Rect2(31, 35, 438, 467), Color("0b141de9"), Color("3c4d57"))
 	_label("灰烬擂台", Rect2(63, 60, 374, 62), 49)
-	_label("EMBER CIRCUIT  /  二十名斗士 · 最终Boss · 彩蛋乱斗", Rect2(67, 122, 384, 30), 14, AMBER)
+	_label("EMBER CIRCUIT  /  二十名斗士 · 最终Boss", Rect2(67, 122, 384, 30), 14, AMBER)
 	for index in range(MODES.size()):
 		var y := 172 + 64 * index
 		_button(MODES[index], Rect2(65, y, 139, 48), host.menu_choice == index, host.choose_mode.bind(index))
 		_label(DETAILS[index], Rect2(216, y, 236, 48), 14, MUTED)
-	var chaos_tag: String = "趣味乱斗：开" if host.chaos_mode else "纯竞技：关"
-	_label("F12 切换规则 [%s]    F10 减弱特效" % chaos_tag, Rect2(67, 434, 374, 24), 13, GOLD if host.chaos_mode else CYAN)
+	_label("F10 减弱特效    F8 修改键位", Rect2(67, 434, 374, 24), 13, CYAN)
 	_label("%s / %s 或 ↑ ↓ 选择    Enter 确认" % [
 		host.controls.key_label(0, 2), host.controls.key_label(0, 3)], Rect2(67, 462, 370, 26), 14, MUTED)
 
@@ -249,8 +238,6 @@ func _select() -> void:
 	var badge := "%02d / %02d   [%s]" % [selection + 1, host.selectable_count(), role_cn]
 	if host.selecting_player == 1:
 		badge = "1P 已选：%s    ·    %s" % [host.fighter_id_at(host.selection).to_upper(), badge]
-	if host.secret_unlocked or host.boss_unlocked:
-		badge += "  ·  配色:" + host.SKIN_LABELS[host.skin_mode[host.selecting_player]]
 	_label(badge, Rect2(360, 10, 568, 30), 15, CYAN if host.selecting_player == 1 else MUTED, HORIZONTAL_ALIGNMENT_RIGHT)
 
 	_panel(Rect2(32, 46, 448, 250), Color("0b141de0"), Color("314753"))
@@ -260,11 +247,10 @@ func _select() -> void:
 	_label(data.style + "  |  生命 %d  移速 %.2f" % [data.health, float(data.speed) / 100.0], Rect2(52, 114, 410, 22), 13, accent)
 	_label("擅长  " + data.strength, Rect2(52, 138, 410, 22), 13)
 	_label("弱点  " + data.weakness, Rect2(52, 160, 410, 22), 13, MUTED)
-	_label("Y 招牌投：%s  |  H 远程：%s" % [String(data.moves.sig_throw.name), String(data.moves.ranged.name)], Rect2(52, 184, 410, 22), 12, Color("ff9df2"))
-	_label("↓↙←+拳 第三必杀：%s  |  T 挑衅" % String(data.moves.special_3.name), Rect2(52, 206, 410, 22), 12, AMBER)
-	_label("专属四连：%s (%s)" % [String(data.get("combo_hint", "")), String(data.moves.combo_ender.name)], Rect2(52, 228, 410, 22), 12, GOLD)
-	_label("1格 %s  |  2格 %s" % [data.moves.super.name, data.moves.climax.name], Rect2(52, 250, 410, 20), 12, CYAN)
-	_label("按 F2 查看完整背景故事 · F4 完整出招表 · ←← 快速后撤", Rect2(52, 272, 410, 18), 11, MUTED)
+	_label("必杀：%s  ·  %s" % [String(data.moves.special.name), String(data.moves.special_alt.name)], Rect2(52, 184, 410, 22), 12, Color("ff9df2"))
+	_label("↓↙←+拳：%s  |  近身 →+重拳：%s" % [String(data.moves.special_3.name), String(data.moves.throw.name)], Rect2(52, 206, 410, 22), 12, AMBER)
+	_label("1格 %s  |  2格 %s" % [data.moves.super.name, data.moves.climax.name], Rect2(52, 228, 410, 22), 12, CYAN)
+	_label("按 F2 查看完整背景故事 · F4 完整出招表", Rect2(52, 272, 410, 18), 11, MUTED)
 
 	preview_started_at = host.gui_ticks
 	technique = _label("", Rect2(500, 48, 420, 26), 16, accent, HORIZONTAL_ALIGNMENT_CENTER)
@@ -294,7 +280,7 @@ func _select() -> void:
 
 	# 21st Boss Slot below the 5x4 roster grid
 	var boss_y := start_y + 4 * (cell_h + gap_y) + 2
-	var boss_open: bool = host.boss_unlocked or host.secret_unlocked
+	var boss_open: bool = host.boss_unlocked
 	var boss_focused: bool = selection == host.BOSS_INDEX
 	var boss_border: Color = Color("ff5c38") if boss_focused else (Color("a83a28") if boss_open else Color("2a3640"))
 	_button("", Rect2(start_x + 220, boss_y, 454, 34), boss_focused, host.choose_fighter.bind(host.BOSS_INDEX), boss_border, 7)
@@ -303,14 +289,11 @@ func _select() -> void:
 		_label("★ 最终Boss · 烬王 EMBER", Rect2(start_x + 264, boss_y + 2, 220, 30), 14, GOLD if boss_focused else Color("ff9268"))
 		_label("灰烬王座 · 二阶段霸体 [已解锁]", Rect2(start_x + 476, boss_y + 4, 190, 26), 12, CYAN, HORIZONTAL_ALIGNMENT_RIGHT)
 	else:
-		_label("???  ·  最终Boss（通关街机 6 战解锁 · 听说有隐藏秘技）", Rect2(start_x + 232, boss_y + 4, 430, 26), 13, MUTED, HORIZONTAL_ALIGNMENT_CENTER)
+		_label("???  ·  最终Boss（通关街机 6 战解锁）", Rect2(start_x + 232, boss_y + 4, 430, 26), 13, MUTED, HORIZONTAL_ALIGNMENT_CENTER)
 
 	var extra_hint := ""
 	if host.mode == 0:
 		extra_hint += "  F7 难度:" + ["简单", "普通", "困难"][host.difficulty]
-	if boss_open:
-		extra_hint += "  V 换肤"
-	extra_hint += "  F12 " + ("乱斗:开" if host.chaos_mode else "纯竞技")
 	_label("↑↓←→ 选角  Enter 确认  F2 故事  F4 出招表  Tab 随机" + extra_hint, Rect2(32, 504, 896, 28), 13, MUTED)
 
 func _bio_overlay() -> void:
@@ -322,7 +305,6 @@ func _bio_overlay() -> void:
 	_label(String(d.name), Rect2(296, 94, 420, 42), 34, WHITE)
 	_label("%s  ·  %s" % [String(d.get("country", "")), String(d.style)], Rect2(296, 138, 520, 28), 17, accent)
 	_label("口头禅：「%s」" % String(d.get("tagline", "")), Rect2(296, 170, 530, 28), 15, GOLD)
-	_label("挑衅台词：「%s」" % String(d.get("taunt_line", "")), Rect2(296, 200, 530, 26), 14, CYAN)
 	_panel(Rect2(138, 248, 684, 114), Color("12212ce8"), Color("304856"), 8)
 	_label(String(d.get("bio", "")), Rect2(154, 258, 652, 96), 16, WHITE, HORIZONTAL_ALIGNMENT_LEFT, true)
 	var quotes: Array = d.get("win_quotes", [])
@@ -336,19 +318,12 @@ func _fight() -> void:
 		if host.mode == 0:
 			var st_text := "第 %d / %d 战" % [host.arcade_stage + 1, host.ARCADE_STAGES]
 			var st_col := AMBER
-			if host.is_challenger_match:
-				st_text = "⚠ 神秘乱入！"
-				st_col = GOLD
-			elif host.arcade_stage + 1 >= host.ARCADE_STAGES:
+			if host.arcade_stage + 1 >= host.ARCADE_STAGES:
 				st_text = "最终战 · 烬王"
 				st_col = Color("ff6444")
 			_label(st_text, Rect2(406, 56, 148, 20), 12, st_col, HORIZONTAL_ALIGNMENT_CENTER)
 		elif host.mode == 1:
 			_label("%d  :  %d" % [host.session_wins[0], host.session_wins[1]], Rect2(420, 56, 120, 20), 13, CYAN, HORIZONTAL_ALIGNMENT_CENTER)
-		var mut: String = String(host.game.state.get("mutator", "none"))
-		if mut != "none" and host.MUTATOR_NAMES.has(mut):
-			_panel(Rect2(290, 78, 380, 22), Color("1a0e1ce0"), GOLD, 5)
-			_label(host.MUTATOR_NAMES[mut], Rect2(294, 78, 372, 22), 11, GOLD, HORIZONTAL_ALIGNMENT_CENTER)
 	for index in range(2):
 		var reverse := index == 1
 		var x := 538 if reverse else 33
@@ -356,7 +331,7 @@ func _fight() -> void:
 		var color: Color = host.art.accent(id)
 		_panel(Rect2(x, 16, 389, 60), Color("0b141deb"), Color("ff5c38") if id == host.BOSS_ID else Color("354651"))
 		_portrait(host.fighter_index_of(id), Rect2(x + 7, 20, 47, 49))
-		var title_name: String = String(host.game.data[index].name) + (" ★乱入" if (index == 1 and bool(host.game.state.get("challenger", false))) else "")
+		var title_name: String = String(host.game.data[index].name)
 		_label(title_name + "   " + String(host.game.data[index].style), Rect2(x + 61, 20, 318, 22), 15, color)
 		var health := _bar(Rect2(x + 61, 46, 315, 17), color, reverse)
 
@@ -389,19 +364,17 @@ func _fight() -> void:
 	elif host.paused:
 		_panel(Rect2(236, 128, 488, 134), Color("0b141df0"), AMBER)
 		_label("已暂停", Rect2(252, 144, 456, 44), 31, WHITE, HORIZONTAL_ALIGNMENT_CENTER)
-		_label("Esc 继续    R 重赛    C 重新选角    Q 主菜单    F12 切换乱斗", Rect2(246, 204, 468, 28), 14, AMBER, HORIZONTAL_ALIGNMENT_CENTER)
+		_label("Esc 继续    R 重赛    C 重新选角    Q 主菜单    F4 出招表", Rect2(246, 204, 468, 28), 14, AMBER, HORIZONTAL_ALIGNMENT_CENTER)
 	elif host.game.state.over:
 		_result_panel()
 	elif host.mode == 2:
 		lab_panel = _panel(Rect2(150, 78, 660, 46), Color("0b141db8"), Color("314753"), 7)
-		lab_header = _label("F9 木桩 " + ["静止", "站防", "蹲防", "电脑"][host.dummy_mode] + "  ·  F11 无限气 " + ("开" if host.infinite_meter else "关") + "  ·  Y 招牌投 · H 远程 · T 挑衅 · ←← 后撤", Rect2(158, 80, 644, 20), 11, GOLD, HORIZONTAL_ALIGNMENT_CENTER)
+		lab_header = _label("F9 木桩 " + ["静止", "站防", "蹲防", "电脑"][host.dummy_mode] + "  ·  F11 无限气 " + ("开" if host.infinite_meter else "关") + "  ·  →+重拳 近身投 · ←← 后撤", Rect2(158, 80, 644, 20), 11, GOLD, HORIZONTAL_ALIGNMENT_CENTER)
 		lab_label = _label("", Rect2(158, 100, 644, 20), 12, CYAN, HORIZONTAL_ALIGNMENT_CENTER)
 		lab_input_label = _label("", Rect2(36, 452, 520, 22), 13, AMBER)
 	elif host.screen == "fight":
-		var cheat_strip := "Y 招牌投 · H 远程招 · ↓↙←+拳 第三必杀 · T 挑衅 · ←← 后撤  |  O/P/L 大招 (1/2/2格)"
-		if host.mode == 1:
-			cheat_strip = "1P Y/H/T · 2P 小键盘 3/6/0 (投/远程/挑衅)  |  ←← 快速后撤  |  F12 乱斗开关"
-		round_hint = _label(cheat_strip, Rect2(140, 474, 680, 18), 11, GOLD, HORIZONTAL_ALIGNMENT_CENTER)
+		var control_strip := "↓↘→+拳 必杀 · ↓↙←+拳 第三必杀 · 近身→+重拳 投 · 轻拳+轻腿 翻滚 · ←← 后撤"
+		round_hint = _label(control_strip, Rect2(140, 474, 680, 18), 11, GOLD, HORIZONTAL_ALIGNMENT_CENTER)
 
 func _result_panel() -> void:
 	if host.arcade_cleared:
@@ -440,8 +413,6 @@ func _result_panel() -> void:
 	_label(heading, Rect2(204, 126, 552, 42), 30, GOLD, HORIZONTAL_ALIGNMENT_CENTER)
 	if not String(host.win_quote_text).is_empty():
 		_label("「%s」" % host.win_quote_text, Rect2(204, 174, 552, 30), 15, CYAN, HORIZONTAL_ALIGNMENT_CENTER)
-	if host.mode == 0 and host.is_challenger_match and host.game.state.winner == 0:
-		_label("★ 击败黄金乱入者！奖励：下一战开局满能 3000！", Rect2(204, 206, 552, 24), 14, GOLD, HORIZONTAL_ALIGNMENT_CENTER)
 	var action := "Enter / R 再战    C 重新选角    Q 主菜单"
 	if host.mode == 0 and host.game.state.winner == 0:
 		action = "Enter 下一位挑战者    C 重新选角    R 重赛"
@@ -476,8 +447,8 @@ func _move_tags(m: Dictionary) -> String:
 	var tags: Array[String] = []
 	if String(m.get("kind", "strike")) == "command_throw":
 		tags.append("指令投")
-	elif String(m.get("kind", "strike")) == "sig_throw":
-		tags.append("多段招牌投")
+	elif m.has("throw_script"):
+		tags.append("多段投")
 	elif m.has("wave"):
 		tags.append("飞行波")
 	if m.get("wave_destroy", false):
@@ -513,30 +484,24 @@ func _moves() -> void:
 	var heavy: String = host.controls.key_label(player, 6)
 	var low_btn: String = host.controls.key_label(player, 5)
 	var high_btn: String = host.controls.key_label(player, 7)
-	var throw_k: String = host.controls.key_label(player, 8)
-	var ranged_k: String = host.controls.key_label(player, 9)
-	var taunt_k: String = host.controls.key_label(player, 10)
 	var mv: Dictionary = host.move_reference.moves
 	var entries := [
-		["★ 招牌投 · " + String(mv.sig_throw.name), throw_k + " (近身多段演出投)", "前 7f 可按重拳拆投 · 远处会投空"],
-		["★ 远程招 · " + String(mv.ranged.name), ranged_k + " (一键发波 / 突进 / 震地)", _move_tags(mv.ranged)],
-		["★ 第三必杀 · " + String(mv.special_3.name), back_qcb + " ＋ " + light + " 或 " + heavy, _move_tags(mv.special_3)],
-		["专属四连招 · " + String(mv.combo_ender.name), String(host.move_reference.get("combo_hint", "")), "4段连击 · 可取消接必杀/大招"],
-		["疾步连招 · 荒咬拳 / 龙卷幻影腿", "前前 + " + light + "/" + heavy + " 或 前前 + " + low_btn + "/" + high_btn, "突进3段自动派生 · 龙卷→幻影百裂脚"],
-		["三大绝技 (耗能量)", "O 龙卷破(1格) · P 大蛇薙(2格) · L 八稚女(2格)", "2P 小键盘 7/8/9 · 全角色通用"],
-		[mv.special.name + " / " + mv.special_alt.name, forward + " ＋ " + light + " 或 " + heavy, _move_tags(mv.special) + " | " + _move_tags(mv.special_alt)],
-		["★ " + String(mv.super.name), forward + " " + forward + " ＋ " + heavy + " 或 1格 " + heavy + "+" + high_btn, "1格能量 · " + ("2段连斩" if mv.super.has("auto_chain") else _move_tags(mv.super))],
-		["★★ " + String(mv.climax.name), forward + " " + forward + " ＋ " + high_btn + " 或 ≥2格 " + heavy + "+" + high_btn, "2格满能奥义 · 3段特写终结"],
-		["挑衅 / 后撤 / 翻滚 / 爆气", taunt_k + " 挑衅 · ←← 后撤 · " + light + "+" + low_btn + " 翻滚 · " + low_btn + "+" + heavy + " 爆气", "挑衅完扣敌100气 · 后撤前7f无敌"],
-		["基本拳脚 & 普通投", light + "/" + heavy + " 拳 · " + low_btn + "/" + high_btn + " 腿 · 前+" + heavy + " 快投", "蹲下/跳起改变拳脚 · 扫堂重腿击倒"],
+		[mv.special.name, forward + " ＋ " + light, _move_tags(mv.special)],
+		[mv.special_alt.name, forward + " ＋ " + heavy, _move_tags(mv.special_alt)],
+		[mv.special_3.name, back_qcb + " ＋ " + light + " 或 " + heavy, _move_tags(mv.special_3)],
+		["★ " + String(mv.super.name), forward + " " + forward + " ＋ " + heavy, "1格能量 · " + _move_tags(mv.super)],
+		["★★ " + String(mv.climax.name), forward + " " + forward + " ＋ " + high_btn, "2格能量 · " + _move_tags(mv.climax)],
+		["投 · " + String(mv.throw.name), "近身 →/← ＋ " + heavy, "被投瞬间按 " + heavy + " 拆投"],
+		["翻滚 / 后撤步 / 跑步", light + "+" + low_btn + " 翻滚 · ←← 后撤 · →→ 跑步", "翻滚可穿越对手 · 后撤前段无敌"],
+		["基本拳脚", light + "/" + heavy + " 拳 · " + low_btn + "/" + high_btn + " 腿", "蹲下/跳起改变拳脚 · 蹲 " + high_btn + " 扫堂击倒"],
 	]
 	for index in range(entries.size()):
-		var y := 76 + index * 36
-		var title_col := Color("ff9df2") if index in [0, 1, 2] else (GOLD if index in [3, 5, 8] else WHITE)
+		var y := 76 + index * 46
+		var title_col := GOLD if index in [3, 4] else (Color("ff9df2") if index < 3 else WHITE)
 		_label(entries[index][0], Rect2(80, y, 256, 30), 14, title_col)
 		_label(entries[index][1], Rect2(340, y, 286, 30), 12, AMBER)
 		_label(entries[index][2], Rect2(630, y, 256, 30), 11, CYAN)
-	_label("F4 / Esc 关闭　　F8 修改 1P 键位 (11键)　　Shift+F8 修改 2P 键位　　F12 乱斗开关", Rect2(80, 476, 800, 26), 13, MUTED)
+	_label("F4 / Esc 关闭　　F8 修改 1P 键位　　Shift+F8 修改 2P 键位", Rect2(80, 476, 800, 26), 13, MUTED)
 
 func _draw() -> void:
 	if host == null:
@@ -546,7 +511,7 @@ func _draw() -> void:
 	elif host.screen == "select":
 		var index: int = host.opponent_selection if host.selecting_player == 1 else host.selection
 		var id: String = host.fighter_id_at(index)
-		var tint: Color = host.SKIN_TINTS[clampi(host.skin_mode[host.selecting_player], 0, host.SKIN_TINTS.size() - 1)]
+		var tint := Color.WHITE
 		draw_circle(Vector2(704, 286), 78, Color("1d283225"))
 		var tick: int = host.gui_ticks - preview_started_at
 		host.art.draw_pose(self, id, Vector2(704, 296 - host.art.preview_lift(tick)), 1, host.art.preview_pose(id, tick), tint, 0.96)

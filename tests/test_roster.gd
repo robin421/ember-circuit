@@ -66,13 +66,7 @@ func _cycle(moves: Dictionary, key: String, trail: Array) -> bool:
 		return true
 	var next := trail.duplicate()
 	next.append(key)
-	var edges: Array = moves[key].cancels.duplicate()
-	for mapped in moves[key].get("chain_map", {}).values():
-		if mapped not in edges:
-			edges.append(mapped)
-	if moves[key].has("auto_chain"):
-		edges.append(moves[key].auto_chain)
-	for cancel in edges:
+	for cancel in moves[key].cancels:
 		if _cycle(moves, cancel, next):
 			return true
 	return false

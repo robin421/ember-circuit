@@ -49,7 +49,7 @@ static func finish(main) -> Array[String]:
 				"throw":
 					input = {"x":x,"buttons":4 if rhythm%2==0 else 0}
 				"tech":
-					input = {"buttons":4} if fighter.state=="thrown" and fighter.action_timer==4 else NEUTRAL
+					input = {"buttons":4} if fighter.state=="thrown" and int(fighter.throw_tech_window) == 4 else NEUTRAL
 				"crouch_a","crouch_c":
 					input = {"x":x} if distance > 5900 else {"y":1,"buttons":(1 if goal=="crouch_a" else 4) if rhythm%2==0 else 0}
 				"air_a","air_c":

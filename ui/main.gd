@@ -12,17 +12,6 @@ const ARCADE_STAGES := 6
 const Profile = preload("res://ui/input_profile.gd")
 const FighterArt = preload("res://ui/fighter_art.gd")
 const MatchReview = preload("res://ui/match_review.gd")
-const MUTATOR_NAMES := {
-	"none": "",
-	"hyper_meter": "擂台异变 · 狂热充能 (攒气×1.5)",
-	"rage_comeback": "擂台异变 · 残血根性 (≤30%血 攻×1.35)",
-	"moon_dojo": "擂台异变 · 月球道馆 (低重力浮空)",
-	"turbo": "擂台异变 · 极速对决 (移速×1.25)",
-	"hot_start": "擂台异变 · 一触即发 (开局2格气)",
-}
-const SKIN_TINTS := [Color.WHITE, Color(1.22, 0.96, 0.62), Color(0.76, 1.06, 1.28)]
-const SKIN_LABELS := ["原色", "暗金", "赛博"]
-const KONAMI_SEQ := [KEY_UP, KEY_UP, KEY_DOWN, KEY_DOWN, KEY_LEFT, KEY_RIGHT]
 var art: RefCounted
 var controls = Profile.new()
 var review = MatchReview.new()
@@ -35,25 +24,13 @@ var arcade_stage := 0
 var arcade_ladder: Array[int] = []
 var arcade_cleared := false
 var boss_unlocked := false
-var secret_unlocked := false
-var chaos_mode := true
 var show_bio := false
-var skin_mode: Array[int] = [0, 0]
-var konami_buf: Array[int] = []
-var arcade_bonus_meter := 0
-var arcade_had_perfect := false
-var arcade_had_taunt := false
-var arcade_max_combo := 0
-var challenger_triggered := false
-var is_challenger_match := false
 var progress_path := "user://progress.json"
 var rival_table: Dictionary = {}
 var intro_bubbles: Array[String] = ["", ""]
 var speech_bubbles: Array[Dictionary] = [{"text": "", "until": 0}, {"text": "", "until": 0}]
 var loss_summary: Dictionary = {}
 var win_quote_text := ""
-var cap_particle: Dictionary = {}
-var confetti: Array[Dictionary] = []
 var session_wins := [0, 0]
 var lab_info: Dictionary = {"move": "", "frames": "", "damage": 0, "combo_damage": 0}
 var lab_inputs: Array[String] = []
@@ -80,7 +57,6 @@ const PERSONAS := {
 	"suri": "ff", "mei": "ff", "olga": "ff", "luana": "ff",
 	"vale": "fs", "ayu": "fs", "celine": "fs", "bianca": "fs",
 }
-const FEMALE_IDS := ["vale", "suri", "mei", "ayu", "celine", "bianca", "luana", "olga"]
 var anim_frame := 0
 var landing_frames := [-1, -1]
 var was_running := [false, false]
@@ -118,24 +94,18 @@ const SHOWCASES := [
 	["style-bianca", ["bianca", "cinder"], [385, 505], false, 14],
 	["tariq-wave", ["tariq", "atlas"], [365, 610], false, 17],
 	["climax", ["vale", "atlas"], [404, 462], false, 11],
-	["combo-ender", ["cinder", "vale"], [400, 444], false, 0],
 	["crouch-sweep", ["cinder", "vale"], [400, 466], false, 12],
 	["heavy-kick", ["cinder", "vale"], [400, 456], false, 18],
-	["tatsumaki-genei", ["cinder", "vale"], [365, 480], false, 0],
-	["orochinagi", ["cinder", "atlas"], [350, 520], false, 0],
-	["yaotome", ["akira", "cinder"], [360, 495], false, 0],
-	["kof-geyser", ["cinder", "atlas"], [360, 520], true, 16],
-	["kof-raikoken", ["rafa", "cinder"], [385, 480], false, 0],
-	["kof-clone", ["bianca", "cinder"], [375, 515], false, 13],
-	["kof-tornado", ["suri", "atlas"], [360, 610], false, 16],
-	["kofi-toss", ["kofi", "atlas"], [400, 456], false, 30],
-	["ren-roll", ["ren", "cinder"], [360, 418], false, 20],
-	["dae-swing", ["dae", "jin"], [440, 498], false, 20],
-	["mateo-ride", ["mateo", "atlas"], [400, 456], false, 20],
-	["cinder-ranged", ["cinder", "nox"], [365, 620], false, 16],
+	["super-geyser", ["cinder", "atlas"], [360, 520], true, 16],
+	["special-clone", ["bianca", "cinder"], [375, 515], false, 13],
+	["special-tornado", ["suri", "atlas"], [360, 610], false, 16],
+	["kofi-toss", ["kofi", "atlas"], [400, 452], false, 24],
+	["ren-roll", ["ren", "cinder"], [400, 456], false, 20],
+	["dae-swing", ["dae", "jin"], [440, 485], false, 20],
+	["mateo-ride", ["mateo", "atlas"], [400, 452], false, 20],
 	["backdash", ["vale", "atlas"], [440, 500], false, 10],
 	["boss-phase2", ["cinder", "ember"], [420, 468], false, 6],
-	["rival-drop", ["akira", "ayu"], [350, 610], false, 20],
+	["rival-intro", ["akira", "ayu"], [350, 610], false, 20],
 ]
 var smoke_started := false
 const Tutorial = preload("res://ui/tutorial.gd")
@@ -254,14 +224,10 @@ func _play_voice(fighter_idx: int, cue: String) -> void:
 func _voice_persona(fid: String) -> String:
 	return String(PERSONAS.get(fid, "mh"))
 
-func _gender_suffix(fid: String) -> String:
-	return "-f" if fid in FEMALE_IDS else "-m"
-
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		if screen in ["fight", "tutorial"] and not paused and not show_moves and not remapping:
-			var allow_cheat: bool = screen == "fight" and not game.state.over
-			controls.latch_key(event.physical_keycode, allow_cheat)
+			controls.latch_key(event.physical_keycode)
 		_unhandled_key_input(event)
 		get_viewport().set_input_as_handled()
 
@@ -272,7 +238,7 @@ func fighter_index_of(id: String) -> int:
 	return BOSS_INDEX if id == BOSS_ID else ROSTER.find(id)
 
 func selectable_count() -> int:
-	return 21 if (boss_unlocked or secret_unlocked) else 20
+	return 21 if boss_unlocked else 20
 
 func _load_progress() -> void:
 	if not FileAccess.file_exists(progress_path):
@@ -300,18 +266,12 @@ func choose_mode(choice: int) -> void:
 	selecting_player = 0
 	arcade_stage = 0
 	arcade_cleared = false
-	arcade_bonus_meter = 0
-	arcade_had_perfect = false
-	arcade_had_taunt = false
-	arcade_max_combo = 0
-	challenger_triggered = false
-	is_challenger_match = false
 	session_wins = [0, 0]
 	screen = "select"
 
 func choose_fighter(index: int) -> void:
-	if index == BOSS_INDEX and not (boss_unlocked or secret_unlocked):
-		_notified("通关街机 6 战即可解锁「烬王 EMBER」！（或在选角输入 ↑↑↓↓←→ 试用）")
+	if index == BOSS_INDEX and not boss_unlocked:
+		_notified("通关街机 6 战即可解锁「烬王 EMBER」！")
 		return
 	var current := opponent_selection if selecting_player == 1 else selection
 	if index == current:
@@ -334,12 +294,6 @@ func _confirm_fighter() -> void:
 		arcade_ladder.append(BOSS_INDEX)
 		arcade_stage = 0
 		arcade_cleared = false
-		arcade_bonus_meter = 0
-		arcade_had_perfect = false
-		arcade_had_taunt = false
-		arcade_max_combo = 0
-		challenger_triggered = false
-		is_challenger_match = false
 		opponent_selection = arcade_ladder[0]
 		_start()
 	elif selecting_player == 0:
@@ -413,9 +367,6 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		reduce_fx = not reduce_fx
 		fx.reduced = reduce_fx
 		_notified("已减弱震动和闪光" if reduce_fx else "已恢复完整特效")
-	if key == KEY_F12:
-		chaos_mode = not chaos_mode
-		_notified("趣味乱斗：开（含异变 / 空投 / 暴击 / 乱入）" if chaos_mode else "纯竞技模式：关（零随机事件）")
 	if screen == "menu":
 		if key in [KEY_DOWN, controls.bindings[0][3]]:
 			menu_choice = (menu_choice + 1) % 4
@@ -428,24 +379,6 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			show_bio = not show_bio
 			return
 		if show_bio:
-			return
-		# Konami secret code: UP UP DOWN DOWN LEFT RIGHT -> unlock Boss trial + alt skins!
-		var k_dir := 0
-		if key in [KEY_UP, controls.bindings[0][2]]: k_dir = KEY_UP
-		elif key in [KEY_DOWN, controls.bindings[0][3]]: k_dir = KEY_DOWN
-		elif key in [KEY_LEFT, controls.bindings[0][0]]: k_dir = KEY_LEFT
-		elif key in [KEY_RIGHT, controls.bindings[0][1]]: k_dir = KEY_RIGHT
-		if k_dir != 0:
-			konami_buf.append(k_dir)
-			if konami_buf.size() > KONAMI_SEQ.size():
-				konami_buf.pop_front()
-			if konami_buf == KONAMI_SEQ and not secret_unlocked:
-				secret_unlocked = true
-				_notified("SECRET UNLOCKED! 已临时解锁「烬王 EMBER」与全员 V 键异色皮肤！")
-				_play_sfx("res://assets/audio/climax.wav")
-		if key == KEY_V and (secret_unlocked or boss_unlocked):
-			skin_mode[selecting_player] = (skin_mode[selecting_player] + 1) % SKIN_TINTS.size()
-			_notified("%dP 配色切换：%s" % [selecting_player + 1, SKIN_LABELS[skin_mode[selecting_player]]])
 			return
 		var total_slots := selectable_count()
 		var delta := 0
@@ -512,34 +445,14 @@ func _unhandled_key_input(event: InputEvent) -> void:
 					arcade_cleared = false
 					screen = "menu"
 				elif game.state.winner == 0:
-					if is_challenger_match:
-						is_challenger_match = false
-						arcade_bonus_meter = 3000
-						arcade_stage += 1
+					arcade_stage += 1
+					if arcade_stage >= ARCADE_STAGES:
+						arcade_cleared = true
+						boss_unlocked = true
+						_save_progress()
+					else:
 						opponent_selection = arcade_ladder[arcade_stage] if arcade_stage < arcade_ladder.size() else BOSS_INDEX
 						_start()
-					else:
-						# Check for secret Golden Challenger after Stage 3 (arcade_stage == 2 -> 3)
-						var can_challenge: bool = arcade_stage == 2 and chaos_mode and not challenger_triggered and not smoke and DisplayServer.get_name() != "headless"
-						var earned_challenge: bool = arcade_had_perfect or arcade_had_taunt or arcade_max_combo >= 8 or (randi() % 4 == 0)
-						if can_challenge and earned_challenge:
-							challenger_triggered = true
-							is_challenger_match = true
-							opponent_selection = (selection + 3 + (randi() % 11)) % ROSTER.size()
-							if opponent_selection == selection:
-								opponent_selection = (opponent_selection + 1) % ROSTER.size()
-							_start()
-							fx.show_banner("⚠ 神秘乱入！黄金暴走挑战者！", Color("ffe466"), 1, 90)
-							_notified("⚠ 神秘乱入！击败黄金挑战者，下一战开局满能 3000！")
-						else:
-							arcade_stage += 1
-							if arcade_stage >= ARCADE_STAGES:
-								arcade_cleared = true
-								boss_unlocked = true
-								_save_progress()
-							else:
-								opponent_selection = arcade_ladder[arcade_stage] if arcade_stage < arcade_ladder.size() else BOSS_INDEX
-								_start()
 				else:
 					_start()
 			elif mode == 1:
@@ -558,16 +471,6 @@ func _start() -> void:
 	if mode == 2:
 		options["refill_meter"] = infinite_meter
 		options["initial_meter"] = 3000 if infinite_meter else 0
-	elif chaos_mode and not smoke and DisplayServer.get_name() != "headless":
-		options["seed"] = (randi() & 0x7fffffff) | 1
-		options["chaos"] = true
-	if mode == 0 and arcade_bonus_meter > 0:
-		options["initial_meter_p1"] = arcade_bonus_meter
-		arcade_bonus_meter = 0
-	if is_challenger_match:
-		options["bonus_hp_p2"] = 100
-		options["dmg_mult_p2"] = 108
-		options["challenger"] = true
 	var id0 := fighter_id_at(selection)
 	var id1 := fighter_id_at(opponent_selection)
 	game = Combat.new([id0, id1], options)
@@ -583,9 +486,6 @@ func _start() -> void:
 	if mode != 2 and not smoke and DisplayServer.get_name() != "headless":
 		intro_ticks = INTRO_TICKS
 	if mode != 2:
-		var mut: String = String(game.state.get("mutator", "none"))
-		if mut != "none" and MUTATOR_NAMES.has(mut):
-			_notified(MUTATOR_NAMES[mut])
 		var is_first: bool = (mode == 0 and arcade_stage == 0) or (mode == 1 and session_wins[0] == 0 and session_wins[1] == 0)
 		_play_announcer("announcer-round1" if is_first else "announcer-fight")
 
@@ -596,8 +496,6 @@ func _reset_presentation() -> void:
 	win_quote_text = ""
 	intro_bubbles = ["", ""]
 	speech_bubbles = [{"text": "", "until": 0}, {"text": "", "until": 0}]
-	cap_particle.clear()
-	confetti.clear()
 	intro_ticks = 0
 	anim_frame = 0
 	landing_frames = [-1, -1]
@@ -637,7 +535,7 @@ func _update_camera(instant: bool = false) -> void:
 		elif stier >= 2 or finisher_slowmo > 0:
 			target_zoom = 1.22 if finisher_slowmo > 0 else 1.18
 			target_focus = Vector2(mid_x, mid_y)
-		elif stier == 1 or f0.move in ["combo_ender", "throw", "sig_throw", "rush_fist_3", "rush_kick", "rush_kick_2", "rush_kick_3"] or f1.move in ["combo_ender", "throw", "sig_throw", "rush_fist_3", "rush_kick", "rush_kick_2", "rush_kick_3"] or f0.state in ["thrown", "throw_hold"] or f1.state in ["thrown", "throw_hold"]:
+		elif stier == 1 or f0.state in ["thrown", "throw_hold"] or f1.state in ["thrown", "throw_hold"]:
 			target_zoom = 1.13
 			target_focus = Vector2(mid_x, mid_y)
 		else:
@@ -700,23 +598,11 @@ func _physics_process(_delta: float) -> void:
 		single_step = false
 		if game.state.over:
 			round_animation += 1
-			if not cap_particle.is_empty():
-				cap_particle.pos = Vector2(cap_particle.pos) + Vector2(cap_particle.vel)
-				cap_particle.vel = Vector2(cap_particle.vel) + Vector2(0.0, 0.24)
-				cap_particle.rot = float(cap_particle.rot) + 0.24
-			for c in confetti:
-				c.pos = Vector2(c.pos) + Vector2(c.vel)
-				c.rot = float(c.rot) + float(c.spin)
 			if round_animation == 1:
 				if mode == 1 and game.state.winner in [0, 1]:
 					session_wins[game.state.winner] += 1
 				if mode == 0 and game.state.winner == 0:
-					arcade_max_combo = maxi(arcade_max_combo, int(review.stats[0].max_combo))
-					if int(review.stats[0].taunts_done) > 0:
-						arcade_had_taunt = true
-					if int(game.state.fighters[0].hp) >= int(game.state.fighters[0].max_hp):
-						arcade_had_perfect = true
-					if not is_challenger_match and arcade_stage + 1 >= ARCADE_STAGES:
+					if arcade_stage + 1 >= ARCADE_STAGES:
 						arcade_cleared = true
 						boss_unlocked = true
 						_save_progress()
@@ -728,25 +614,8 @@ func _physics_process(_delta: float) -> void:
 						win_quote_text = String(w_quotes[(int(game.state.tick) + win_i) % w_quotes.size()])
 					if (mode == 0 and win_i == 1) or mode == 1:
 						loss_summary = review.summarize(lose_i, game.data[win_i], game.state)
-					if String(game.state.fighters[win_i].id) == "cinder":
-						var wf: Dictionary = game.state.fighters[win_i]
-						cap_particle = {
-							"pos": Vector2(float(wf.x) / 100.0, 420.0 - 148.0),
-							"vel": Vector2(float(wf.facing) * 1.4, -7.8),
-							"rot": 0.0,
-						}
 					var win_f: Dictionary = game.state.fighters[win_i]
-					if int(win_f.hp) > 0 and int(win_f.hp) * 100 <= int(win_f.max_hp) * 5:
-						fx.show_banner("MIRACLE COMEBACK!", Color("ffe866"), win_i, 90)
-						confetti.clear()
-						for ci in range(42):
-							confetti.append({
-								"pos": Vector2(float((ci * 29) % 920 + 20), -float((ci * 17) % 140)),
-								"vel": Vector2(sin(float(ci)) * 1.2, 2.2 + float(ci % 4) * 0.65),
-								"col": [Color("ff5c5c"), Color("ffe45c"), Color("5cf2ff"), Color("ff78d4"), Color("7cff8c")][ci % 5],
-								"rot": float(ci), "spin": 0.14 if ci % 2 == 0 else -0.14,
-							})
-					elif int(win_f.hp) >= int(win_f.max_hp):
+					if int(win_f.hp) >= int(win_f.max_hp):
 						fx.show_banner("PERFECT!!", Color("ffe878"), win_i, 80)
 			_update_camera()
 			_refresh_view()
@@ -796,34 +665,21 @@ func _play_events() -> void:
 		var sound: String = event.type
 		var ev_move: String = String(event.get("move", ""))
 		var is_flurry: bool = bool(event.get("flurry", false))
-		if event.type == "meter_short":
-			var is_human: bool = target == 0 or mode == 1
-			if is_human:
-				_notified("%dP 能量不足：需要 %d 格能量" % [target + 1, int(event.get("need", 1000)) / 1000])
-			continue
 		if event.type == "roll_start" or event.type == "backdash_start":
 			sound = "roll" if event.type == "roll_start" else "dash"
 		elif event.type == "wave_release":
 			sound = "wave"
-		elif event.type in ["clash", "wave_clash", "wave_erase", "mirror_counter", "armor_absorb"]:
+		elif event.type in ["wave_clash", "wave_erase", "mirror_counter", "armor_absorb"]:
 			sound = "shield" if event.type in ["wave_erase", "armor_absorb"] else "heavy-hit"
 		elif event.type == "boss_phase2":
 			sound = "climax"
-		elif event.type == "drop_pickup":
-			sound = "combo-end" if String(event.get("kind", "")) != "banana" else "roll"
-		elif event.type == "taunt_done":
-			if bool(event.get("zeroed", false)):
-				speech_bubbles[1 - target] = {"text": "!!!", "until": gui_ticks + 75}
-			sound = "shield"
-		elif event.type == "taunt_fail":
-			speech_bubbles[target] = {"text": "痛！", "until": gui_ticks + 50}
-		elif event.type == "sig_throw_start":
+		elif event.type == "throw_start":
 			sound = "heavy-hit"
 			var att_i: int = int(event.get("attacker", 0))
 			_play_voice(att_i, "vo-%s-heavy" % _voice_persona(String(game.state.fighters[att_i].id)))
 		elif event.type == "hit":
 			last_hit_move = ev_move
-			if int(event.get("damage", 0)) >= 55 or ev_move.begins_with("cheat_") or ev_move.begins_with("climax") or ev_move.begins_with("super"):
+			if int(event.get("damage", 0)) >= 55 or ev_move in ["super", "climax"]:
 				sound = "heavy-hit"
 			var victim: Dictionary = game.state.fighters[target]
 			var attacker: Dictionary = game.state.fighters[1 - target]
@@ -832,7 +688,7 @@ func _play_events() -> void:
 				_play_announcer("announcer-counter")
 			if int(victim.hp) > 0 and (int(victim.combo) % 3 == 1):
 				_play_voice(target, "vo-%s-hit" % _voice_persona(String(victim.id)))
-			if ev_move in ["climax_3", "super_2", "cheat_o_4", "cheat_p_2", "cheat_l_3"] and int(attacker.get("flurry_left", 1)) <= 1:
+			if ev_move in ["super", "climax"] and int(attacker.get("flurry_left", 1)) <= 1:
 				if not smoke and not reduce_fx:
 					finisher_slowmo = maxi(finisher_slowmo, 26)
 		if event.type == "round_end":
@@ -848,7 +704,7 @@ func _play_events() -> void:
 				var loser_idx: int = 0 if int(f0_end.hp) <= 0 else 1
 				var winner_idx: int = 1 - loser_idx
 				_play_voice(loser_idx, "vo-%s-ko" % _voice_persona(String(game.state.fighters[loser_idx].id)))
-				if last_hit_move.begins_with("cheat_") or last_hit_move.begins_with("climax") or last_hit_move.begins_with("super"):
+				if last_hit_move in ["super", "climax"]:
 					_play_announcer("announcer-super-finish")
 				elif int(game.state.fighters[winner_idx].hp) >= int(game.state.fighters[winner_idx].max_hp):
 					_play_announcer("announcer-perfect")
@@ -860,25 +716,14 @@ func _play_events() -> void:
 			var caster: Dictionary = game.state.fighters[target]
 			var fid: String = caster.id
 			var persona: String = _voice_persona(fid)
-			var g_suf: String = _gender_suffix(fid)
 			var roster_idx: int = fighter_index_of(fid)
 			var cut_tex: Texture2D = art.boss_portrait if (fid == BOSS_ID and art.boss_portrait != null) else art.roster_portraits
 			var cut_reg: Rect2 = Rect2(0, 0, cut_tex.get_width(), cut_tex.get_height()) if (fid == BOSS_ID and art.boss_portrait != null) else art.roster_portrait_region(roster_idx)
 			var caster_chest := Vector2(float(caster.x) / 100.0, 336.0 + float(caster.y) / 100.0)
 			var glint_col: Color = art.accent(fid)
-			if ev_move.begins_with("cheat_p"):
-				glint_col = Color("ff641e")
-			elif ev_move.begins_with("cheat_l"):
-				glint_col = Color("d042ff")
-			elif ev_move.begins_with("cheat_o"):
-				glint_col = Color("4ef2ff")
-			var heavy_glint: bool = ev_move in ["c", "d", "crouch_c", "crouch_d", "air_c", "combo_ender", "special", "special_alt", "special_3", "ranged", "super", "climax"] or ev_move.begins_with("rush_") or ev_move.begins_with("cheat_")
+			var heavy_glint: bool = ev_move in ["c", "d", "crouch_c", "crouch_d", "air_c", "special", "special_alt", "special_3", "super", "climax"]
 			fx.emit_startup_glint(caster_chest + Vector2(24.0 * int(caster.facing), -4.0), glint_col, heavy_glint)
-			if ev_move == "taunt":
-				var tline: String = String(game.data[target].get("taunt_line", "来啊！"))
-				speech_bubbles[target] = {"text": tline, "until": gui_ticks + 75}
-				_play_voice(target, "vo-%s-special" % persona)
-			elif ev_move == "climax":
+			if ev_move == "climax":
 				sound = "climax"
 				if not is_flurry:
 					_play_voice(target, "vo-%s-climax" % persona)
@@ -890,9 +735,6 @@ func _play_events() -> void:
 						super_freeze = 28
 				fx.spawn_dust(Vector2(caster_chest.x, 420.0), -int(caster.facing), true)
 				flash = 10
-			elif ev_move in ["climax_2", "climax_3"]:
-				sound = "swing-heavy" if ev_move == "climax_2" else "climax"
-				fx.spawn_dust(Vector2(caster_chest.x, 420.0), -int(caster.facing), ev_move == "climax_3")
 			elif ev_move == "super":
 				sound = "climax" if fid == BOSS_ID else ("%s-super" % fid)
 				if not is_flurry:
@@ -905,89 +747,9 @@ func _play_events() -> void:
 						super_freeze = 20
 				fx.spawn_dust(Vector2(caster_chest.x, 420.0), -int(caster.facing), true)
 				flash = 7
-			elif ev_move == "super_2":
-				sound = "combo-end"
-				fx.spawn_dust(Vector2(caster_chest.x, 420.0), -int(caster.facing), true)
-			elif ev_move == "cheat_o":
-				sound = "tatsumaki" if not is_flurry else "swing-kick"
-				if not is_flurry:
-					_play_voice(target, "vo-tatsumaki" + g_suf)
-					fx.trigger_cutin(target, cut_tex, cut_reg, "⚡ 秘传 · 龙卷幻影破", 2, Color("4ef2ff"))
-					fx.trigger_super_flash(caster_chest, Color("4ef2ff"), 2)
-					cam_target_side = target
-					if not smoke and not reduce_fx:
-						super_freeze = 28
-				fx.spawn_dust(Vector2(caster_chest.x, 420.0), -int(caster.facing), true)
-				flash = 9
-			elif ev_move in ["cheat_o_2", "cheat_o_3"]:
-				sound = "genei-flurry"
-				if ev_move == "cheat_o_2" and not is_flurry:
-					_play_voice(target, "vo-genei" + g_suf)
-				fx.spawn_dust(Vector2(caster_chest.x, 420.0), -int(caster.facing), false)
-			elif ev_move == "cheat_o_4":
-				sound = "tatsumaki"
-				if not is_flurry:
-					_play_voice(target, "vo-hien" + g_suf)
-				fx.spawn_dust(Vector2(caster_chest.x, 420.0), -int(caster.facing), true)
-			elif ev_move == "cheat_p":
-				sound = "orochinagi-pulse"
-				if not is_flurry:
-					_play_voice(target, "vo-aragami" + g_suf)
-					fx.trigger_cutin(target, cut_tex, cut_reg, "🔥 秘传 · 里百八式·大蛇薙", 2, Color("ff641e"))
-					fx.trigger_super_flash(caster_chest, Color("ff641e"), 2)
-					cam_target_side = target
-					if not smoke and not reduce_fx:
-						super_freeze = 28
-				fx.spawn_dust(Vector2(caster_chest.x, 420.0), -int(caster.facing), true)
-				flash = 9
-			elif ev_move == "cheat_p_2":
-				sound = "orochinagi" if not is_flurry else "orochinagi-pulse"
-				if not is_flurry:
-					_play_voice(target, "vo-orochinagi" + g_suf)
-				fx.spawn_dust(Vector2(caster_chest.x, 420.0), int(caster.facing), true)
-				flash = 8
-			elif ev_move == "cheat_l":
-				sound = "dash"
-				if not is_flurry:
-					_play_voice(target, "vo-yaotome1" + g_suf)
-					fx.trigger_cutin(target, cut_tex, cut_reg, "🟣 秘传 · 禁式·八稚女", 2, Color("d042ff"))
-					fx.trigger_super_flash(caster_chest, Color("d042ff"), 2)
-					cam_target_side = target
-					if not smoke and not reduce_fx:
-						super_freeze = 28
-				fx.spawn_dust(Vector2(caster_chest.x, 420.0), -int(caster.facing), true)
-				flash = 9
-			elif ev_move == "cheat_l_2":
-				sound = "yaotome-claw"
-				if not is_flurry:
-					_play_voice(target, "vo-yaotome2" + g_suf)
-			elif ev_move == "cheat_l_3":
-				sound = "yaotome" if not is_flurry else "orochinagi-pulse"
-				if not is_flurry:
-					_play_voice(target, "vo-yaotome3" + g_suf)
-				fx.spawn_dust(Vector2(caster_chest.x, 420.0), 0, true)
-				flash = 9
-			elif ev_move == "rush_kick":
-				sound = "tatsumaki"
-				_play_voice(target, "vo-rush-kick" + g_suf)
-				fx.spawn_dust(Vector2(caster_chest.x, 420.0), -int(caster.facing), true)
-			elif ev_move in ["rush_kick_2", "rush_kick_3"]:
-				sound = "genei-flurry" if ev_move == "rush_kick_2" else "swing-kick"
-				fx.spawn_dust(Vector2(caster_chest.x, 420.0), -int(caster.facing), ev_move == "rush_kick_3")
-			elif ev_move == "rush_fist":
-				sound = "dash"
-				_play_voice(target, "vo-rush-fist" + g_suf)
-				fx.spawn_dust(Vector2(caster_chest.x, 420.0), -int(caster.facing), true)
-			elif ev_move in ["rush_fist_2", "rush_fist_3"]:
-				sound = "swing-heavy"
-				fx.spawn_dust(Vector2(caster_chest.x, 420.0), -int(caster.facing), ev_move == "rush_fist_3")
-			elif ev_move == "combo_ender":
-				sound = "combo-end"
-				_play_voice(target, "vo-%s-heavy" % persona)
-				fx.spawn_dust(Vector2(caster_chest.x, 420.0), -int(caster.facing), true)
-			elif ev_move in ["special", "special_alt", "special_3", "ranged"]:
-				if fid == BOSS_ID or ev_move in ["special_3", "ranged"]:
-					sound = "wave" if ev_move == "ranged" else "orochinagi-pulse"
+			elif ev_move in ["special", "special_alt", "special_3"]:
+				if fid == BOSS_ID or ev_move == "special_3":
+					sound = "orochinagi-pulse"
 				else:
 					sound = "genei-flurry" if is_flurry else ("%s-%s" % [fid, ev_move])
 				if not is_flurry:
@@ -1001,7 +763,7 @@ func _play_events() -> void:
 					_play_voice(target, "vo-%s-light" % persona)
 				if ev_move == "crouch_d":
 					fx.spawn_dust(Vector2(caster_chest.x, 420.0), int(caster.facing), true)
-			elif ev_move in ["c", "crouch_c", "air_c", "combo_bridge", "throw", "sig_throw"]:
+			elif ev_move in ["c", "crouch_c", "air_c", "throw"]:
 				sound = "swing-heavy"
 				if (int(game.state.tick) + target) % 2 == 0:
 					_play_voice(target, "vo-%s-heavy" % persona)
@@ -1011,8 +773,7 @@ func _play_events() -> void:
 					_play_voice(target, "vo-%s-light" % persona)
 		var play_now: bool = sound in [
 			"hit", "block", "shield", "roll", "heavy-hit", "wave", "climax", "combo-end",
-			"swing-light", "swing-heavy", "swing-kick", "dash", "tatsumaki", "genei-flurry",
-			"orochinagi", "orochinagi-pulse", "yaotome", "yaotome-claw",
+			"swing-light", "swing-heavy", "swing-kick", "dash", "genei-flurry", "orochinagi-pulse",
 		] or (ev_move in ["special", "special_alt", "super"] and event.type == "move_start" and String(game.state.fighters[target].id) != BOSS_ID)
 		if play_now:
 			var path := "res://assets/%s.wav" % sound if sound in ["hit", "block"] else "res://assets/audio/%s.wav" % sound
@@ -1083,7 +844,7 @@ func _step_animation(inputs: Array) -> void:
 			fx.spawn_dust(Vector2(float(f.x) / 100.0, 420.0), -int(f.facing), false)
 		was_running[index] = now_running
 		var fm: String = String(f.move)
-		var flashy: bool = (f.state == "attack" and (fm in ["combo_bridge", "combo_ender", "special", "special_alt", "special_3", "ranged", "super", "super_2", "climax", "climax_2", "climax_3"] or fm.begins_with("rush_") or fm.begins_with("cheat_"))) or f.state == "backdash" or now_running or int(f.burst) > 0 or (index == 1 and bool(game.state.get("challenger", false))) or (int(f.get("phase", 1)) >= 2)
+		var flashy: bool = (f.state == "attack" and fm in ["special", "special_alt", "special_3", "super", "climax"]) or f.state == "backdash" or now_running or (int(f.get("phase", 1)) >= 2)
 		if flashy:
 			var trail: Array = afterimages[index]
 			trail.append({
@@ -1162,10 +923,11 @@ func _smoke_tick() -> void:
 		assert(replay.size() == 240 and JSON.stringify(game.snapshot()) == expected)
 		print("REPLAY_FILE_OK inputs=", replay.size())
 		print("WINDOW_SMOKE_OK tick=", game.state.tick)
+		review.reset()
 		for tick in range(9000):
 			if game.state.over:
 				break
-			game.step([AI.input_for(game.state, 0), AI.input_for(game.state, 1)])
+			_step_animation([AI.input_for(game.state, 0), AI.input_for(game.state, 1)])
 		assert(game.state.over)
 
 func _capture_smoke(kind: String) -> void:
@@ -1182,32 +944,18 @@ func _smoke_showcase() -> void:
 	var shot: Array = SHOWCASES[showcase_index]
 	mode = 2
 	var sc_opts := {"training": true, "refill_meter": false, "spawn": shot[2]}
-	if shot[0] == "rival-drop":
-		sc_opts["seed"] = 1337
-		sc_opts["chaos"] = true
-		sc_opts["drop_tick"] = 1
-		sc_opts["drop_kind"] = "meat"
 	game = Combat.new(shot[1], sc_opts)
 	_reset_presentation()
 	var neutral := {"x": 0, "y": 0, "buttons": 0}
 	if shot[0] in ["kofi-toss", "ren-roll", "dae-swing", "mateo-ride"]:
-		_step_animation([{"x": 0, "y": 0, "buttons": 0, "macro": 1}, neutral])
+		_step_animation([{"x": 1, "y": 0, "buttons": 4}, neutral])
 		_play_events()
 		fx.tick()
 		for _t in range(int(shot[4])):
 			_step_animation([neutral, neutral])
 			_play_events()
 			fx.tick()
-		assert(game.state.fighters[0].state == "throw_hold", "Showcase %s failed to hold sig_throw (state=%s)" % [shot[0], game.state.fighters[0].state])
-	elif shot[0] == "cinder-ranged":
-		_step_animation([{"x": 0, "y": 0, "buttons": 0, "macro": 2}, neutral])
-		_play_events()
-		fx.tick()
-		for _t in range(int(shot[4])):
-			_step_animation([neutral, neutral])
-			_play_events()
-			fx.tick()
-		assert(game.state.waves.size() == 1, "Showcase cinder-ranged failed to spawn wave")
+		assert(game.state.fighters[0].state == "throw_hold", "Showcase %s failed to hold the throw (state=%s)" % [shot[0], game.state.fighters[0].state])
 	elif shot[0] == "backdash":
 		for bd_in in [{"x": -1, "y": 0, "buttons": 0}, neutral, {"x": -1, "y": 0, "buttons": 0}]:
 			_step_animation([bd_in, neutral])
@@ -1228,59 +976,14 @@ func _smoke_showcase() -> void:
 			_play_events()
 			fx.tick()
 		assert(int(game.state.fighters[1].phase) == 2, "Showcase boss-phase2 failed to trigger Phase 2")
-	elif shot[0] == "rival-drop":
+	elif shot[0] == "rival-intro":
 		intro_bubbles = MatchReview.rival_lines(shot[1][0], shot[1][1], rival_table)
 		intro_ticks = 45
 		for _t in range(int(shot[4])):
 			_step_animation([neutral, neutral])
 			_play_events()
 			fx.tick()
-		assert(not game.state.drop.is_empty(), "Showcase rival-drop failed to spawn drop")
-	elif shot[0] == "combo-ender":
-		var key_mask := {"a": 1, "b": 2, "c": 4, "d": 8}
-		var keys: Array = game.data[0].combo_keys
-		var stage := 0
-		for tick in range(120):
-			var inp := neutral
-			var f0: Dictionary = game.state.fighters[0]
-			if stage == 0 and f0.state == "idle":
-				inp = {"buttons": key_mask[keys[0]]}
-				stage = 1
-			elif stage < 4 and f0.state == "attack" and f0.confirmed and game.state.hitstop == 0:
-				inp = {"buttons": key_mask[keys[stage]]}
-				stage += 1
-			_step_animation([inp, neutral])
-			_play_events()
-			fx.tick()
-			if game.state.fighters[0].move == "combo_ender" and game.state.fighters[0].move_frame == int(game.data[0].moves.combo_ender.startup) + 2:
-				break
-		assert(game.state.fighters[0].move == "combo_ender")
-	elif shot[0] == "kof-raikoken":
-		_step_animation([{"buttons": 12}, neutral])
-		_play_events()
-		fx.tick()
-		for _t in range(280):
-			_step_animation([neutral, neutral])
-			_play_events()
-			fx.tick()
-			var f0_r: Dictionary = game.state.fighters[0]
-			if f0_r.move == "climax_3" and int(f0_r.move_frame) == int(game.data[0].moves.climax_3.startup) + 3:
-				break
-		assert(game.state.fighters[0].move == "climax_3", "Showcase kof-raikoken failed to reach climax_3 (got %s)" % game.state.fighters[0].move)
-	elif shot[0] in ["tatsumaki-genei", "orochinagi", "yaotome"]:
-		var cheat_id := 1 if shot[0] == "tatsumaki-genei" else (2 if shot[0] == "orochinagi" else 3)
-		var target_move := "cheat_o_2" if cheat_id == 1 else ("cheat_p_2" if cheat_id == 2 else "cheat_l_3")
-		_step_animation([{"x": 0, "y": 0, "buttons": 0, "cheat": cheat_id}, neutral])
-		_play_events()
-		fx.tick()
-		for _t in range(280):
-			_step_animation([neutral, neutral])
-			_play_events()
-			fx.tick()
-			var f0_s: Dictionary = game.state.fighters[0]
-			if f0_s.move == target_move and int(f0_s.move_frame) == int(game.data[0].moves[target_move].startup) + 3:
-				break
-		assert(game.state.fighters[0].move == target_move, "Showcase %s failed to reach %s (got %s)" % [shot[0], target_move, game.state.fighters[0].move])
+		assert(not intro_bubbles[0].is_empty(), "Showcase rival-intro has no rival lines")
 	else:
 		var command := [{"y": 1}, {"x": 1, "y": 1}, {"x": 1}]
 		if shot[3]:
@@ -1290,7 +993,7 @@ func _smoke_showcase() -> void:
 			"roll": command = [{"buttons": 3}]
 			"crouch-punch": command = [{"y": 1, "buttons": 4}]
 			"air-punch": command = [{"y": -1}, neutral, neutral, neutral, neutral, {"buttons": 4}]
-			"climax": command = [{"buttons": 12}]
+			"climax": command = [{"y": 1}, {"x": 1, "y": 1}, {"x": 1}, {"y": 1}, {"x": 1, "y": 1}, {"x": 1, "buttons": 8}]
 			"crouch-sweep": command = [{"y": 1, "buttons": 8}]
 			"heavy-kick": command = [{"buttons": 8}]
 		if String(shot[0]).begins_with("style-"):
@@ -1304,10 +1007,10 @@ func _smoke_showcase() -> void:
 			_play_events()
 			fx.tick()
 		match shot[0]:
-			"super", "kof-geyser": assert(game.state.fighters[0].move == "super")
+			"super", "super-geyser": assert(game.state.fighters[0].move == "super")
 			"climax": assert(game.state.fighters[0].move == "climax")
-			"wave", "tariq-wave", "kof-tornado": assert(game.state.waves.size() == 1)
-			"spin", "kof-clone": assert(game.state.fighters[0].move == "special")
+			"wave", "tariq-wave", "special-tornado": assert(game.state.waves.size() == 1)
+			"spin", "special-clone": assert(game.state.fighters[0].move == "special")
 			"launcher": assert(game.state.fighters[1].y < 0)
 			"roll": assert(game.state.fighters[0].x > game.state.fighters[1].x)
 			"crouch-punch": assert(game.state.fighters[0].move == "crouch_c")
@@ -1386,14 +1089,10 @@ func _throw_stage_visual(thrower_idx: int) -> Dictionary:
 
 func _fighter_tint(index: int) -> Color:
 	var f: Dictionary = game.state.fighters[index]
-	var tint: Color = SKIN_TINTS[clampi(skin_mode[index], 0, SKIN_TINTS.size() - 1)]
-	if index == 1 and skin_mode[1] == 0 and String(game.state.fighters[0].id) == String(f.id):
+	var tint := Color.WHITE
+	if index == 1 and String(game.state.fighters[0].id) == String(f.id):
 		tint = Color(0.80, 0.94, 1.24)
-	if index == 1 and bool(game.state.get("challenger", false)):
-		tint = Color(1.26, 1.06, 0.56)
-	elif int(f.get("chili_timer", 0)) > 0:
-		tint = tint.lerp(Color(1.30, 0.72, 0.56), 0.45)
-	elif bool(game.data[index].get("is_boss", false)) and int(f.get("phase", 1)) >= 2:
+	if bool(game.data[index].get("is_boss", false)) and int(f.get("phase", 1)) >= 2:
 		tint = tint.lerp(Color(1.25, 0.76, 0.68), 0.32)
 	return tint
 
@@ -1403,8 +1102,6 @@ func _draw_world() -> void:
 	if is_boss_fight:
 		world.draw_rect(Rect2(0, 0, 960, 540), Color(0.32, 0.03, 0.05, 0.36))
 	if not reduce_fx:
-		if screen == "fight":
-			_draw_bg_easter_eggs()
 		_draw_weather()
 	if screen not in ["fight", "tutorial"]:
 		return
@@ -1439,36 +1136,19 @@ func _draw_world() -> void:
 				pos.x = float(th_f.x) / 100.0 + float(tv2.vic_dx) * float(th_f.facing)
 				pos.y = 420.0 + float(tv2.vic_dy)
 				rot_deg = float(tv2.vic_rot)
-		if game.state.over and round_animation >= 14 and index == game.state.winner and String(fighter.id) == "kofi":
-			# Ghana coffin-dance victory step Easter egg!
-			pos.x += sin(float(round_animation) * 0.28) * 12.0
-			pos.y -= absf(sin(float(round_animation) * 0.28)) * 10.0
 		world.draw_set_transform(Vector2(pos.x, 423) + shake, 0, Vector2(1, 0.18))
 		world.draw_circle(Vector2.ZERO, 41, Color(0.01, 0.03, 0.06, 0.72))
 		world.draw_set_transform(Vector2.ZERO)
 		var mstr: String = String(fighter.move)
-		var is_climax: bool = fighter.state == "attack" and (mstr.begins_with("climax") or mstr.begins_with("cheat_"))
+		var is_climax: bool = fighter.state == "attack" and mstr == "climax"
 		var is_boss_p2: bool = bool(game.data[index].get("is_boss", false)) and int(fighter.get("phase", 1)) >= 2
-		var is_gold_chal: bool = index == 1 and bool(game.state.get("challenger", false))
-		var is_chili: bool = int(fighter.get("chili_timer", 0)) > 0
-		var is_rage: bool = String(game.state.get("mutator", "none")) == "rage_comeback" and int(fighter.hp) * 100 <= int(fighter.max_hp) * 30
-		if not reduce_fx and (int(fighter.burst) > 0 or is_climax or is_boss_p2 or is_gold_chal or is_chili or is_rage):
-			var aura_col: Color = Color("ff4418") if (is_boss_p2 or is_chili or is_rage) else (Color("ffe054") if is_gold_chal else (Color("ff641e") if mstr.begins_with("cheat_p") else (Color("d042ff") if mstr.begins_with("cheat_l") else (Color("4ef2ff") if mstr.begins_with("cheat_o") else art.accent(fighter.id)))))
-			art.draw_burst_aura(world, pos + shake, aura_col, anim_frame, is_climax or is_boss_p2)
+		if not reduce_fx and (is_climax or is_boss_p2):
+			var aura_col: Color = Color("ff4418") if is_boss_p2 else art.accent(fighter.id)
+			art.draw_burst_aura(world, pos + shake, aura_col, anim_frame, true)
 		if not reduce_fx:
 			var trail: Array = afterimages[index]
-			var base_tint: Color = Color("ffe054") if is_gold_chal else art.accent(fighter.id)
+			var base_tint: Color = art.accent(fighter.id)
 			var neon_tint := Color("ff4418") if is_boss_p2 else (Color("5cf6ff") if index == 0 else Color("ff6be8"))
-			if fighter.state == "attack":
-				if mstr.begins_with("cheat_p"):
-					base_tint = Color("ff9e32")
-					neon_tint = Color("ff3b10")
-				elif mstr.begins_with("cheat_l"):
-					base_tint = Color("ff62e6")
-					neon_tint = Color("7b1eff")
-				elif mstr.begins_with("cheat_o") or mstr.begins_with("rush_kick"):
-					base_tint = Color("fff2a6")
-					neon_tint = Color("3eeeff")
 			for g_idx in range(trail.size()):
 				var ghost: Dictionary = trail[g_idx]
 				var t_ratio := float(g_idx + 1) / float(maxi(1, trail.size()))
@@ -1499,10 +1179,10 @@ func _draw_world() -> void:
 				art.draw_roll_effect(world, fighter, pos + shake, pose, anim_frame)
 		art.draw_pose(world, fighter.id, pos + shake, visual_facing, pose, _fighter_tint(index), 1.0, not rolling, rot_deg)
 		if not game.state.over and fighter.state == "attack":
-			var is_special_fx: bool = fighter.move in ["combo_ender", "special", "special_alt", "special_3", "ranged", "super", "super_2", "climax", "climax_2", "climax_3"] or mstr.begins_with("rush_") or mstr.begins_with("cheat_")
+			var is_special_fx: bool = fighter.move in ["special", "special_alt", "special_3", "super", "climax"]
 			if is_special_fx:
 				art.draw_special(world, fighter, game.data[index].moves[fighter.move], game.hitbox(index), shake, anim_frame)
-			elif not reduce_fx and fighter.move != "taunt":
+			elif not reduce_fx:
 				art.draw_normal_effect(world, fighter, game.data[index].moves[fighter.move], shake, anim_frame)
 		if debug:
 			world.draw_set_transform(shake)
@@ -1512,53 +1192,9 @@ func _draw_world() -> void:
 	for wave in game.state.waves:
 		var owner_id: String = game.state.fighters[clampi(int(wave.i), 0, 1)].id
 		art.draw_wave(world, wave, shake, anim_frame, owner_id)
-	_draw_drop(shake)
-	_draw_cap_particle(shake)
 	_draw_speech_bubbles(shake)
-	for c in confetti:
-		var cp: Vector2 = c.pos
-		world.draw_set_transform(cp, float(c.rot))
-		world.draw_rect(Rect2(-4, -2, 8, 4), Color(c.col))
-		world.draw_set_transform(Vector2.ZERO)
 	if not reduce_fx and flash > 0:
 		world.draw_rect(Rect2(0, 0, 960, 540), Color(1, 0.82, 0.64, 0.026 * float(flash)))
-
-func _draw_drop(shake: Vector2) -> void:
-	var drop: Dictionary = game.state.get("drop", {})
-	if drop.is_empty():
-		return
-	var pos := Vector2(float(drop.x) / 100.0, 420.0 + float(drop.y) / 100.0) + shake
-	var kind: String = String(drop.get("kind", "meat"))
-	var bob := sin(float(gui_ticks) * 0.18) * 4.0 if bool(drop.get("grounded", false)) else 0.0
-	var p := pos + Vector2(0, -18.0 + bob)
-	var glow_col: Color = {"meat": Color("7cff8c"), "battery": Color("6ceeff"), "chili": Color("ff5424"), "banana": Color("ffe84a")}.get(kind, Color.WHITE)
-	world.draw_circle(p, 22.0 + sin(float(gui_ticks) * 0.25) * 3.0, Color(glow_col, 0.26))
-	world.draw_arc(p, 19.0, 0.0, TAU, 20, Color(glow_col, 0.85), 2.2)
-	match kind:
-		"meat":
-			world.draw_line(p - Vector2(14, 0), p + Vector2(14, 0), Color("f8f2e4"), 5.0)
-			world.draw_circle(p, 11.0, Color("c85a28"))
-			world.draw_circle(p + Vector2(-2, -3), 5.0, Color("f09458"))
-		"battery":
-			world.draw_rect(Rect2(p.x - 9, p.y - 12, 18, 24), Color("1e3a4c"))
-			world.draw_rect(Rect2(p.x - 5, p.y - 16, 10, 4), Color("d8eef8"))
-			world.draw_colored_polygon(PackedVector2Array([p + Vector2(2, -9), p + Vector2(-5, 1), p + Vector2(0, 1), p + Vector2(-2, 9), p + Vector2(5, -1), p + Vector2(0, -1)]), Color("ffe44a"))
-		"chili":
-			world.draw_colored_polygon(PackedVector2Array([p + Vector2(-10, -4), p + Vector2(4, -10), p + Vector2(12, 6), p + Vector2(0, 10)]), Color("e82418"))
-			world.draw_line(p + Vector2(4, -10), p + Vector2(10, -15), Color("44cc48"), 3.0)
-		"banana":
-			world.draw_arc(p + Vector2(0, 4), 12.0, PI * 1.1, PI * 1.9, 12, Color("ffe238"), 6.0)
-			world.draw_line(p + Vector2(-12, 6), p + Vector2(12, 6), Color("ffd022"), 3.5)
-
-func _draw_cap_particle(shake: Vector2) -> void:
-	if cap_particle.is_empty():
-		return
-	var cp := Vector2(cap_particle.pos) + shake
-	world.draw_set_transform(cp, float(cap_particle.rot))
-	world.draw_colored_polygon(PackedVector2Array([Vector2(-12, 2), Vector2(-10, -8), Vector2(8, -8), Vector2(12, 2)]), Color("e84820"))
-	world.draw_rect(Rect2(-2, -6, 8, 6), Color("f6f2ea"))
-	world.draw_line(Vector2(6, 2), Vector2(20, 3), Color("b82a10"), 3.5)
-	world.draw_set_transform(Vector2.ZERO)
 
 func _draw_speech_bubbles(shake: Vector2) -> void:
 	var font: Font = interface.theme.default_font
@@ -1581,35 +1217,6 @@ func _draw_speech_bubbles(shake: Vector2) -> void:
 		world.draw_rect(rect, art.accent(String(f.id)), false, 1.8)
 		world.draw_string(font, Vector2(rect.position.x + 10.0, rect.position.y + 19.0), msg, HORIZONTAL_ALIGNMENT_LEFT, tw - 18.0, 13, Color("fff6e8"))
 
-func _draw_bg_easter_eggs() -> void:
-	# 1. Distant blinking neon billboard: "月球跆拳道馆 招生" (KIM/JIN Korea moon-dojo meme!)
-	var font: Font = interface.theme.default_font
-	var neon_phase := (gui_ticks / 45) % 9
-	if font != null and neon_phase in [0, 1, 2]:
-		var alpha := 0.55 if (gui_ticks / 8) % 2 == 0 else 0.32
-		world.draw_rect(Rect2(676, 108, 138, 22), Color(0.05, 0.08, 0.16, 0.55))
-		world.draw_rect(Rect2(676, 108, 138, 22), Color(0.45, 0.85, 1.0, alpha), false, 1.2)
-		world.draw_string(font, Vector2(682, 124), "月球跆拳道馆 招生", HORIZONTAL_ALIGNMENT_LEFT, 130, 11, Color(0.68, 0.94, 1.0, alpha + 0.18))
-	# 2. Periodic UFO flying saucer across upper harbor sky (TARIQ pyramid alien meme!)
-	var ufo_cycle := gui_ticks % 1100
-	if ufo_cycle < 220:
-		var ux := lerpf(-40.0, 1000.0, float(ufo_cycle) / 220.0)
-		var uy := 66.0 + sin(float(ufo_cycle) * 0.09) * 10.0
-		world.draw_colored_polygon(PackedVector2Array([Vector2(ux - 16, uy), Vector2(ux + 16, uy), Vector2(ux + 8, uy + 24), Vector2(ux - 8, uy + 24)]), Color(0.42, 1.0, 0.65, 0.12))
-		world.draw_set_transform(Vector2(ux, uy), 0.0, Vector2(1.0, 0.36))
-		world.draw_circle(Vector2.ZERO, 20.0, Color("7c8ea0"))
-		world.draw_set_transform(Vector2.ZERO)
-		world.draw_arc(Vector2(ux, uy - 2.0), 8.0, PI, TAU, 12, Color("86ffe0", 0.90), 3.0)
-		for lx in [-10.0, 0.0, 10.0]:
-			world.draw_circle(Vector2(ux + lx, uy + 1.0), 1.8, Color("ffe866"))
-	# 3. Periodic shooting star across night sky
-	var star_cycle := (gui_ticks + 420) % 720
-	if star_cycle < 32:
-		var st_t := float(star_cycle) / 32.0
-		var sx := lerpf(210.0, 490.0, st_t)
-		var sy := lerpf(36.0, 118.0, st_t)
-		world.draw_line(Vector2(sx, sy), Vector2(sx - 38.0, sy - 11.0), Color(0.95, 0.98, 1.0, (1.0 - st_t) * 0.72), 2.0)
-
 func _draw_weather() -> void:
 	var fog := 0.032 + sin(gui_ticks * 0.023) * 0.014
 	world.draw_colored_polygon(PackedVector2Array([Vector2(0, 284), Vector2(960, 235), Vector2(960, 382), Vector2(0, 375)]), Color(0.15, 0.66, 0.71, fog))
@@ -1627,9 +1234,9 @@ func _super_tier_in_progress() -> int:
 	for fighter in game.state.fighters:
 		if fighter.state == "attack":
 			var mv: String = String(fighter.move)
-			if mv.begins_with("climax") or mv.begins_with("cheat_"):
+			if mv == "climax":
 				tier = maxi(tier, 2)
-			elif mv in ["super", "super_2"] and int(fighter.move_frame) <= 14:
+			elif mv == "super" and int(fighter.move_frame) <= 14:
 				tier = maxi(tier, 1)
 	return tier
 

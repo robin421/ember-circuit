@@ -121,7 +121,14 @@ func _initialize() -> void:
 	g = Combat.new()
 	g.state.fighters[0].meter=1000
 	g.step([{"buttons":6},neutral()])
-	check(g.state.fighters[0].burst==360 and g.state.fighters[0].meter==0,"v02 BC burst pays one bar")
+	check(g.state.fighters[0].meter==1000 and g.state.fighters[0].state!="burst","v2 removed burst: LK+HP spends no meter")
+	g = Combat.new()
+	var plain = Combat.new()
+	for t in range(40):
+		var extra := {"x":1 if t < 20 else 0,"y":0,"buttons":4 if t == 21 else 0,"cheat":(t % 3) + 1,"macro":(t % 3) + 1}
+		g.step([extra,neutral()])
+		plain.step([{"x":extra.x,"y":0,"buttons":extra.buttons},neutral()])
+	check(JSON.stringify(g.snapshot())==JSON.stringify(plain.snapshot()),"v2 protocol ignores legacy cheat/macro input keys")
 	g = Combat.new()
 	g.state.hitstop=12
 	g.step([{"buttons":1},neutral()])
@@ -130,12 +137,17 @@ func _initialize() -> void:
 	g = Combat.new()
 	g = close_game()
 	for t in range(4): g.step([{"x":1,"buttons":4 if t==0 else 0},neutral()])
-	check(g.state.fighters[1].state=="thrown","v02 forward C starts close throw")
+	check(g.state.fighters[1].state=="thrown" and g.state.fighters[0].state=="throw_hold","forward HP starts the scripted close throw")
 	g.step([neutral(),{"buttons":4}])
-	check(g.state.fighters[1].state=="idle" and g.state.fighters[1].hp==1000,"v02 C breaks normal throw in seven-frame window")
+	check(g.state.fighters[1].state=="idle" and g.state.fighters[1].hp==1000,"HP breaks the close throw inside the tech window")
 	g = close_game()
-	for t in range(12): g.step([{"x":1,"buttons":4 if t==0 else 0},neutral()])
-	check(g.state.fighters[1].state=="down" and g.state.fighters[1].hp==890,"v02 unteched throw damages and knocks down")
+	var throw_total := 0
+	for stage in g.data[0].moves.throw.throw_script.stages: throw_total += int(stage.damage)
+	for t in range(140):
+		g.step([{"x":1,"buttons":4 if t==0 else 0},neutral()])
+		if g.state.fighters[1].state=="down": break
+	check(g.state.fighters[1].state=="down" and g.state.fighters[1].hp==1000-throw_total and throw_total==130,"unteched throw plays every stage, deals 130 and knocks down")
+	while g.state.hitstop > 0: g.step([neutral(),neutral()])
 	g.step([neutral(),{"buttons":3}])
 	check(g.state.fighters[1].action_timer<=8,"v02 AB quick recovery")
 	g = Combat.new(["atlas","nox"])

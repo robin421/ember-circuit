@@ -1,12 +1,46 @@
 #!/bin/sh
+# Headless regression suite. Every Godot run is bounded by an alarm so a script
+# error that never reaches quit() fails the suite instead of hanging it, and each
+# suite must print its own pass marker.
 set -eu
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
-sh "$ROOT/tools/run.sh" --headless --editor --import
-sh "$ROOT/tools/run.sh" --headless --script res://tests/test_combat.gd
-sh "$ROOT/tools/run.sh" --headless --script res://tests/test_fighter_art.gd
-sh "$ROOT/tools/run.sh" --headless --script res://tests/test_weapon_tutorial.gd
-sh "$ROOT/tools/run.sh" --headless --script res://tests/test_roll_stances.gd
-sh "$ROOT/tools/run.sh" --headless --script res://tests/test_styles.gd
-sh "$ROOT/tools/run.sh" --headless --script res://tests/test_boss.gd
-sh "$ROOT/tools/run.sh" --headless --script res://tests/test_chaos_easter.gd
-exec sh "$ROOT/tools/run.sh" --headless --script res://tests/test_roster.gd
+LOG_DIR="$ROOT/builds/test-logs"
+TIMEOUT=${TEST_TIMEOUT:-900}
+mkdir -p "$LOG_DIR"
+
+godot() {
+	perl -e 'alarm shift; exec @ARGV' "$TIMEOUT" sh "$ROOT/tools/run.sh" "$@"
+}
+
+suite() {
+	name=$1
+	marker=$2
+	log="$LOG_DIR/$name.log"
+	if ! godot --headless --script "res://tests/$name.gd" >"$log" 2>&1; then
+		cat "$log"
+		echo "FAILED: $name exited non-zero or timed out after ${TIMEOUT}s"
+		exit 1
+	fi
+	if grep -q "SCRIPT ERROR\|Parse Error" "$log"; then
+		cat "$log"
+		echo "FAILED: $name raised a script error"
+		exit 1
+	fi
+	if ! grep -q "$marker" "$log"; then
+		cat "$log"
+		echo "FAILED: $name did not print its pass marker"
+		exit 1
+	fi
+	grep "$marker" "$log"
+}
+
+PYTHONDONTWRITEBYTECODE=1 python3 "$ROOT/tools/create_data.py" --check
+godot --headless --editor --import >"$LOG_DIR/import.log" 2>&1
+suite test_combat 'RESULT \([0-9]*\)/\1 passed'
+suite test_fighter_art 'FIGHTER_ART_QA fighters=20 failures=0'
+suite test_weapon_tutorial 'WEAPON_TUTORIAL_QA failures=0'
+suite test_roll_stances 'ROLL_STANCES_QA failures=0'
+suite test_styles 'STYLE_QA failures=0'
+suite test_boss 'BOSS_QA failures=0'
+suite test_roster 'ROSTER_QA matches=400 failures=0'
+echo "ALL_SUITES_OK"

@@ -54,13 +54,13 @@ weapons = {'cinder': ('露指拳套',
 
 styles = {
     "cinder": ("街头烈拳", "顶住中段再抢身位", "拳程短，低段能破架", (
-        "刺拳短打", "贴身截腿", "抵肩冲撞", "重靴劈腿", "伏身勾拳", "低位扫拳", "跳步护面击", "贴身跳劈", "抱颈擒拿")),
+        "刺拳短打", "贴身截腿", "抵肩冲撞", "重靴劈腿", "伏身勾拳", "低位扫拳", "跳步护面击", "贴身跳劈")),
     "vale": ("军体手刀", "轻拳接扫腿、重拳和必杀", "单击轻，需要靠近", (
-        "探步手刀", "转胯扫腿", "抬腿回旋", "翻身下劈腿", "矮身贯手", "滑身截脚", "空中反手刀", "翻身飞踢", "绕肩绊摔")),
+        "探步手刀", "转胯扫腿", "抬腿回旋", "翻身下劈腿", "矮身贯手", "滑身截脚", "空中反手刀", "翻身飞踢")),
     "atlas": ("古流柔术", "重拳砸倒，近身能擒摔", "起手慢，落空收招长", (
-        "肘击短顶", "重靴踏胫", "压舱重拳", "抬膝重踏", "下潜肘顶", "扫地重拳", "沉身跳顶", "坠身重拳", "抱腰落摔")),
+        "肘击短顶", "重靴踏胫", "压舱重拳", "抬膝重踏", "下潜肘顶", "扫地重拳", "沉身跳顶", "坠身重拳")),
     "nox": ("暗黑体术", "用长手长脚控制中远距离", "长拳贴身有盲区", (
-        "收手试探", "踏步截胫", "贯手长刺", "高抬断月踢", "矮架肘顶", "贴地拦路", "空中贯手", "长臂跳斩", "勾身翻落")),
+        "收手试探", "踏步截胫", "贯手长刺", "高抬断月踢", "矮架肘顶", "贴地拦路", "空中贯手", "长臂跳斩")),
 }
 
 def save(ident, p):
@@ -83,7 +83,6 @@ for ident,p in profiles.items():
         moves['special']['travel']=520
     if ident=='atlas':
         for key in ['special','super']: moves[key]['kind']='command_throw'
-    moves['throw']=dict(startup=3,active=2,recovery=27,damage=145 if ident=='atlas' else 110,hitstun=32,blockstun=0,hitstop=9,push=2600,hitbox=[0,-80,p['throw_range'],80],cancel_window=[0,0],cancels=[],cost=0,level='throw',kind='throw',travel=0)
     weapon, names, alternate = weapons[ident]
     moves["special"]["name"], moves["super"]["name"] = names[0], names[2]
     moves["special_alt"] = moves["special"] | dict(
@@ -142,7 +141,7 @@ for ident,p in profiles.items():
         active=heavy["active"] + 1, landing=9, cancels=[], cancel_window=[0, 0],
     )
     style, advantage, tradeoff, form_names = styles[ident]
-    for key, title in zip(("a","b","c","d","crouch_a","crouch_c","air_a","air_c","throw"), form_names):
+    for key, title in zip(("a","b","c","d","crouch_a","crouch_c","air_a","air_c"), form_names):
         moves[key]["name"] = title
     if ident == "cinder":
         moves["c"].update(guard_window=[4, 7], hitbox=[13,-87,66,54])

@@ -14,7 +14,7 @@ static func _blank() -> Dictionary:
 		"dmg_dealt": 0, "dmg_taken": 0, "hits": 0, "max_combo": 0,
 		"blocks": 0, "low_eaten": 0, "overhead_eaten": 0,
 		"throws_eaten": 0, "throws_teched": 0, "punishes_eaten": 0,
-		"supers_used": 0, "taunts_done": 0,
+		"supers_used": 0,
 	}
 
 func observe(state: Dictionary, events: Array) -> void:
@@ -39,7 +39,7 @@ func observe(state: Dictionary, events: Array) -> void:
 				stats[target].throws_eaten = int(stats[target].throws_eaten) + 1
 			if bool(event.get("punish", false)):
 				stats[target].punishes_eaten = int(stats[target].punishes_eaten) + 1
-		elif etype == "sig_throw_start" and target in [0, 1]:
+		elif etype == "throw_start" and target in [0, 1]:
 			stats[target].throws_eaten = int(stats[target].throws_eaten) + 1
 		elif etype == "block" and target in [0, 1]:
 			stats[target].blocks = int(stats[target].blocks) + 1
@@ -51,10 +51,8 @@ func observe(state: Dictionary, events: Array) -> void:
 				stats[1].throws_teched = int(stats[1].throws_teched) + 1
 		elif etype == "move_start" and target in [0, 1]:
 			var mv: String = String(event.get("move", ""))
-			if mv in ["super", "climax", "cheat_o", "cheat_p", "cheat_l"] and not bool(event.get("flurry", false)):
+			if mv in ["super", "climax"] and not bool(event.get("flurry", false)):
 				stats[target].supers_used = int(stats[target].supers_used) + 1
-		elif etype == "taunt_done" and target in [0, 1]:
-			stats[target].taunts_done = int(stats[target].taunts_done) + 1
 
 func summarize(loser_idx: int, winner_def: Dictionary, state: Dictionary) -> Dictionary:
 	var s: Dictionary = stats[clampi(loser_idx, 0, 1)].duplicate()
@@ -69,17 +67,17 @@ func summarize(loser_idx: int, winner_def: Dictionary, state: Dictionary) -> Dic
 	if int(s.punishes_eaten) >= 2:
 		tips.append("收招被反击 %d 次：重招别盲目挥空，被防住后可 ←← 撤开" % int(s.punishes_eaten))
 	if meter_left >= 2000 and int(s.supers_used) == 0:
-		tips.append("剩余 %.1f 格能量没用：攒满 2 格记得按 I+K 或 P/L 放满能大招翻盘" % (float(meter_left) / 1000.0))
+		tips.append("剩余 %.1f 格能量没用：攒满 2 格后输入 ↓↘→↓↘→ + 重腿 放满能奥义翻盘" % (float(meter_left) / 1000.0))
 	if int(s.blocks) == 0 and int(s.dmg_taken) > 0:
 		tips.append("整局没有成功防御：面对压制先按住 ←/↙ 稳住，防完再反打")
 	if int(s.max_combo) <= 2 and int(s.hits) >= 2:
-		tips.append("最大连击仅 %d 段：命中轻拳 U 后顺手接专属四连招或必杀" % int(s.max_combo))
+		tips.append("最大连击仅 %d 段：轻拳命中后立刻输入 ↓↘→ + 拳 取消成必杀" % int(s.max_combo))
 	var w_strength: String = String(winner_def.get("strength", ""))
 	var w_weakness: String = String(winner_def.get("weakness", ""))
 	if not w_weakness.is_empty():
 		tips.append("针对对手（%s）：利用其弱点——%s" % [String(winner_def.get("name", "")), w_weakness])
 	elif not w_strength.is_empty():
-		tips.append("对手擅长 %s，多用 H 远程招或 ←← 拉开身位" % w_strength)
+		tips.append("对手擅长 %s，多用远程必杀或 ←← 拉开身位" % w_strength)
 	if tips.size() > 3:
 		tips = tips.slice(0, 3)
 	return {"stats": s, "meter_left": meter_left, "tips": tips}

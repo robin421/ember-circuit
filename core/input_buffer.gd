@@ -14,25 +14,10 @@ static func sample(f: Dictionary, raw: Dictionary, tick: int) -> void:
 	f.history.append({"t":tick,"d":direction,"b":buttons})
 	while f.history.size() > 45:
 		f.history.pop_front()
-	var cheat: int = int(raw.get("cheat", 0))
-	if cheat in [1, 2, 3]:
-		f.command = {"move": ["cheat_o", "cheat_p", "cheat_l"][cheat - 1], "expires": tick + 12, "cheat": true}
-		f.input = {"x":x,"y":y,"buttons":buttons}
-		return
-	var macro: int = int(raw.get("macro", 0))
-	if macro in [1, 2, 3]:
-		f.command = {"move": ["sig_throw", "ranged", "taunt"][macro - 1], "expires": tick + 8}
-		f.input = {"x":x,"y":y,"buttons":buttons}
-		return
 	if pressed != 0:
 		var move := ""
-		var dash_ready: bool = bool(f.get("run", false)) or (relative == 1 and dash_motion(f.history, tick))
 		if buttons & 3 == 3:
 			move = "evade"
-		elif buttons & 6 == 6:
-			move = "burst"
-		elif buttons & 12 == 12:
-			move = "ultimate"
 		elif pressed & 8 and motion(f.history, [2,3,6,2,3,6], 34, tick):
 			move = "climax"
 		elif pressed & 4 and motion(f.history, [2,3,6,2,3,6], 34, tick):
@@ -41,10 +26,6 @@ static func sample(f: Dictionary, raw: Dictionary, tick: int) -> void:
 			move = "special_alt" if pressed & 4 else "special"
 		elif pressed & 5 and qcb_motion(f.history, tick):
 			move = "special_3"
-		elif dash_ready and (pressed & 5 != 0):
-			move = "rush_fist"
-		elif dash_ready and (pressed & 10 != 0):
-			move = "rush_kick"
 		else:
 			for i in range(4):
 				if pressed & (1 << i):
@@ -73,9 +54,6 @@ static func qcf_motion(history: Array, tick: int) -> bool:
 
 static func qcb_motion(history: Array, tick: int) -> bool:
 	return motion(history, [2, 1, 4], 24, tick) or motion(history, [2, 4], 8, tick)
-
-static func dash_motion(history: Array, tick: int) -> bool:
-	return _double_tap(history, tick, 6)
 
 static func backdash_motion(history: Array, tick: int) -> bool:
 	return _double_tap(history, tick, 4)

@@ -103,7 +103,7 @@ func emit(event: Dictionary, location: Vector2) -> void:
 	if type in ["hit", "block", "shield"]:
 		var dmg: int = int(event.get("damage", 0))
 		var move_name: String = String(event.get("move", ""))
-		var climax_hit: bool = type == "hit" and (move_name.begins_with("climax") or move_name in ["super_2", "cheat_p_2", "cheat_l_3", "cheat_o_4"] or dmg >= 110)
+		var climax_hit: bool = type == "hit" and (move_name in ["super", "climax"] or dmg >= 110)
 		var heavy: bool = type == "hit" and (dmg >= 60 or climax_hit)
 		sparks.append({
 			"pos": location, "age": 0, "block": type != "hit",
@@ -114,19 +114,7 @@ func emit(event: Dictionary, location: Vector2) -> void:
 			spawn_dust(Vector2(location.x, 420.0), 0, climax_hit)
 		shake_frames = maxi(shake_frames, 15 if climax_hit else (10 if heavy else (5 if type == "hit" else 3)))
 		var ev_target: int = clampi(int(event.get("target", 0)), 0, 1)
-		if move_name in ["climax_3", "cheat_p_2", "cheat_l_3", "cheat_o_4"] and type == "hit":
-			banner = "SUPER FINISH!"
-			banner_color = Color("ffe48a") if move_name != "cheat_l_3" else Color("ff9df2")
-			banner_side = 1 - ev_target
-			banner_frames = 44
-			trigger_impact_flash(location, 6)
-		elif event.get("critical", false):
-			banner = "CRITICAL!"
-			banner_color = Color("ffe866")
-			banner_side = 1 - ev_target
-			banner_frames = 44
-			trigger_impact_flash(location, 5)
-		elif event.get("counter", false):
+		if event.get("counter", false):
 			banner = "COUNTER!"
 			banner_color = Color("ffd78a")
 			banner_side = 1 - ev_target
@@ -148,12 +136,6 @@ func emit(event: Dictionary, location: Vector2) -> void:
 		spawn_dust(Vector2(location.x, 420.0), 0, true)
 	elif type in ["roll_start", "wave_release", "backdash_start"]:
 		spawn_dust(Vector2(location.x, 420.0), -1 if int(event.get("direction", 1)) > 0 else 1, type != "backdash_start")
-	elif type == "clash":
-		var cx := float(event.get("x", 48000)) / 100.0
-		var pos := Vector2(cx, 352.0)
-		sparks.append({"pos": pos, "age": 0, "block": false, "heavy": true, "climax": true, "life": 22})
-		trigger_impact_flash(pos, 5)
-		show_banner("CLASH!", Color("ffffff"), 0, 44)
 	elif type == "wave_clash":
 		var wx := float(event.get("x", 48000)) / 100.0
 		var wpos := Vector2(wx, 360.0)
@@ -172,29 +154,11 @@ func emit(event: Dictionary, location: Vector2) -> void:
 	elif type == "armor_absorb":
 		sparks.append({"pos": location, "age": 0, "block": true, "heavy": true, "climax": false, "life": 16})
 		show_banner("SUPER ARMOR!", Color("ff9e48"), clampi(int(event.get("target", 1)), 0, 1), 34)
-	elif type == "taunt_done":
-		if bool(event.get("zeroed", false)):
-			show_banner("HUMILIATION!", Color("ff78b8"), clampi(int(event.get("target", 0)), 0, 1), 54)
-		elif int(event.get("drained", 0)) > 0:
-			show_banner("TAUNT -100", Color("ffe08a"), clampi(int(event.get("target", 0)), 0, 1), 38)
-	elif type == "taunt_fail":
-		show_banner("装逼失败!", Color("ff6666"), clampi(int(event.get("target", 0)), 0, 1), 54)
-	elif type == "drop_pickup":
-		var dk: String = String(event.get("kind", ""))
-		var dside: int = clampi(int(event.get("target", 0)), 0, 1)
-		match dk:
-			"meat": show_banner("大肉回血 +180!", Color("7cff8c"), dside, 50)
-			"battery": show_banner("爆气电池 +1500!", Color("76e8ff"), dside, 50)
-			"chili": show_banner("魔鬼辣椒狂暴!", Color("ff5c28"), dside, 54)
-			"banana": show_banner("SLIP! 踩香蕉皮!", Color("ffe85c"), dside, 54)
-		sparks.append({"pos": location, "age": 0, "block": false, "heavy": true, "climax": false, "life": 18})
-	elif type in ["throw_tech", "recovery", "burst"]:
-		banner = {"throw_tech": "THROW BREAK", "recovery": "QUICK RISE", "burst": "POWER RELEASE"}[type]
-		banner_color = Color("7ce2de") if type == "burst" else Color("ffd78a")
+	elif type in ["throw_tech", "recovery"]:
+		banner = {"throw_tech": "THROW BREAK", "recovery": "QUICK RISE"}[type]
+		banner_color = Color("ffd78a")
 		banner_side = clampi(int(event.get("target", 0)), 0, 1)
 		banner_frames = 42
-		if type == "burst":
-			trigger_super_flash(location, Color("7ce2de"), 1)
 
 func tick() -> void:
 	for spark in sparks:

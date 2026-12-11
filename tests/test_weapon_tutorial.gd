@@ -73,22 +73,27 @@ func _check_keyboard() -> void:
 		Input.parse_input_event(event)
 		Input.flush_buffered_events()
 	var path := "res://builds/qa-controls-%d.json" % Time.get_ticks_usec()
-	_store_controls(path,[Profile.LEGACY_P1, Profile.DEFAULT_BINDINGS[1].slice(0, 8)])
+	_store_controls(path,[Profile.LEGACY_P1, Profile.LEGACY_P2])
 	controls.load_profile(path)
-	_require(controls.bindings[0]==Profile.DEFAULT_BINDINGS[0] and controls.bindings[0].size()==11,"old default migrates to 11-key UIJK+YHT")
+	_require(controls.bindings[0]==Profile.DEFAULT_BINDINGS[0] and controls.bindings[0].size()==8,"oldest default P1 migrates to 8-key UIJK")
+	_require(controls.bindings[1]==Profile.DEFAULT_BINDINGS[1],"old P2 numpad default migrates to the mirrored 4/5 over 1/2 grid")
 	var customized: Array = Profile.LEGACY_P1.duplicate()
 	customized[2] = KEY_T
-	_store_controls(path,[customized, Profile.DEFAULT_BINDINGS[1].slice(0, 8)])
+	_store_controls(path,[customized, Profile.DEFAULT_BINDINGS[1]])
 	controls.load_profile(path)
-	var expected_custom: Array = customized.duplicate()
-	expected_custom.append_array(Profile.DEFAULT_BINDINGS[0].slice(8))
-	_require(controls.bindings[0]==expected_custom,"old 8-key custom bindings stay intact and append Y/H/T")
-	var explicit_p1: Array = Profile.LEGACY_P1.duplicate()
-	explicit_p1.append_array(Profile.DEFAULT_BINDINGS[0].slice(8))
-	controls.bindings[0] = explicit_p1.duplicate()
+	_require(controls.bindings[0]==customized,"custom 8-key bindings stay intact")
+	var eleven: Array = Profile.DEFAULT_BINDINGS[0].duplicate()
+	eleven[4] = KEY_G
+	eleven.append_array([KEY_Y, KEY_H, KEY_T])
+	var file := FileAccess.open(path,FileAccess.WRITE)
+	file.store_string(JSON.stringify({"version":3,"bindings":[eleven, Profile.LEGACY_P2 + [KEY_KP_3, KEY_KP_6, KEY_KP_0]]}))
+	file = null
+	controls.load_profile(path)
+	_require(controls.bindings[0]==eleven.slice(0, 8) and controls.bindings[1]==Profile.DEFAULT_BINDINGS[1],"v1.3 11-key profile drops Y/H/T and keeps custom keys")
+	controls.bindings[1] = Profile.LEGACY_P2.duplicate()
 	controls.save_profile(path)
 	controls.load_profile(path)
-	_require(controls.bindings[0]==explicit_p1,"explicit current 11-key mapping is not migrated")
+	_require(controls.bindings[1]==Profile.LEGACY_P2,"a v4 profile that deliberately uses the old P2 layout is not migrated again")
 	DirAccess.remove_absolute(path)
 
 func _store_controls(path: String, rows: Array) -> void:
@@ -98,31 +103,17 @@ func _store_controls(path: String, rows: Array) -> void:
 func _check_latch_input() -> void:
 	var controls = Profile.new()
 	# Fast tap latched before sample() must survive even when key is no longer physically held
-	controls.latch_key(KEY_U, true)
+	controls.latch_key(KEY_U)
 	var first: Dictionary = controls.sample(0)
 	var second: Dictionary = controls.sample(0)
-	_require(first.buttons == 1 and not first.has("cheat") and second.buttons == 0, "fast button tap is latched for next physics tick and cleared")
-	# P1 O/P/L cheats fire when enabled and stay silent when disabled (e.g., tutorial)
-	for row in [[KEY_O, 1], [KEY_P, 2], [KEY_L, 3]]:
-		controls.latch_key(row[0], true)
+	_require(first.buttons == 1 and first.keys().size() == 3 and second.buttons == 0, "fast button tap is latched for next physics tick and cleared")
+	controls.latch_key(KEY_KP_5)
+	_require(controls.sample(1).buttons == 4, "P2 numpad 5 is heavy punch")
+	for key in [KEY_O, KEY_P, KEY_L, KEY_Y, KEY_H, KEY_T, KEY_KP_7, KEY_KP_3]:
+		controls.latch_key(key)
 		var res: Dictionary = controls.sample(0)
-		_require(int(res.get("cheat", 0)) == row[1], "P1 cheat key %s maps to id %d" % [OS.get_keycode_string(row[0]), row[1]])
-		_require(not controls.sample(0).has("cheat"), "cheat latch clears after consumption")
-	controls.latch_key(KEY_O, false)
-	_require(not controls.sample(0).has("cheat"), "cheats disabled when allow_cheat is false")
-	# P2 numpad 7/8/9 cheats
-	for row in [[KEY_KP_7, 1], [KEY_KP_8, 2], [KEY_KP_9, 3]]:
-		controls.latch_key(row[0], true)
-		_require(int(controls.sample(1).get("cheat", 0)) == row[1], "P2 numpad cheat id %d" % row[1])
-	# P1 Y/H/T and P2 KP_3/KP_6/KP_0 macro keys
-	for row in [[KEY_Y, 1], [KEY_H, 2], [KEY_T, 3]]:
-		controls.latch_key(row[0], false)
-		var mres: Dictionary = controls.sample(0)
-		_require(int(mres.get("macro", 0)) == row[1], "P1 macro key %s maps to %d" % [OS.get_keycode_string(row[0]), row[1]])
-		_require(not controls.sample(0).has("macro"), "P1 macro clears after consumption")
-	for row in [[KEY_KP_3, 1], [KEY_KP_6, 2], [KEY_KP_0, 3]]:
-		controls.latch_key(row[0], false)
-		_require(int(controls.sample(1).get("macro", 0)) == row[1], "P2 numpad macro id %d" % row[1])
+		var res2: Dictionary = controls.sample(1)
+		_require(res.keys().size() == 3 and res.buttons == 0 and res2.buttons == 0, "removed key %s produces no input" % OS.get_keycode_string(key))
 
 func _motion(game, button: int) -> void:
 	for input in [{"y":1},{"x":1,"y":1},{"x":1,"buttons":button}]:

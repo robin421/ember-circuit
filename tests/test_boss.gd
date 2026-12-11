@@ -29,8 +29,10 @@ func _check_boss_phase2_and_armor() -> void:
 	var arm_g = Combat.new(["cinder", "ember"], {"spawn": [420, 466]})
 	arm_g.state.fighters[1].hp = 600
 	arm_g.state.fighters[1].phase = 2
-	# Boss launches H ranged (or special) while cinder hits with fast jab A
-	arm_g.step([{"buttons": 1}, {"x": 0, "y": 0, "buttons": 0, "macro": 2}])
+	# Boss starts its quarter-circle special, then cinder interrupts it with a fast jab A
+	for input in [{"y": 1}, {"x": -1, "y": 1}, {"x": -1, "buttons": 1}]:
+		arm_g.step([NEUTRAL, input])
+	arm_g.step([{"buttons": 1}, NEUTRAL])
 	var absorbed := false
 	var boss_stayed_attacking := false
 	for _t in range(10):

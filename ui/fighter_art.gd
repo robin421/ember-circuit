@@ -4,22 +4,15 @@ const Combat = preload("res://core/combat.gd")
 # The poses in each attack clip are ordered startup, active, recovery.
 const ATTACK_POSES := {
 	"a": [2, 2], "b": [2, 2], "c": [2, 3], "d": [2, 3],
-	"special": [3, 2], "special_alt": [3, 2], "super": [4, 3], "throw": [2, 2],
-	"combo_bridge": [2, 2], "combo_ender": [2, 3], "super_2": [2, 3],
-	"climax": [3, 2], "climax_2": [2, 2], "climax_3": [3, 3],
-	"rush_fist": [2, 2], "rush_fist_2": [2, 2], "rush_fist_3": [2, 3],
-	"rush_kick": [2, 3], "rush_kick_2": [2, 3], "rush_kick_3": [2, 3],
-	"cheat_o": [2, 3], "cheat_o_2": [2, 3], "cheat_o_3": [2, 3], "cheat_o_4": [2, 3],
-	"cheat_p": [2, 2], "cheat_p_2": [2, 3],
-	"cheat_l": [2, 2], "cheat_l_2": [2, 3], "cheat_l_3": [2, 3],
-	"ranged": [3, 2], "special_3": [3, 2], "sig_throw": [2, 2], "taunt": [1, 4],
+	"special": [3, 2], "special_alt": [3, 2], "special_3": [3, 2],
+	"super": [4, 3], "climax": [3, 2], "throw": [2, 2],
 }
 const PORTRAITS := "res://assets/portraits.png"
 const ROSTER_PORTRAITS := "res://assets/roster_portraits.png"
 const BOSS_PORTRAIT := "res://assets/boss_portrait.png"
 const PORTRAIT_COLS := 5
 const PORTRAIT_ROWS := 4
-const PREVIEW_CLIPS := ["a", "combo_ender", "crouch_c", "special", "super", "climax"]
+const PREVIEW_CLIPS := ["a", "c", "crouch_c", "special", "super", "climax"]
 const PREVIEW_CYCLE := 64
 const PREVIEW_IDLE := 18
 const ARMED_FIGHTERS: Array[String] = []
@@ -100,9 +93,6 @@ func combat_pose(fighter: Dictionary, moves: Dictionary, tick: int, landing_fram
 		"attack":
 			var move: Dictionary = moves[fighter.move]
 			var move_name: String = fighter.move
-			if move_name == "taunt":
-				var tcount: int = int(sheets[id].clips.taunt[1])
-				return _pose(id, "taunt", clampi((int(fighter.move_frame) - 1) * tcount / 42, 0, tcount - 1))
 			var clip := move_name
 			var stance: String = move.get("stance", "")
 			if stance == "" and fighter.y < 0 and move.get("kind", "strike") == "strike" and not move.get("ground_only", false):
@@ -164,8 +154,6 @@ func combat_pose(fighter: Dictionary, moves: Dictionary, tick: int, landing_fram
 			if elapsed < Combat.ROLL_TICKS - Combat.ROLL_MOBILE:
 				return _pose(id, "evade", _segment(elapsed, Combat.ROLL_TICKS - Combat.ROLL_MOBILE, pose_count - 2))
 			return _pose(id, "evade", pose_count - 2 + int(fighter.action_timer <= 5))
-		"burst":
-			return _pose(id, "burst", clampi((16 - int(fighter.action_timer)) / 5, 0, 2))
 	return idle_pose(id, tick)
 
 func result_pose(fighter: Dictionary, index: int, winner: int, tick: int) -> int:
@@ -323,9 +311,8 @@ func draw_special(canvas: CanvasItem, fighter: Dictionary, move: Dictionary, _bo
 	var deep := colour.darkened(0.32)
 	var bright := colour.lightened(0.66)
 	var mname: String = String(fighter.move)
-	var is_cheat: bool = mname.begins_with("cheat_")
-	var is_climax: bool = mname.begins_with("climax") or is_cheat
-	var is_super: bool = mname.begins_with("super")
+	var is_climax: bool = mname == "climax"
+	var is_super: bool = mname == "super"
 	var tier := 1.55 if is_climax else (1.28 if is_super else 1.08)
 	var vfx_type: String = String(move.get("vfx", ""))
 	if vfx_type in ["orochinagi_charge", "orochinagi"]:
@@ -336,10 +323,6 @@ func draw_special(canvas: CanvasItem, fighter: Dictionary, move: Dictionary, _bo
 		colour = Color("c93cff")
 		deep = Color("2d0748")
 		bright = Color("ff9df2")
-	elif vfx_type in ["tatsumaki", "genei_kick"] and is_cheat:
-		colour = Color("4ef2ff")
-		deep = Color("165a96")
-		bright = Color("fff5c4")
 	var mframe: int = int(fighter.move_frame)
 	var startup: int = int(move.startup)
 	var active: int = int(move.active)
@@ -453,7 +436,7 @@ func draw_special(canvas: CanvasItem, fighter: Dictionary, move: Dictionary, _bo
 		_slash(canvas, p_start, p_end, Vector2(92.0 * facing, -28.0), Color(deep, 0.58 * fade), 38.0 * bloom)
 		_slash(canvas, p_start + Vector2(6.0 * facing, -12.0), p_end + Vector2(-8.0 * facing, 8.0), Vector2(70.0 * facing, -18.0), Color(colour, 0.92 * fade), 22.0 * bloom)
 		_slash(canvas, p_start + Vector2(10.0 * facing, -24.0), p_end + Vector2(-14.0 * facing, 14.0), Vector2(50.0 * facing, -10.0), Color(bright, 0.98 * fade), 8.0 * bloom)
-		if is_climax or is_super or mname == "combo_ender":
+		if is_climax or is_super:
 			_slash(canvas, p_start + Vector2(36.0 * facing, -4.0), p_end + Vector2(28.0 * facing, 16.0), Vector2(-38.0 * facing, -30.0), Color(colour, 0.80 * fade), 16.0 * bloom)
 		_draw_sparks(canvas, center, facing, colour, bright, 14 if is_climax else 8, tick, 86.0 * bloom, fade)
 		_draw_elemental_overlay(canvas, fighter.id, center, foot, facing, colour, bright, bloom, fade, tick)
@@ -502,7 +485,7 @@ func draw_special(canvas: CanvasItem, fighter: Dictionary, move: Dictionary, _bo
 	_slash(canvas, from_pt, to_pt, bend, Color(deep, 0.55 * fade), 36.0 * bloom)
 	_slash(canvas, from_pt + Vector2(6.0 * facing, 5.0), to_pt, bend * 0.88, Color(colour, 0.90 * fade), 20.0 * bloom)
 	_slash(canvas, from_pt + Vector2(12.0 * facing, 10.0), to_pt, bend * 0.75, Color(bright, 0.98 * fade), 6.5 * bloom)
-	if is_climax or is_super or mname == "combo_ender":
+	if is_climax or is_super:
 		var from2 := Vector2(near_x, center.y + box.size.y * 0.66 * bloom)
 		var to2 := Vector2(far_x + 22.0 * facing, center.y - box.size.y * 0.68 * bloom)
 		_slash(canvas, from2, to2, Vector2(48.0 * facing * bloom, 18.0 * bloom), Color(colour, 0.80 * fade), 16.0 * bloom)
@@ -1408,7 +1391,7 @@ func draw_normal_effect(canvas: CanvasItem, fighter: Dictionary, move_def: Dicti
 	var startup: int = int(move_def.startup)
 	var active: int = int(move_def.active)
 	var move: String = String(fighter.move)
-	var heavy := move in ["c", "crouch_c", "crouch_d", "air_c", "d", "combo_bridge"]
+	var heavy := move in ["c", "crouch_c", "crouch_d", "air_c", "d"]
 	var linger := 9 if heavy else 5
 	if mframe <= startup or mframe > startup + active + linger:
 		return

@@ -1,5 +1,7 @@
-"""Original character designs, exclusive 4-beat combos, supers, and 3-stage climax data."""
-from roster_lore import LORE, V13_MOVES
+"""Original character designs, normals, specials, supers and climax data."""
+import copy
+
+from roster_lore import LORE, SIGNATURE_MOVES
 
 ROSTER_ORDER = [
     # Row 0: Dockyard original vanguard + coastal boxing
@@ -12,95 +14,32 @@ ROSTER_ORDER = [
     "luana", "amadou", "tariq", "olga", "mateo",
 ]
 
-# Shared exclusive combo & climax metadata for ALL 20 fighters:
-# (combo_hint, beat_keys, bridge_name, ender_name, ender_vfx, ender_extra,
-#  super2_name, climax_name, c2_name, c3_name, climax_vfx, c3_extra)
-SIGNATURE_KITS = {
-    "cinder": (
-        "U → J → I → I", ["a", "b", "c", "c"], "撞肩碎岩", "贴地熔岩破", "ground_fire_surge", dict(launch=560),
-        "三重怒涛喷泉·极", "猛狼破城冲", "零距锁敌轰", "猛狼破城巨炮", "buster_wolf", dict(launch=800),
-    ),
-    "vale": (
-        "U → J → I → K", ["a", "b", "c", "d"], "旋步新月切", "十字手刀裂", "moon_slasher", dict(spin=True),
-        "螺旋爆裂刺·引爆", "苍穹V字跃", "赤青交错斩", "苍穹V字裂空斩", "v_slasher", dict(launch=760),
-    ),
-    "atlas": (
-        "U → J → K → K", ["a", "b", "d", "d"], "顶肘撞胸", "震岳重拳落", "jirai_quake", dict(hitstun=34),
-        "百万重拳压杀·终", "奈落极乐连环摔", "拔山左右贯", "奈落崩天巨震", "seismic", dict(knockdown=34),
-    ),
-    "nox": (
-        "U → J → K → I", ["a", "b", "d", "c"], "反手蛇鞭挑", "暗影断月划", "whip_slash", dict(hitstun=32),
-        "霸王裂空巨波·余芒", "暗黑疾冲锁喉", "狂蛇裂魂撕", "暗黑断头压杀", "dark_pillar", dict(launch=780),
-    ),
-    "kofi": (
-        "U → J → I → I", ["a", "b", "c", "c"], "垫步机炮连", "爆炎碎肋勾", "vulcan_punch", dict(launch=580),
-        "骑乘爆裂机炮·终", "银河超蓄力", "爆炎碎甲轰", "银河幻影·核爆拳", "galactica_phantom", dict(launch=820),
-    ),
-    "suri": (
-        "U → J → I → K", ["a", "b", "c", "d"], "箍颈爆裂膝", "飞身虎破踵", "pillar", dict(launch=580),
-        "爆裂飓风连膝·终", "狂岚聚风破", "暴风八连膝", "毁灭死亡龙卷风", "screw_upper", dict(launch=820),
-    ),
-    "jin": (
-        "U → J → I → K", ["a", "b", "c", "d"], "垫步半月踢", "飞燕双旋斩", "hienzan", dict(launch=600, spin=True),
-        "空翔天舞连脚·终", "疾风贴身闪", "凤凰十连舞", "苍穹凤凰乱舞脚", "phoenix_kick", dict(launch=800, spin=True),
-    ),
-    "mei": (
-        "U → J → I → I", ["a", "b", "c", "c"], "飞扇旋步切", "红莲袖舞踹", "flame_spin", dict(launch=580),
-        "水鸟飞扇乱舞·终", "红莲引火诀", "火袖旋风袭", "红莲火凤忍蜂冲", "shinobi_bee", dict(launch=780),
-    ),
-    "akira": (
-        "U → J → I → I", ["a", "b", "c", "c"], "荒步炽炎拳", "炎龙升空掌", "oniyaki", dict(launch=580),
-        "霸王翔吼巨炮·余震", "赤炎封阵柱", "天丛云乱打", "最终决战·天丛云", "mushiki", dict(launch=800),
-    ),
-    "ren": (
-        "U → J → I → K", ["a", "b", "c", "d"], "抓襟崩架摔", "顺势猎鹰投", "seismic", dict(launch=560),
-        "爆炎高空背摔·压", "飞身锁肩擒", "连环高抛砸", "终极三连折背狂欢", "seismic", dict(knockdown=36),
-    ),
-    "ayu": (
-        "U → J → I → K", ["a", "b", "c", "d"], "暗月穿步爪", "冥火葵花劈", "yaotome_slash", dict(hitstun=32),
-        "冥火大蛇紫剃·终", "冥火八酒封", "暗月狂爪撕", "冥火封魂狂爪葬", "yaotome_pillar", dict(launch=760),
-    ),
-    "rafa": (
-        "U → J → I → I", ["a", "b", "c", "c"], "感电连环拳", "真空电光旋", "raijinken", dict(spin=True),
-        "幻影电光螺旋·终", "高压雷网锁", "极电连环闪", "极电·天罚雷光拳", "raikoken", dict(launch=780),
-    ),
-    "dae": (
-        "U → J → I → K", ["a", "b", "c", "d"], "扣带铁山靠", "掀山粉碎撞", "jirai_quake", dict(hitstun=34),
-        "泰山崩天压杀·震", "狂暴蛮牛冲", "拔山连环撞", "暴走天崩地裂震", "jirai_quake", dict(knockdown=36),
-    ),
-    "celine": (
-        "U → J → I → K", ["a", "b", "c", "d"], "毒蛇弹步踢", "蔷薇二段鞭", "rose_dance", dict(launch=580),
-        "双重毒蛇连击·踵", "萨瓦特幻步", "蔷薇八连踢", "幻影惊异蔷薇舞", "rose_dance", dict(launch=780),
-    ),
-    "bianca": (
-        "U → I → I → K", ["a", "c", "c", "d"], "镜影疾风刺", "双生银十字", "mirror_clone", dict(launch=560),
-        "三籁幻影掌阵·终", "镜影双生闪", "三籁群像刺", "零技·圣银封印柱", "sacred_seal", dict(launch=760),
-    ),
-    "luana": (
-        "U → J → K → K", ["a", "b", "d", "d"], "侧手幻影腿", "月轮龙斩翔", "genei_kick", dict(spin=True, launch=580),
-        "九头龙闪极速·终", "疾风滑步袭", "狂龙乱舞脚", "极限狂龙升天踢", "genei_kick", dict(spin=True, launch=800),
-    ),
-    "amadou": (
-        "U → J → I → I", ["a", "b", "c", "c"], "赤炎踏步膝", "红莲扳机踢", "heat_drive", dict(hitstun=34),
-        "赤红热动贯通·爆", "赤炎定身环", "红莲闪现乱", "链星·红莲十字爆", "heat_drive", dict(launch=780),
-    ),
-    "tariq": (
-        "U → J → I → K", ["a", "b", "c", "d"], "转腕火轮拳", "三节旋风劈", "fire_wheel_spin", dict(launch=560),
-        "红莲大旋风拳·爆", "火炎三节旋", "烈焰风车阵", "超火炎旋风裂天拳", "fire_wheel_spin", dict(knockdown=34),
-    ),
-    "olga": (
-        "U → J → I → K", ["a", "b", "c", "d"], "滑步锁腿剪", "狂花回旋摔", "thunder_carnival", dict(hitstun=34),
-        "极北台风回旋·锁", "狂花锁颈投", "螺旋连环摔", "宿命·荒雷狂欢投", "thunder_carnival", dict(knockdown=36),
-    ),
-    "mateo": (
-        "U → J → I → K", ["a", "b", "c", "d"], "星光跃步踢", "凤凰流星扑", "crystal_phoenix", dict(launch=600, self_lift=380),
-        "超裂破流星·爆", "闪光水晶环", "超音速旋空", "闪光水晶鹰神坠", "crystal_phoenix", dict(self_lift=440, knockdown=36),
-    ),
-    "ember": (
-        "U → J → I → K", ["a", "b", "c", "d"], "炎冠破甲肘", "王座崩灭掌", "dark_pillar", dict(launch=640),
-        "灰烬天柱·焚世", "万象归烬·始", "灰烬王座连轰", "万象归烬·终焉", "orochinagi", dict(launch=860),
-    ),
+# Per-fighter 2-bar climax: (display name, vfx style, finishing-hit extras).
+CLIMAX = {
+    "cinder": ("猛狼破城冲", "buster_wolf", dict(launch=800)),
+    "vale": ("苍穹V字跃", "v_slasher", dict(launch=760)),
+    "atlas": ("奈落极乐连环摔", "seismic", dict(knockdown=34)),
+    "nox": ("暗黑疾冲锁喉", "dark_pillar", dict(launch=780)),
+    "kofi": ("银河超蓄力", "galactica_phantom", dict(launch=820)),
+    "suri": ("狂岚聚风破", "screw_upper", dict(launch=820)),
+    "jin": ("疾风贴身闪", "phoenix_kick", dict(launch=800, spin=True)),
+    "mei": ("红莲引火诀", "shinobi_bee", dict(launch=780)),
+    "akira": ("赤炎封阵柱", "mushiki", dict(launch=800)),
+    "ren": ("飞身锁肩擒", "seismic", dict(knockdown=36)),
+    "ayu": ("冥火八酒封", "yaotome_pillar", dict(launch=760)),
+    "rafa": ("高压雷网锁", "raikoken", dict(launch=780)),
+    "dae": ("狂暴蛮牛冲", "jirai_quake", dict(knockdown=36)),
+    "celine": ("萨瓦特幻步", "rose_dance", dict(launch=780)),
+    "bianca": ("镜影双生闪", "sacred_seal", dict(launch=760)),
+    "luana": ("疾风滑步袭", "genei_kick", dict(spin=True, launch=800)),
+    "amadou": ("赤炎定身环", "heat_drive", dict(launch=780)),
+    "tariq": ("火炎三节旋", "fire_wheel_spin", dict(knockdown=34)),
+    "olga": ("狂花锁颈投", "thunder_carnival", dict(knockdown=36)),
+    "mateo": ("闪光水晶环", "crystal_phoenix", dict(self_lift=440, knockdown=36)),
+    "ember": ("万象归烬·始", "orochinagi", dict(launch=860)),
 }
+
+GRAPPLERS = {"atlas", "ren", "dae", "amadou", "olga"}
 
 # Country/style, equipment, advantage, weakness, HP, speed, jump, AI distance (px), role, ai_profile.
 FIGHTERS = {
@@ -264,22 +203,22 @@ SPECIALS = {
 }
 
 NORMAL_NAMES = {
-    "kofi": ("刺步直拳", "低位垫踢", "踏进重摆", "腾步下劈腿", "近身抱摔"),
-    "suri": ("前手截击", "贴地扫腿", "短肘切入", "飞膝冲顶", "箍颈膝摔"),
-    "jin": ("近身短掌", "横脚拦路", "侧身长踢", "高抬下劈腿", "旋步绊摔"),
-    "mei": ("短步直拳", "截腿扫击", "进步组合", "挑步高劈腿", "抄腿靠摔"),
-    "akira": ("定步前拳", "截足低踢", "踏进正拳", "踵落重劈腿", "引身投落"),
-    "ren": ("前手搭架", "足拂低扫", "进肩压迫", "高抬车轮踢", "大外刈"),
-    "ayu": ("低架截腕", "划足扫步", "换肩短打", "旋身落踵踢", "锁肘别摔"),
-    "rafa": ("前手抢拍", "踏步截腿", "双拳交击", "腾步飞鞭腿", "夹臂反摔"),
-    "dae": ("搭手试探", "勾足低扫", "顶肩进身", "提膝重踏", "提腰翻摔"),
-    "celine": ("前手点打", "低位弹踢", "直线推踢", "落步高鞭腿", "扣肩扫落"),
-    "bianca": ("近身掌击", "滑步截胫", "直线长掌", "高线鞭踢", "勾腕别摔"),
-    "luana": ("摆身点打", "回身低扫", "跨身弧踢", "翻步大车轮", "剪步掀翻"),
-    "amadou": ("压步直拳", "外侧扫胫", "进身摆拳", "高抬重踏踢", "抱腰压摔"),
-    "tariq": ("肘尖短点", "踏步低踢", "平步长拳", "旋身重鞭腿", "横臂别摔"),
-    "olga": ("前手试探", "内侧扫脚", "重摆压身", "高抬重劈腿", "切腰摔落"),
-    "mateo": ("垫步轻拳", "滑步低踢", "转身飞踢", "腾空落踵踢", "旋身剪摔"),
+    "kofi": ("刺步直拳", "低位垫踢", "踏进重摆", "腾步下劈腿"),
+    "suri": ("前手截击", "贴地扫腿", "短肘切入", "飞膝冲顶"),
+    "jin": ("近身短掌", "横脚拦路", "侧身长踢", "高抬下劈腿"),
+    "mei": ("短步直拳", "截腿扫击", "进步组合", "挑步高劈腿"),
+    "akira": ("定步前拳", "截足低踢", "踏进正拳", "踵落重劈腿"),
+    "ren": ("前手搭架", "足拂低扫", "进肩压迫", "高抬车轮踢"),
+    "ayu": ("低架截腕", "划足扫步", "换肩短打", "旋身落踵踢"),
+    "rafa": ("前手抢拍", "踏步截腿", "双拳交击", "腾步飞鞭腿"),
+    "dae": ("搭手试探", "勾足低扫", "顶肩进身", "提膝重踏"),
+    "celine": ("前手点打", "低位弹踢", "直线推踢", "落步高鞭腿"),
+    "bianca": ("近身掌击", "滑步截胫", "直线长掌", "高线鞭踢"),
+    "luana": ("摆身点打", "回身低扫", "跨身弧踢", "翻步大车轮"),
+    "amadou": ("压步直拳", "外侧扫胫", "进身摆拳", "高抬重踏踢"),
+    "tariq": ("肘尖短点", "踏步低踢", "平步长拳", "旋身重鞭腿"),
+    "olga": ("前手试探", "内侧扫脚", "重摆压身", "高抬重劈腿"),
+    "mateo": ("垫步轻拳", "滑步低踢", "转身飞踢", "腾空落踵踢"),
 }
 
 
@@ -292,213 +231,60 @@ def move(startup, active, recovery, damage, box, **options):
     ) | options
 
 
+def finish_throw(ident, reach):
+    """Close throw (towards/back + HP) playing the fighter's scripted choreography."""
+    throw = copy.deepcopy(SIGNATURE_MOVES[ident]["throw"])
+    stages = throw["throw_script"]["stages"]
+    target = 150 if ident == "ember" else (165 if ident in GRAPPLERS else 130)
+    raw = [stage["damage"] for stage in stages]
+    total = sum(raw)
+    for stage, value in zip(stages, raw):
+        stage["damage"] = value * target // total
+    stages[-1]["damage"] += target - sum(stage["damage"] for stage in stages)
+    throw["hitbox"] = [0, -80, reach, 80]
+    return throw
+
+
 def apply_signature_kit(ident, profile_dict):
-    """Attach each fighter's exclusive 4-beat combo, 2-stage super, and 3-stage climax."""
-    (
-        combo_hint, beat_keys, bridge_name, ender_name, ender_vfx, ender_extra,
-        super2_name, climax_name, c2_name, c3_name, climax_vfx, c3_extra,
-    ) = SIGNATURE_KITS[ident]
+    """Attach the scripted throw, third special, multi-hit super and 2-bar climax."""
+    climax_name, climax_vfx, climax_extra = CLIMAX[ident]
     moves = profile_dict["moves"]
 
-    # Ensure every cancel-capable move can cancel into climax as well as super.
-    for key, m in moves.items():
-        if "super" in m["cancels"] and "climax" not in m["cancels"]:
-            m["cancels"].append("climax")
-
-    # Beat 1 -> Beat 2
-    if "b" not in moves["a"]["cancels"]:
-        moves["a"]["cancels"].insert(0, "b")
-    if beat_keys[1] != "b":
-        moves["a"]["chain_map"] = {beat_keys[1]: "b"}
-
-    # Beat 2 -> Beat 3 (combo_bridge)
-    if "combo_bridge" not in moves["b"]["cancels"]:
-        moves["b"]["cancels"].insert(0, "combo_bridge")
-    moves["b"]["chain_map"] = {beat_keys[2]: "combo_bridge"}
-
-    # Beat 3: combo_bridge
-    moves["combo_bridge"] = move(
-        8, 4, 18, 56, [10, -84, 86, 58],
-        name=bridge_name, hitstun=26, blockstun=12, hitstop=8, push=700, travel=150,
-        cancel_window=[9, 20],
-        cancels=["combo_ender", "special", "special_alt", "super", "climax"],
-        chain_map={beat_keys[3]: "combo_ender"},
-        ground_only=True, vfx=ender_vfx,
-    )
-
-    # Beat 4: combo_ender
-    ender_opts = dict(
-        name=ender_name, hitstun=32, blockstun=13, hitstop=11, push=1250, travel=220,
-        cancel_window=[10, 22],
-        cancels=["special", "special_alt", "super", "climax"],
-        ground_only=True, vfx=ender_vfx,
-    ) | ender_extra
-    moves["combo_ender"] = move(9, 5, 23, 84, [10, -96, 102, 70], **ender_opts)
-
-    # 1-bar Super Stage 2 (multi-hit extended flurry + auto_chain for all strike supers)
     sp = moves["super"]
     sp.setdefault("vfx", climax_vfx)
     if sp.get("kind", "strike") == "strike" and "wave" not in sp:
-        sp["auto_chain"] = "super_2"
-        sp["flurry_repeats"] = 3
-        sp["lock_close"] = True
-        sp["hitstun"] = 32
-        sp["hitstop"] = 7
-        sp["push"] = 220
-        sp["damage"] = 64
-    moves["super_2"] = move(
-        7, 9, 32, 108, [10, -106, 128, 80],
-        name=super2_name, hitstun=34, blockstun=13, hitstop=14, push=1650, travel=200,
-        ground_only=True, no_meter_gain=True, vfx=sp.get("vfx", climax_vfx), launch=700,
-    )
+        sp.update(flurry_repeats=4, lock_close=True, hitstun=32, hitstop=7, push=220, damage=62, knockdown=30)
 
-    # 2-bar Climax Ultimate (~3.6s 7-hit hit-confirmed cinematic flurry)
     moves["climax"] = move(
-        9, 7, 30, 110, [12, -94, 124, 68],
+        9, 7, 30, 82, [12, -94, 124, 68],
         name=climax_name, hitstun=34, blockstun=14, hitstop=10, push=280, travel=300,
-        cost=2000, auto_chain="climax_2", lock_close=True, ground_only=True, vfx=climax_vfx,
-    )
-    moves["climax_2"] = move(
-        3, 5, 24, 58, [10, -106, 122, 76],
-        name=c2_name, hitstun=34, blockstun=12, hitstop=6, push=160, travel=110,
-        cost=0, no_meter_gain=True, flurry_repeats=4, lock_close=True,
-        auto_chain="climax_3", ground_only=True, vfx=climax_vfx,
-    )
-    moves["climax_3"] = move(
-        7, 9, 36, 130, [10, -112, 138, 86],
-        name=c3_name, hitstun=38, blockstun=14, hitstop=14, push=1800, travel=150,
-        cost=0, no_meter_gain=True, flurry_repeats=2, lock_close=True,
-        ground_only=True, vfx=climax_vfx, **c3_extra,
+        cost=2000, flurry_repeats=5, lock_close=True, ground_only=True, vfx=climax_vfx,
+        **climax_extra,
     )
 
-    # Dash Rush Hand Combo (前前 + 手: 荒咬式突进三连拳)
-    moves["rush_fist"] = move(
-        6, 4, 18, 48, [10, -86, 92, 58],
-        name="疾步荒咬拳", hitstun=26, blockstun=11, hitstop=8, push=500, travel=440,
-        cancel_window=[7, 16], cancels=["rush_fist_2", "special", "special_alt", "super", "climax"],
-        auto_chain="rush_fist_2", ground_only=True, vfx="slash",
-    )
-    moves["rush_fist_2"] = move(
-        5, 4, 18, 54, [10, -90, 96, 62],
-        name="九伤连环摆", hitstun=28, blockstun=11, hitstop=9, push=500, travel=240,
-        cancel_window=[6, 15], cancels=["rush_fist_3", "special", "special_alt", "super", "climax"],
-        auto_chain="rush_fist_3", grounded_chain=True, lock_close=True, ground_only=True, vfx="slash",
-    )
-    moves["rush_fist_3"] = move(
-        6, 5, 22, 76, [12, -98, 108, 72],
-        name="七濑破甲劈", hitstun=32, blockstun=12, hitstop=12, push=1450, travel=200,
-        knockdown=26, grounded_chain=True, ground_only=True, vfx="pillar",
-    )
-
-    # Dash Rush Kick Combo (前前 + 脚: 龙卷旋风踢 + 罗伯特幻影脚三连腿)
-    moves["rush_kick"] = move(
-        6, 7, 20, 52, [-24, -96, 128, 70],
-        name="龙卷旋风突", hitstun=30, blockstun=12, hitstop=8, push=450, travel=420,
-        self_lift=210, spin=True, cancel_window=[7, 18], cancels=["rush_kick_2", "super", "climax"],
-        auto_chain="rush_kick_2", ground_only=True, vfx="tatsumaki",
-    )
-    moves["rush_kick_2"] = move(
-        4, 6, 18, 58, [8, -98, 112, 74],
-        name="幻影百裂脚", hitstun=28, blockstun=12, hitstop=9, push=450, travel=140,
-        auto_chain="rush_kick_3", grounded_chain=True, lock_close=True, ground_only=True, vfx="genei_kick",
-    )
-    moves["rush_kick_3"] = move(
-        5, 5, 23, 78, [10, -118, 114, 88],
-        name="飞燕龙神劈", hitstun=32, blockstun=12, hitstop=12, push=1500, travel=180,
-        launch=660, self_lift=320, grounded_chain=True, ground_only=True, vfx="pillar",
-    )
-
-    # Cheat O: 龙卷幻影破 (~3.9s up to 12-hit Ryu Tatsumaki x4 + Robert Genei Kyaku x7 + Hien launcher)
-    moves["cheat_o"] = move(
-        6, 8, 22, 46, [-36, -102, 156, 78],
-        name="龙卷旋风脚", hitstun=36, blockstun=12, hitstop=6, push=220, travel=210,
-        self_lift=190, spin=True, cost=1000, no_meter_gain=True,
-        flurry_repeats=4, always_flurry=True, auto_chain="cheat_o_2", ground_only=True, vfx="tatsumaki",
-    )
-    moves["cheat_o_2"] = move(
-        3, 5, 20, 48, [8, -104, 128, 78],
-        name="罗伯特幻影脚·壹", hitstun=34, blockstun=12, hitstop=5, push=150, travel=80,
-        cost=0, no_meter_gain=True, flurry_repeats=4, auto_chain="cheat_o_3",
-        grounded_chain=True, lock_close=True, ground_only=True, vfx="genei_kick",
-    )
-    moves["cheat_o_3"] = move(
-        3, 5, 20, 52, [8, -108, 130, 82],
-        name="罗伯特幻影脚·贰", hitstun=36, blockstun=12, hitstop=5, push=150, travel=80,
-        cost=0, no_meter_gain=True, flurry_repeats=3, auto_chain="cheat_o_4",
-        grounded_chain=True, lock_close=True, ground_only=True, vfx="genei_kick",
-    )
-    moves["cheat_o_4"] = move(
-        7, 10, 34, 140, [10, -130, 138, 98],
-        name="飞燕凤翼翔", hitstun=38, blockstun=14, hitstop=16, push=1750, travel=190,
-        launch=840, self_lift=390, cost=0, no_meter_gain=True,
-        grounded_chain=True, lock_close=True, ground_only=True, vfx="pillar",
-    )
-
-    # Cheat P: 里百八式·大蛇薙 (~3.8s 7-hit Kyo Aragami x2 -> 5-wave Giant Orochinagi Roaring Flame Wall)
-    moves["cheat_p"] = move(
-        9, 8, 20, 68, [10, -104, 136, 78],
-        name="荒咬·聚火", hitstun=38, blockstun=14, hitstop=8, push=220, travel=220,
-        cost=2000, no_meter_gain=True, flurry_repeats=2, always_flurry=True,
-        auto_chain="cheat_p_2", always_chain=True, ground_only=True, vfx="orochinagi_charge",
-    )
-    moves["cheat_p_2"] = move(
-        9, 11, 38, 118, [6, -195, 310, 195],
-        name="里百八式·大蛇薙", hitstun=38, blockstun=16, hitstop=7, push=340, travel=65,
-        launch=860, cost=0, no_meter_gain=True, flurry_repeats=5, always_flurry=True,
-        grounded_chain=True, ground_only=True, vfx="orochinagi",
-    )
-
-    # Cheat L: 禁式·八稚女 (~4.1s 12-hit Iori Shadow Dash -> 8-Claw Lock-In Frenzy -> 3-Wave Purple Pillar)
-    moves["cheat_l"] = move(
-        6, 8, 22, 85, [8, -88, 152, 68],
-        name="八稚女·暗影疾冲", hitstun=38, blockstun=13, hitstop=10, push=160, travel=780,
-        cost=2000, no_meter_gain=True, auto_chain="cheat_l_2",
-        ground_only=True, vfx="yaotome_dash",
-    )
-    moves["cheat_l_2"] = move(
-        2, 5, 22, 48, [6, -106, 134, 82],
-        name="八稚女·狂爪八连", hitstun=36, blockstun=14, hitstop=5, push=100, travel=45,
-        cost=0, no_meter_gain=True, flurry_repeats=8, auto_chain="cheat_l_3",
-        grounded_chain=True, lock_close=True, ground_only=True, vfx="yaotome_slash",
-    )
-    moves["cheat_l_3"] = move(
-        11, 10, 38, 115, [-24, -220, 200, 220],
-        name="八稚女·紫炎终爆", hitstun=40, blockstun=16, hitstop=11, push=1850, travel=30,
-        launch=880, cost=0, no_meter_gain=True, flurry_repeats=3,
-        grounded_chain=True, lock_close=True, ground_only=True, vfx="yaotome_pillar",
-    )
-
-    profile_dict["combo_hint"] = combo_hint
-    profile_dict["combo_keys"] = beat_keys
-    profile_dict["climax_name"] = climax_name
-
-    # v1.3 signature throws (Y), ranged moves (H), 3rd specials (qcb+punch), taunt (T), and lore
-    v13 = V13_MOVES[ident]
-    lore = LORE[ident]
-    moves["sig_throw"] = v13["sig_throw"]
-    moves["ranged"] = move(10, 4, 24, 90, [20, -82, 84, 50]) | v13["ranged"]
-    sp3_data = dict(v13["special_3"])
+    moves["throw"] = finish_throw(ident, int(profile_dict["throw_range"]))
+    sp3_data = dict(SIGNATURE_MOVES[ident]["special_3"])
     if sp3_data.get("kind", "strike") == "strike" and sp3_data.get("damage", 0) > 0:
         s3 = int(sp3_data.get("startup", 10))
         a3 = int(sp3_data.get("active", 5))
         sp3_data.setdefault("cancel_window", [s3 + 1, s3 + a3 + 6])
         sp3_data.setdefault("cancels", ["super", "climax"])
     moves["special_3"] = move(10, 5, 24, 110, [14, -90, 90, 62]) | sp3_data
-    moves["taunt"] = move(
-        1, 39, 1, 0, [0, 0, 0, 0],
-        name="挑衅", kind="taunt", level="mid", ground_only=True,
-        taunt_line=lore["taunt_line"],
-    )
-    for key, m in moves.items():
-        if "special_alt" in m.get("cancels", []) and "special_3" not in m["cancels"]:
-            m["cancels"].insert(m["cancels"].index("special_alt") + 1, "special_3")
-    profile_dict["ranged_move"] = "ranged"
+
+    for m in moves.values():
+        cancels = m["cancels"]
+        if "super" in cancels and "climax" not in cancels:
+            cancels.insert(cancels.index("super") + 1, "climax")
+        if "special_alt" in cancels and "special_3" not in cancels:
+            cancels.insert(cancels.index("special_alt") + 1, "special_3")
+
+    lore = LORE[ident]
+    profile_dict["climax_name"] = climax_name
     profile_dict["country"] = lore["country"]
     profile_dict["tagline"] = lore["tagline"]
     profile_dict["bio"] = lore["bio"]
     profile_dict["win_quotes"] = lore["win_quotes"]
     profile_dict["ending"] = lore["ending"]
-    profile_dict["taunt_line"] = lore["taunt_line"]
     return profile_dict
 
 
@@ -554,10 +340,6 @@ def boss_definition():
         name="灰烬天柱", cost=1000, travel=280, hitstop=13, hitstun=32,
         ground_only=True, vfx="dark_pillar",
     )
-    moves["throw"] = move(
-        3, 2, 27, 140, [0, -80, 76, 80],
-        name="王座压掷", kind="throw", level="throw", hitstun=32, blockstun=0, push=2600,
-    )
     return apply_signature_kit("ember", dict(
         id="ember", name="烬王 EMBER", is_boss=True, role="BOSS",
         style="灰烬王座 · 霸体炎拳", weapon="不灭炎冠",
@@ -571,7 +353,7 @@ def boss_definition():
 
 def definition(key):
     style, gear, strength, weakness, hp, speed, jump, distance, role, profile = FIGHTERS[key]
-    a_name, b_name, c_name, d_name, throw_name = NORMAL_NAMES[key]
+    a_name, b_name, c_name, d_name = NORMAL_NAMES[key]
     moves = {}
     for command, name, (s, a, r, d, band, reach) in zip("abcd", (a_name, b_name, c_name, d_name), NORMALS[key]):
         offset = 50 if command == "c" and key in ("bianca", "jin", "celine") else (32 if command == "c" and key == "tariq" else 9)
@@ -651,12 +433,8 @@ def definition(key):
         hitstop=13, hitstun=31, cost=1000, cancel_window=[0, 0], cancels=[], ground_only=True,
     ) | super_overrides
 
-    throws = key in ("ren", "dae", "amadou", "olga")
+    throws = key in GRAPPLERS
     reach = 74 if throws else 59
-    moves["throw"] = move(
-        3, 2, 27, 139 if throws else 108, [0, -80, reach, 80],
-        name=throw_name, kind="throw", level="throw", hitstun=32, blockstun=0, push=2400,
-    )
     return apply_signature_kit(key, dict(
         id=key, name=key.upper(), role=role, style=style, weapon=gear,
         strength=strength, weakness=weakness,

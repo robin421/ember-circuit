@@ -5,28 +5,15 @@ const Main = preload("res://scenes/main.tscn")
 const FighterArt = preload("res://ui/fighter_art.gd")
 const ROSTER = Combat.ROSTER
 const FIRST_ACTIVE_POSE = {
-	"a": 2, "b": 2, "c": 2, "d": 2, "special": 3, "special_alt": 3, "super": 4, "throw": 2,
-	"combo_bridge": 2, "combo_ender": 2, "super_2": 2, "climax": 3, "climax_2": 2, "climax_3": 3,
-	"rush_fist": 2, "rush_fist_2": 2, "rush_fist_3": 2,
-	"rush_kick": 2, "rush_kick_2": 2, "rush_kick_3": 2,
-	"cheat_o": 2, "cheat_o_2": 2, "cheat_o_3": 2, "cheat_o_4": 2,
-	"cheat_p": 2, "cheat_p_2": 2,
-	"cheat_l": 2, "cheat_l_2": 2, "cheat_l_3": 2,
-	"ranged": 3, "special_3": 3, "sig_throw": 2,
+	"a": 2, "b": 2, "c": 2, "d": 2, "special": 3, "special_alt": 3, "special_3": 3,
+	"super": 4, "climax": 3, "throw": 2,
 }
 const FIRST_RECOVERY_POSE = {
-	"a": 4, "b": 4, "c": 5, "d": 5, "special": 5, "special_alt": 5, "super": 7, "throw": 4,
-	"combo_bridge": 4, "combo_ender": 5, "super_2": 5, "climax": 5, "climax_2": 4, "climax_3": 6,
-	"rush_fist": 4, "rush_fist_2": 4, "rush_fist_3": 5,
-	"rush_kick": 5, "rush_kick_2": 5, "rush_kick_3": 5,
-	"cheat_o": 5, "cheat_o_2": 5, "cheat_o_3": 5, "cheat_o_4": 5,
-	"cheat_p": 4, "cheat_p_2": 5,
-	"cheat_l": 4, "cheat_l_2": 5, "cheat_l_3": 5,
-	"ranged": 5, "special_3": 5, "sig_throw": 4,
+	"a": 4, "b": 4, "c": 5, "d": 5, "special": 5, "special_alt": 5, "special_3": 5,
+	"super": 7, "climax": 5, "throw": 4,
 }
 const STYLE_CLIPS := [
-	"a", "b", "c", "d", "crouch_a", "crouch_b", "crouch_c", "crouch_d", "air_a", "air_c", "throw", "special", "special_alt", "super",
-	"combo_bridge", "combo_ender", "super_2", "climax", "climax_2", "climax_3",
+	"a", "b", "c", "d", "crouch_a", "crouch_b", "crouch_c", "crouch_d", "air_a", "air_c", "throw", "special", "special_alt", "super", "climax",
 ]
 var failures := 0
 var style_grips: Dictionary = {}
@@ -124,8 +111,6 @@ func _check_move_phases(art, id: String, airborne: bool) -> void:
 	fighter.state = "attack"
 	fighter.y = -1000 if airborne else 0
 	for key in moves:
-		if key == "taunt":
-			continue
 		fighter.move = key
 		var move: Dictionary = moves[key]
 		var stance: String = move.get("stance", "")

@@ -10,12 +10,15 @@
 - UI/UX：ui/；只提交输入，不写战斗状态。
 - QA：tests/、docs/QA.md。
 
-## 冻结协议 v1
-战斗为 RefCounted，无 SceneTree、物理回调、随机数或墙钟依赖。
-`Combat.new(ids)` 创建对局，`step(inputs)` 每次推进一个 60Hz 逻辑 tick。
-inputs 为两个字典：`{x:-1|0|1,y:-1|0|1,buttons:0..15}`，y=-1 跳跃；buttons 为持有的四键位 A/B/C/D，核心自行检测上升沿。
-`state` 是纯 JSON 兼容 Dictionary；坐标单位为 1/100 像素整数。`snapshot()` 深拷贝，`restore(snapshot)` 恢复全部权威状态（含输入缓冲）；`events` 每 tick 清空，表现层消费但不可写入。
-角色数据使用 JSON：属性及 moves，每招 startup/active/recovery/damage/hitstun/blockstun/hitstop/push/hitbox/cancel_window/cancels/cost/level。
+## 冻结协议 v2（2026-12 v2.0 起，替代 v1）
+战斗为 RefCounted，无 SceneTree、物理回调、随机数或墙钟依赖；需要“随机”的表现或 AI 决策只能从状态哈希派生。
+`Combat.new(ids, options)` 创建单回合对局，`step(inputs)` 每次推进一个 60Hz 逻辑 tick。
+options 仅限：`training`、`refill_meter`、`initial_meter`、`initial_meter_p1`、`initial_meter_p2`、`spawn`；未知键忽略。
+inputs 为两个字典：`{x:-1|0|1, y:-1|0|1, buttons:0..15}`，y=-1 跳跃；buttons 为持有的四键位 LP=1/LK=2/HP=4/HK=8，核心自行检测上升沿。输入中的其他键（v1 的 `cheat`/`macro`）一律忽略。
+`state` 是纯 JSON 兼容 Dictionary；坐标单位为 1/100 像素整数。`snapshot()` 深拷贝，`restore(snapshot)` 恢复全部权威状态（含输入缓冲），新增字段必须在 `restore()` 补默认值，旧版字段由 `LEGACY_*_KEYS` 丢弃。
+`events` 每 tick 清空，表现层消费但不可写入。
+角色数据由 `tools/create_data.py` 生成（禁止手改 JSON），每招 startup/active/recovery/damage/hitstun/blockstun/hitstop/push/hitbox/cancel_window/cancels/cost/level；近身投带 `throw_script`。
 招式帧从 1 开始，active 范围 startup+1 .. startup+active。
 同时命中先采集双方结果后统一结算；每次出招只命中同一目标一次；换向在非攻击状态更新。
-所有新功能必须附 Headless 测试，窗口运行是额外验收，不以静态代码替代。
+录像格式 `{version, initial, inputs}`，`version` 必须等于 `Combat.REPLAY_VERSION`（当前 7）。
+所有新功能必须附 Headless 测试（`sh tools/test.sh`，每组须打印 QA 标记），窗口运行 `sh tools/run.sh -- --smoke` 是额外验收，不以静态代码替代。
