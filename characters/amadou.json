@@ -359,10 +359,10 @@
       "kind": "strike",
       "travel": 250,
       "cost": 0,
-      "name": "赤炎扳机二段踢",
+      "name": "双响踏踢",
       "ground_only": true,
       "knockdown": 26,
-      "vfx": "heat_drive"
+      "vfx": "sand_dash"
     },
     "special_alt": {
       "startup": 8,
@@ -388,7 +388,7 @@
       "kind": "command_throw",
       "travel": 0,
       "cost": 0,
-      "name": "乌鸦咬·爆炎摔",
+      "name": "鼓手抱摔",
       "ground_only": true
     },
     "super": {
@@ -415,9 +415,9 @@
       "kind": "strike",
       "travel": 420,
       "cost": 1000,
-      "name": "赤红热动贯通闪",
+      "name": "赤沙突进",
       "ground_only": true,
-      "vfx": "heat_drive",
+      "vfx": "sand_dash",
       "flurry_repeats": 4,
       "lock_close": true,
       "knockdown": 30
@@ -446,11 +446,11 @@
       "kind": "strike",
       "travel": 300,
       "cost": 2000,
-      "name": "赤炎定身环",
+      "name": "萨赫勒烈阳",
       "flurry_repeats": 5,
       "lock_close": true,
       "ground_only": true,
-      "vfx": "heat_drive",
+      "vfx": "sand_dash",
       "launch": 780
     },
     "throw": {
@@ -487,7 +487,7 @@
             "vic_pose": "hit",
             "hitstop": 4,
             "shake": 8,
-            "vfx": "heat_drive"
+            "vfx": "sand_dash"
           },
           {
             "frames": 13,
@@ -501,7 +501,7 @@
             "vic_pose": "hit",
             "hitstop": 4,
             "shake": 10,
-            "vfx": "heat_drive"
+            "vfx": "sand_dash"
           },
           {
             "frames": 13,
@@ -515,7 +515,7 @@
             "vic_pose": "hit",
             "hitstop": 4,
             "shake": 12,
-            "vfx": "heat_drive"
+            "vfx": "sand_dash"
           },
           {
             "frames": 15,
@@ -567,19 +567,19 @@
       "kind": "strike",
       "travel": 520,
       "cost": 0,
-      "name": "黑影闪",
+      "name": "沙尘闪身",
       "crossup_dash": true,
       "ground_only": true,
-      "vfx": "heat_drive"
+      "vfx": "sand_dash"
     }
   },
-  "climax_name": "赤炎定身环",
+  "climax_name": "萨赫勒烈阳",
   "country": "塞内加尔 · 达喀尔港",
-  "tagline": "墨镜一推，黑影一闪，比赛结束了。",
-  "bio": "达喀尔港口沉默寡言的拉姆摔跤重装战神，却长着一颗酷炫机车潮男的心。最喜欢戴着墨镜单手插兜登场，看似笨重如铁塔，却能一招黑影闪瞬移到你背后给你熊抱三连。",
+  "tagline": "鼓点一响，摔跤场就是我的舞台。",
+  "bio": "达喀尔港口的拉姆摔跤冠军，上场前必须先听完一整段萨巴鼓，跟着节奏跺地三下才肯出手。体型像铁塔，动作却像沙丘上的风，一个闪身就能绕到你背后把你抱离地面。",
   "win_quotes": [
-    "太慢了。连我的影子都没摸到。",
-    "别摘我墨镜，港口的阳光太刺眼。"
+    "鼓点还没停，你就已经倒了。",
+    "回去多晒晒太阳，力气会长出来的。"
   ],
-  "ending": "AMADOU 推了推墨镜，单手插兜走入夕阳，背后留下一排被赤炎飞火烤焦的集装箱。"
+  "ending": "AMADOU 扛着奖杯跳上港口集装箱，跟着全场观众的鼓点跳了一整晚的胜利舞。"
 }

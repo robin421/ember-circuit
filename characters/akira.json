@@ -355,13 +355,13 @@
       "kind": "strike",
       "travel": 0,
       "cost": 0,
-      "name": "虎煌烈气弹",
+      "name": "浪拳气弹",
       "ground_only": true,
       "wave": [
         1350,
         21
       ],
-      "wave_style": "haoh_orb"
+      "wave_style": "wave_orb"
     },
     "special_alt": {
       "startup": 9,
@@ -387,7 +387,7 @@
       "kind": "strike",
       "travel": 0,
       "cost": 0,
-      "name": "百式·炎龙腾空",
+      "name": "升潮掌",
       "ground_only": true,
       "guard_window": [
         2,
@@ -395,7 +395,7 @@
       ],
       "launch": 680,
       "self_lift": 360,
-      "vfx": "oniyaki"
+      "vfx": "flame_uppercut"
     },
     "super": {
       "startup": 9,
@@ -421,14 +421,14 @@
       "kind": "strike",
       "travel": 0,
       "cost": 1000,
-      "name": "霸王翔吼巨炮",
+      "name": "大浪拳炮",
       "ground_only": true,
       "wave": [
         1620,
         25
       ],
-      "wave_style": "haoh",
-      "vfx": "mushiki"
+      "wave_style": "wave_cannon",
+      "vfx": "flame_column"
     },
     "climax": {
       "startup": 9,
@@ -454,15 +454,15 @@
       "kind": "strike",
       "travel": 300,
       "cost": 2000,
-      "name": "赤炎封阵柱",
+      "name": "琉球天火",
       "flurry_repeats": 5,
       "lock_close": true,
       "ground_only": true,
-      "vfx": "mushiki",
+      "vfx": "flame_column",
       "launch": 800
     },
     "throw": {
-      "name": "一刹·炎膝掷",
+      "name": "膝顶投",
       "kind": "throw",
       "level": "throw",
       "ground_only": true,
@@ -495,7 +495,7 @@
             "vic_pose": "hit",
             "hitstop": 4,
             "shake": 7,
-            "vfx": "oniyaki"
+            "vfx": "flame_uppercut"
           },
           {
             "frames": 14,
@@ -509,7 +509,7 @@
             "vic_pose": "hit",
             "hitstop": 4,
             "shake": 12,
-            "vfx": "orochinagi"
+            "vfx": "flame_wall"
           },
           {
             "frames": 15,
@@ -523,7 +523,7 @@
             "vic_pose": "hit",
             "hitstop": 7,
             "shake": 15,
-            "vfx": "oniyaki"
+            "vfx": "flame_uppercut"
           }
         ],
         "end_dx": 135,
@@ -564,21 +564,21 @@
       "kind": "strike",
       "travel": 180,
       "cost": 0,
-      "name": "七十五式·改",
+      "name": "连环正拳",
       "flurry_repeats": 2,
       "lock_close": true,
       "launch": 640,
       "ground_only": true,
-      "vfx": "oniyaki"
+      "vfx": "flame_uppercut"
     }
   },
-  "climax_name": "赤炎封阵柱",
-  "country": "日本 · 冲绳道场",
+  "climax_name": "琉球天火",
+  "country": "日本 · 冲绳海岸",
   "tagline": "冲绳苦瓜吃多了，所以出拳绝不留情。",
-  "bio": "来自冲绳海边的炎流空手道传人，据说能徒手在掌心搓出火焰，平时却总因为逃课练拳被学校留级。他的饮食秘诀是每天三盘苦瓜炒蛋，苦到看谁都想来一记荒咬。",
+  "bio": "来自冲绳海边的空手道传人，每天清晨对着太平洋打三千记正拳，打到浪花都绕着他走。饮食秘诀是每天三盘苦瓜炒蛋，苦到看谁都想来一记大浪拳炮。",
   "win_quotes": [
     "燃起来了吧！比冲绳的正午太阳还烫！",
-    "留级无所谓，只要拳头够热就行！"
+    "苦瓜吃够了，拳头自然就硬了！"
   ],
-  "ending": "AKIRA 甩灭掌心的火焰，捧着冠军奖杯赶回冲绳——结果发现期末补考又错过了十分钟。"
+  "ending": "AKIRA 捧着奖杯回到冲绳海边，又对着太平洋打了三千记正拳——这一次，浪花真的停了。"
 }

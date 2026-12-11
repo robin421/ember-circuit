@@ -356,7 +356,7 @@
       "kind": "command_throw",
       "travel": 0,
       "cost": 0,
-      "name": "盘山扣带巨投",
+      "name": "扣带抱摔",
       "ground_only": true
     },
     "special_alt": {
@@ -383,7 +383,7 @@
       "kind": "strike",
       "travel": 270,
       "cost": 0,
-      "name": "蛮牛粉碎冲撞",
+      "name": "蛮牛冲撞",
       "ground_only": true,
       "guard_window": [
         3,
@@ -416,9 +416,9 @@
       "kind": "command_throw",
       "travel": 0,
       "cost": 1000,
-      "name": "泰山崩天压杀",
+      "name": "泰山压顶",
       "ground_only": true,
-      "vfx": "jirai_quake"
+      "vfx": "ground_quake"
     },
     "climax": {
       "startup": 9,
@@ -444,11 +444,11 @@
       "kind": "strike",
       "travel": 300,
       "cost": 2000,
-      "name": "狂暴蛮牛冲",
+      "name": "铁塔暴走冲",
       "flurry_repeats": 5,
       "lock_close": true,
       "ground_only": true,
-      "vfx": "jirai_quake",
+      "vfx": "ground_quake",
       "knockdown": 36
     },
     "throw": {
@@ -485,7 +485,7 @@
             "vic_pose": "hit",
             "hitstop": 6,
             "shake": 14,
-            "vfx": "jirai_quake"
+            "vfx": "ground_quake"
           },
           {
             "frames": 18,
@@ -499,7 +499,7 @@
             "vic_pose": "hit",
             "hitstop": 6,
             "shake": 14,
-            "vfx": "jirai_quake"
+            "vfx": "ground_quake"
           },
           {
             "frames": 19,
@@ -554,21 +554,21 @@
       "kind": "strike",
       "travel": 0,
       "cost": 0,
-      "name": "人体大回转",
+      "name": "大车轮旋击",
       "spin": true,
       "flurry_repeats": 2,
       "lock_close": true,
       "ground_only": true,
-      "vfx": "jirai_quake"
+      "vfx": "ground_quake"
     }
   },
-  "climax_name": "狂暴蛮牛冲",
-  "country": "韩国 · 釜山大力士",
+  "climax_name": "铁塔暴走冲",
+  "country": "韩国 · 釜山渔港",
   "tagline": "输了去吃炸鸡配啤酒，赢了更要去！",
-  "bio": "体重两百公斤的朝鲜族摔跤怪力王，据说童年时一顿能干掉十二份蜂蜜芥末炸鸡。虽然总被 JIN 押着练正义跆拳道，但他心里唯一的梦想是把对手左右甩完赶紧去夜市点宵夜。",
+  "bio": "釜山渔港搬冰块出身的朝鲜族摔跤力士，一次能扛起三箱冻带鱼。他相信摔跤的秘诀就是吃饱，比赛前一定要先吃完两只整鸡，摔人时还会把对手当冰块一样左右各甩一下再码好。",
   "win_quotes": [
     "哈哈哈！肚子饿了，走，炸鸡啤酒我请客！",
-    "JIN 教官别盯我了，甩完这三下我就去加练！"
+    "比搬冰块轻松多了，再来一箱！"
   ],
-  "ending": "DAE 拍着大肚子狂笑走下擂台，一口气点空了釜山码头整条街的炸鸡店。"
+  "ending": "DAE 拍着肚子大笑走下擂台，一口气点空了釜山渔港整条街的炸鸡店。"
 }

@@ -35,6 +35,12 @@ suite() {
 }
 
 PYTHONDONTWRITEBYTECODE=1 python3 "$ROOT/tools/create_data.py" --check
+if ! PYTHONDONTWRITEBYTECODE=1 python3 "$ROOT/tools/originality.py" --check >"$LOG_DIR/originality.log"; then
+	cat "$LOG_DIR/originality.log"
+	echo "FAILED: originality check"
+	exit 1
+fi
+tail -1 "$LOG_DIR/originality.log"
 godot --headless --editor --import >"$LOG_DIR/import.log" 2>&1
 suite test_combat 'RESULT \([0-9]*\)/\1 passed'
 suite test_fighter_art 'FIGHTER_ART_QA fighters=20 failures=0'
@@ -42,5 +48,6 @@ suite test_weapon_tutorial 'WEAPON_TUTORIAL_QA failures=0'
 suite test_roll_stances 'ROLL_STANCES_QA failures=0'
 suite test_styles 'STYLE_QA failures=0'
 suite test_boss 'BOSS_QA failures=0'
+suite test_assets 'ASSET_QA cues=[0-9]* failures=0'
 suite test_roster 'ROSTER_QA matches=400 failures=0'
 echo "ALL_SUITES_OK"

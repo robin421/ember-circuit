@@ -355,7 +355,7 @@
       "kind": "command_throw",
       "travel": 0,
       "cost": 0,
-      "name": "极速折背高投",
+      "name": "一本背负投",
       "ground_only": true
     },
     "special_alt": {
@@ -382,7 +382,7 @@
       "kind": "strike",
       "travel": 210,
       "cost": 0,
-      "name": "猎鹰滑步剪投",
+      "name": "足払滑剪",
       "ground_only": true,
       "knockdown": 26,
       "vfx": "saber_dash"
@@ -411,7 +411,7 @@
       "kind": "command_throw",
       "travel": 0,
       "cost": 1000,
-      "name": "爆炎高空背摔",
+      "name": "大内连环刈",
       "ground_only": true,
       "vfx": "seismic"
     },
@@ -439,7 +439,7 @@
       "kind": "strike",
       "travel": 300,
       "cost": 2000,
-      "name": "飞身锁肩擒",
+      "name": "终电车大车轮",
       "flurry_repeats": 5,
       "lock_close": true,
       "ground_only": true,
@@ -560,18 +560,18 @@
       "kind": "command_throw",
       "travel": 0,
       "cost": 0,
-      "name": "法兰肯斯坦对空投",
+      "name": "迎空巴投",
       "ground_only": true,
       "vfx": "seismic"
     }
   },
-  "climax_name": "飞身锁肩擒",
+  "climax_name": "终电车大车轮",
   "country": "日本 · 东京社畜",
   "tagline": "出招前先鞠躬，打完还得赶末班电车加班。",
-  "bio": "白天在东京写字楼改 PPT、晚上换上柔道服抱人满地打滚的传奇打工战士。哪怕把对手连滚三圈折背摔飞，起身第一句话仍是礼貌的「非常抱歉，请问能快点结束吗我要赶电车」。",
+  "bio": "白天在东京写字楼改 PPT、晚上换上柔道服抱人满地打滚的传奇打工战士。哪怕把对手连滚三圈摔飞，起身第一句话仍是礼貌的「非常抱歉，请问能快点结束吗我要赶电车」。",
   "win_quotes": [
     "承让了！失礼先走一步，23 点 48 分末班电车要开了！",
     "比老板临时加需求好对付多了，敬礼！"
   ],
-  "ending": "REN 拿完冠军奖杯连领奖合影都没拍，一路狂奔滑铲进山手线末班车，刚好赶上打卡。"
+  "ending": "REN 拿完奖杯连合影都没拍，一路狂奔滑铲进末班电车，刚好赶上打卡。"
 }

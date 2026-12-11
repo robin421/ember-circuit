@@ -2,7 +2,7 @@
   "id": "bianca",
   "name": "BIANCA",
   "role": "ZONER",
-  "style": "意大利 · 神镜掌法",
+  "style": "意大利 · 镜影掌法",
   "weapon": "白丝手套",
   "strength": "长掌截击和弓步进身",
   "weakness": "贴身长掌有空档",
@@ -358,7 +358,7 @@
       "kind": "strike",
       "travel": 150,
       "cost": 0,
-      "name": "神速幻影分身刺",
+      "name": "镜影长掌",
       "ground_only": true,
       "vfx": "mirror_clone"
     },
@@ -386,7 +386,7 @@
       "kind": "strike",
       "travel": -185,
       "cost": 0,
-      "name": "镜花撤步封掌",
+      "name": "镜花撤掌",
       "ground_only": true,
       "guard_window": [
         3,
@@ -418,7 +418,7 @@
       "kind": "strike",
       "travel": 300,
       "cost": 1000,
-      "name": "三籁幻影掌阵",
+      "name": "三重镜阵",
       "ground_only": true,
       "vfx": "mirror_clone",
       "flurry_repeats": 4,
@@ -449,7 +449,7 @@
       "kind": "strike",
       "travel": 300,
       "cost": 2000,
-      "name": "镜影双生闪",
+      "name": "银镜封印",
       "flurry_repeats": 5,
       "lock_close": true,
       "ground_only": true,
@@ -457,7 +457,7 @@
       "launch": 760
     },
     "throw": {
-      "name": "神镜封",
+      "name": "镜封锁腕",
       "kind": "throw",
       "level": "throw",
       "ground_only": true,
@@ -559,7 +559,7 @@
       "kind": "strike",
       "travel": 0,
       "cost": 0,
-      "name": "镜反",
+      "name": "镜面反击",
       "guard_window": [
         2,
         16
@@ -570,12 +570,12 @@
       "vfx": "mirror_clone"
     }
   },
-  "climax_name": "镜影双生闪",
-  "country": "意大利 · 佛罗伦萨",
+  "climax_name": "银镜封印",
+  "country": "意大利 · 威尼斯穆拉诺岛",
   "tagline": "谁敢在我面前把意面折断，谁就得挨镜掌！",
-  "bio": "守卫古老神镜拳法的佛罗伦萨世家传人，平时温文尔雅宛如文艺复兴雕塑。但只要有人在她面前折断意大利面，或者在披萨上放菠萝，她瞬间就会召唤三籁幻影掌阵。",
+  "bio": "穆拉诺岛玻璃工坊的第十二代传人，常年对着熔炉与镜面练掌，手稳得能在一片玻璃上画出整幅威尼斯。平时温文尔雅，但只要有人在她面前折断意大利面，或者在披萨上放菠萝，她就会摆出三重镜阵。",
   "win_quotes": [
-    "神镜已明鉴：菠萝绝不该出现在披萨上。",
+    "镜子不会骗人：菠萝绝不该出现在披萨上。",
     "请记住，意面要整根下锅，格斗也是。"
   ],
   "ending": "BIANCA 优雅欠身致意，随后在赛后晚宴上亲手没收了厨房里所有的菠萝罐头。"

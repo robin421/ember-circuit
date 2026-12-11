@@ -358,9 +358,9 @@
       "kind": "strike",
       "travel": 210,
       "cost": 0,
-      "name": "半月裂空斩",
+      "name": "刀刃侧踢",
       "ground_only": true,
-      "vfx": "moon_slasher"
+      "vfx": "spin_blade"
     },
     "special_alt": {
       "startup": 11,
@@ -386,11 +386,11 @@
       "kind": "strike",
       "travel": 0,
       "cost": 0,
-      "name": "飞燕冲天斩",
+      "name": "冲天后旋踢",
       "ground_only": true,
       "launch": 720,
       "self_lift": 440,
-      "vfx": "hienzan"
+      "vfx": "crescent_launch"
     },
     "super": {
       "startup": 9,
@@ -416,9 +416,9 @@
       "kind": "strike",
       "travel": 220,
       "cost": 1000,
-      "name": "空翔天舞连脚",
+      "name": "百连旋风踢",
       "ground_only": true,
-      "vfx": "phoenix_kick",
+      "vfx": "sky_kicks",
       "flurry_repeats": 4,
       "lock_close": true,
       "knockdown": 30
@@ -447,16 +447,16 @@
       "kind": "strike",
       "travel": 300,
       "cost": 2000,
-      "name": "疾风贴身闪",
+      "name": "天穹连环踢",
       "flurry_repeats": 5,
       "lock_close": true,
       "ground_only": true,
-      "vfx": "phoenix_kick",
+      "vfx": "sky_kicks",
       "launch": 800,
       "spin": true
     },
     "throw": {
-      "name": "飞燕连踢",
+      "name": "回旋踢摔",
       "kind": "throw",
       "level": "throw",
       "ground_only": true,
@@ -489,7 +489,7 @@
             "vic_pose": "hit",
             "hitstop": 4,
             "shake": 7,
-            "vfx": "hienzan"
+            "vfx": "crescent_launch"
           },
           {
             "frames": 12,
@@ -503,7 +503,7 @@
             "vic_pose": "hit",
             "hitstop": 4,
             "shake": 9,
-            "vfx": "phoenix_kick"
+            "vfx": "sky_kicks"
           },
           {
             "frames": 12,
@@ -517,7 +517,7 @@
             "vic_pose": "hit",
             "hitstop": 4,
             "shake": 11,
-            "vfx": "phoenix_kick"
+            "vfx": "sky_kicks"
           },
           {
             "frames": 14,
@@ -531,7 +531,7 @@
             "vic_pose": "hit",
             "hitstop": 7,
             "shake": 14,
-            "vfx": "hienzan"
+            "vfx": "crescent_launch"
           }
         ],
         "end_dx": 130,
@@ -572,19 +572,19 @@
       "kind": "strike",
       "travel": 320,
       "cost": 0,
-      "name": "飞翔脚",
+      "name": "鹰扑下劈",
       "self_lift": 340,
       "ground_only": true,
-      "vfx": "phoenix_kick"
+      "vfx": "sky_kicks"
     }
   },
-  "climax_name": "疾风贴身闪",
-  "country": "韩国 · 宇宙道馆",
-  "tagline": "跆拳道起源于韩国，宇宙也是！",
-  "bio": "满脑子正义与宇宙级宏图的跆拳道教官，坚信太阳系八大行星的运转轨迹都是按跆拳道品势排的。连月球道馆的选址图纸都画好了，参赛奖金全用来众筹登月梯。",
+  "climax_name": "天穹连环踢",
+  "country": "韩国 · 首尔屋顶道馆",
+  "tagline": "腿比你的话快，也比你的话重。",
+  "bio": "在首尔一栋老公寓屋顶开道馆的跆拳道教官，学员只有一只鸽子和楼下便利店的打工生。为了招满学员，他每场比赛都穿着印有招生电话的道服上场，踢完还要对着镜头报一遍号码。",
   "win_quotes": [
-    "正义必胜！跆拳道注定制霸整个银河！",
-    "别灰心，月球道馆开业时给你留个 VIP 沙袋位！"
+    "记住号码：屋顶道馆，前三课免费！",
+    "腿法要像首尔地铁一样准点。"
   ],
-  "ending": "JIN 指着夜空里的月亮庄严宣誓：灰烬擂台只是起点，下一届决赛将在月球一号道馆举办！"
+  "ending": "JIN 用奖金给屋顶道馆装上了遮雨棚，招生海报贴满了整条街——那只鸽子成了第一位黑带学员。"
 }

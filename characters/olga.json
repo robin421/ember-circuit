@@ -359,7 +359,7 @@
       "kind": "strike",
       "travel": 220,
       "cost": 0,
-      "name": "疾风贴地锁腿剪",
+      "name": "麦浪扫腿",
       "ground_only": true,
       "knockdown": 26,
       "vfx": "saber_dash"
@@ -388,7 +388,7 @@
       "kind": "command_throw",
       "travel": 0,
       "cost": 0,
-      "name": "狂花螺旋过肩投",
+      "name": "螺旋过肩投",
       "ground_only": true
     },
     "super": {
@@ -415,9 +415,9 @@
       "kind": "command_throw",
       "travel": 0,
       "cost": 1000,
-      "name": "极北台风回旋摔",
+      "name": "极北暴风摔",
       "ground_only": true,
-      "vfx": "thunder_carnival"
+      "vfx": "storm_suplex"
     },
     "climax": {
       "startup": 9,
@@ -443,15 +443,15 @@
       "kind": "strike",
       "travel": 300,
       "cost": 2000,
-      "name": "狂花锁颈投",
+      "name": "丰收大回旋",
       "flurry_repeats": 5,
       "lock_close": true,
       "ground_only": true,
-      "vfx": "thunder_carnival",
+      "vfx": "storm_suplex",
       "knockdown": 36
     },
     "throw": {
-      "name": "螺旋过肩摔",
+      "name": "熊抱背摔",
       "kind": "throw",
       "level": "throw",
       "ground_only": true,
@@ -484,7 +484,7 @@
             "vic_pose": "hit",
             "hitstop": 4,
             "shake": 8,
-            "vfx": "thunder_carnival"
+            "vfx": "storm_suplex"
           },
           {
             "frames": 16,
@@ -498,7 +498,7 @@
             "vic_pose": "hit",
             "hitstop": 4,
             "shake": 12,
-            "vfx": "thunder_carnival"
+            "vfx": "storm_suplex"
           },
           {
             "frames": 16,
@@ -553,20 +553,20 @@
       "kind": "strike",
       "travel": 0,
       "cost": 0,
-      "name": "垂直箭",
+      "name": "冲天膝撞",
       "launch": 680,
       "self_lift": 420,
       "ground_only": true,
-      "vfx": "thunder_carnival"
+      "vfx": "storm_suplex"
     }
   },
-  "climax_name": "狂花锁颈投",
+  "climax_name": "丰收大回旋",
   "country": "乌克兰 · 金色麦田",
   "tagline": "罗宋汤配大列巴，力气够把对手当麦捆扛！",
-  "bio": "在广袤金色麦田边长大的桑搏摔投女将，每天早饭三大碗浓香罗宋汤配烤大列巴。性格爽朗爱笑，抛完一个飞吻就会用一记螺旋过肩摔把对手像丰收的麦捆一样抛向半空。",
+  "bio": "在广袤金色麦田边长大的桑搏摔投女将，每天早饭三大碗浓香罗宋汤配烤大列巴。性格爽朗爱笑，赢了会把对手像丰收的麦捆一样整整齐齐码在场边。",
   "win_quotes": [
     "哈哈，轻得像一捆干麦子！来碗热罗宋汤补补吧！",
     "麦田里练出的腰力，可不是花架子！"
   ],
-  "ending": "OLGA 转身送出飞吻，决定用冠军奖金在港口开一家「金色麦田罗宋汤大食堂」。"
+  "ending": "OLGA 用奖金在港口开了一家「金色麦田罗宋汤大食堂」，开业当天免费续汤。"
 }

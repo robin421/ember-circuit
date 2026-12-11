@@ -105,7 +105,7 @@ const SHOWCASES := [
 	["mateo-ride", ["mateo", "atlas"], [400, 452], false, 20],
 	["backdash", ["vale", "atlas"], [440, 500], false, 10],
 	["boss-phase2", ["cinder", "ember"], [420, 468], false, 6],
-	["rival-intro", ["akira", "ayu"], [350, 610], false, 20],
+	["rival-intro", ["atlas", "ren"], [350, 610], false, 20],
 ]
 var smoke_started := false
 const Tutorial = preload("res://ui/tutorial.gd")
@@ -705,7 +705,7 @@ func _play_events() -> void:
 				var winner_idx: int = 1 - loser_idx
 				_play_voice(loser_idx, "vo-%s-ko" % _voice_persona(String(game.state.fighters[loser_idx].id)))
 				if last_hit_move in ["super", "climax"]:
-					_play_announcer("announcer-super-finish")
+					_play_announcer("announcer-circuit-break")
 				elif int(game.state.fighters[winner_idx].hp) >= int(game.state.fighters[winner_idx].max_hp):
 					_play_announcer("announcer-perfect")
 				else:
@@ -749,9 +749,9 @@ func _play_events() -> void:
 				flash = 7
 			elif ev_move in ["special", "special_alt", "special_3"]:
 				if fid == BOSS_ID or ev_move == "special_3":
-					sound = "orochinagi-pulse"
+					sound = "flame-pulse"
 				else:
-					sound = "genei-flurry" if is_flurry else ("%s-%s" % [fid, ev_move])
+					sound = "flurry-rush" if is_flurry else ("%s-%s" % [fid, ev_move])
 				if not is_flurry:
 					_play_voice(target, "vo-%s-special" % persona)
 				fx.spawn_dust(Vector2(caster_chest.x, 420.0), -int(caster.facing), false)
@@ -773,7 +773,7 @@ func _play_events() -> void:
 					_play_voice(target, "vo-%s-light" % persona)
 		var play_now: bool = sound in [
 			"hit", "block", "shield", "roll", "heavy-hit", "wave", "climax", "combo-end",
-			"swing-light", "swing-heavy", "swing-kick", "dash", "genei-flurry", "orochinagi-pulse",
+			"swing-light", "swing-heavy", "swing-kick", "dash", "flurry-rush", "flame-pulse",
 		] or (ev_move in ["special", "special_alt", "super"] and event.type == "move_start" and String(game.state.fighters[target].id) != BOSS_ID)
 		if play_now:
 			var path := "res://assets/%s.wav" % sound if sound in ["hit", "block"] else "res://assets/audio/%s.wav" % sound

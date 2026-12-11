@@ -2,7 +2,7 @@
   "id": "tariq",
   "name": "TARIQ",
   "role": "ZONER",
-  "style": "埃及 · 红莲拳法",
+  "style": "埃及 · 火轮拳",
   "weapon": "缠布护腕",
   "strength": "火轮拳风与跃劈压制",
   "weakness": "贴身起手较慢",
@@ -355,7 +355,7 @@
       "kind": "strike",
       "travel": 0,
       "cost": 0,
-      "name": "旋风火轮拳波",
+      "name": "火轮旋风波",
       "ground_only": true,
       "wave": [
         1280,
@@ -387,7 +387,7 @@
       "kind": "strike",
       "travel": 220,
       "cost": 0,
-      "name": "撑地强袭飞劈",
+      "name": "撑跃飞劈",
       "ground_only": true,
       "knockdown": 26,
       "vfx": "fire_wheel_spin"
@@ -416,7 +416,7 @@
       "kind": "strike",
       "travel": 0,
       "cost": 1000,
-      "name": "红莲大旋风拳",
+      "name": "尼罗河火柱",
       "ground_only": true,
       "wave": [
         1580,
@@ -449,7 +449,7 @@
       "kind": "strike",
       "travel": 300,
       "cost": 2000,
-      "name": "火炎三节旋",
+      "name": "沙暴金字塔",
       "flurry_repeats": 5,
       "lock_close": true,
       "ground_only": true,
@@ -559,19 +559,19 @@
       "kind": "strike",
       "travel": 0,
       "cost": 0,
-      "name": "雀落",
+      "name": "落鹰手刀",
       "launch": 660,
       "ground_only": true,
       "vfx": "fire_wheel_spin"
     }
   },
-  "climax_name": "火炎三节旋",
+  "climax_name": "沙暴金字塔",
   "country": "埃及 · 开罗老城",
   "tagline": "金字塔是我爷爷的爷爷搭的，真不是外星人！",
-  "bio": "开罗老城走出的红莲拳风大师，最讨厌游客问他金字塔是不是 UFO 修的。为了证明古埃及纯手工肌肉力量，他带着旋风火轮拳法环游世界，见到外星人阴谋论者见一个打一个。",
+  "bio": "开罗老城走出的火轮拳风大师，最讨厌游客问他金字塔是不是飞碟修的。为了证明古埃及纯手工的肌肉力量，他带着旋风火轮拳法环游世界，见到外星人阴谋论者就要讲上一小时历史课。",
   "win_quotes": [
     "看清楚了吗？靠的是双手火轮，不是外星飞碟！",
     "再说一遍：金字塔纯手工打造，拒绝造谣！"
   ],
-  "ending": "TARIQ 高举奖杯大喊「没有外星人！」，结果头顶夜空恰好嗖地飞过一架发光飞碟。"
+  "ending": "TARIQ 高举奖杯大喊「没有外星人！」，结果头顶夜空恰好嗖地飞过一颗流星。"
 }

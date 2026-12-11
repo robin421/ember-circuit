@@ -360,11 +360,11 @@
       "kind": "strike",
       "travel": 140,
       "cost": 0,
-      "name": "爆炎机炮连拳",
+      "name": "连发鼓点拳",
       "ground_only": true,
       "flurry_repeats": 3,
       "lock_close": true,
-      "vfx": "vulcan_punch"
+      "vfx": "drum_jabs"
     },
     "special_alt": {
       "startup": 10,
@@ -390,7 +390,7 @@
       "kind": "strike",
       "travel": -90,
       "cost": 0,
-      "name": "铁壁急降迎击",
+      "name": "铁闸迎击",
       "ground_only": true,
       "guard_window": [
         3,
@@ -422,9 +422,9 @@
       "kind": "strike",
       "travel": 260,
       "cost": 1000,
-      "name": "骑乘爆裂机炮",
+      "name": "海岸重炮连打",
       "ground_only": true,
-      "vfx": "vulcan_punch",
+      "vfx": "drum_jabs",
       "flurry_repeats": 4,
       "lock_close": true,
       "knockdown": 30
@@ -453,11 +453,11 @@
       "kind": "strike",
       "travel": 300,
       "cost": 2000,
-      "name": "银河超蓄力",
+      "name": "黄金海岸大炮",
       "flurry_repeats": 5,
       "lock_close": true,
       "ground_only": true,
-      "vfx": "galactica_phantom",
+      "vfx": "megaton_punch",
       "launch": 820
     },
     "throw": {
@@ -494,7 +494,7 @@
             "vic_pose": "hit",
             "hitstop": 4,
             "shake": 8,
-            "vfx": "vulcan_punch"
+            "vfx": "drum_jabs"
           },
           {
             "frames": 14,
@@ -508,7 +508,7 @@
             "vic_pose": "hit",
             "hitstop": 4,
             "shake": 10,
-            "vfx": "vulcan_punch"
+            "vfx": "drum_jabs"
           },
           {
             "frames": 16,
@@ -522,7 +522,7 @@
             "vic_pose": "hit",
             "hitstop": 4,
             "shake": 12,
-            "vfx": "vulcan_punch"
+            "vfx": "drum_jabs"
           },
           {
             "frames": 11,
@@ -536,7 +536,7 @@
             "vic_pose": "hit",
             "hitstop": 8,
             "shake": 16,
-            "vfx": "galactica_phantom"
+            "vfx": "megaton_punch"
           }
         ],
         "end_dx": 130,
@@ -577,17 +577,17 @@
       "kind": "strike",
       "travel": 420,
       "cost": 0,
-      "name": "拉尔夫飞踢",
+      "name": "浪头飞踹",
       "self_lift": 220,
       "knockdown": 26,
       "ground_only": true,
       "vfx": "thrust"
     }
   },
-  "climax_name": "银河超蓄力",
+  "climax_name": "黄金海岸大炮",
   "country": "加纳 · 海岸拳馆",
   "tagline": "打赢就跳抬棺舞：下一位记得提前预约！",
-  "bio": "加纳阿克拉最受欢迎的海岸硬汉拳王，出拳像连发火神炮，赛后最爱带着兄弟踩着魔性节拍来一段抬棺舞步。对手怕的不是他的拳头，而是输了之后响起的那段 BGM。",
+  "bio": "加纳阿克拉最受欢迎的海岸硬汉拳王，出拳像非洲鼓点一样又密又响，赛后最爱带着兄弟踩着魔性节拍来一段抬棺舞步。对手怕的不是他的拳头，而是输了之后响起的那段音乐。",
   "win_quotes": [
     "音乐起！下一个上场的，记得提前预约！",
     "三连高抛只是热身，抬棺节拍才是正戏！"

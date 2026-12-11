@@ -315,11 +315,11 @@ func draw_special(canvas: CanvasItem, fighter: Dictionary, move: Dictionary, _bo
 	var is_super: bool = mname == "super"
 	var tier := 1.55 if is_climax else (1.28 if is_super else 1.08)
 	var vfx_type: String = String(move.get("vfx", ""))
-	if vfx_type in ["orochinagi_charge", "orochinagi"]:
+	if vfx_type in ["flame_wall_charge", "flame_wall"]:
 		colour = Color("ff641e")
 		deep = Color("b51f0a")
 		bright = Color("fff2a6")
-	elif vfx_type in ["yaotome_dash", "yaotome_slash", "yaotome_pillar"]:
+	elif vfx_type in ["claw_dash", "claw_frenzy", "violet_pillar"]:
 		colour = Color("c93cff")
 		deep = Color("2d0748")
 		bright = Color("ff9df2")
@@ -331,12 +331,12 @@ func draw_special(canvas: CanvasItem, fighter: Dictionary, move: Dictionary, _bo
 	if mframe <= startup:
 		var charge := clampf(float(mframe) / maxf(1.0, float(startup)), 0.0, 1.0)
 		_draw_charge(canvas, foot, facing, colour, bright, charge, tier, tick)
-		if vfx_type in ["orochinagi_charge", "orochinagi"]:
+		if vfx_type in ["flame_wall_charge", "flame_wall"]:
 			var palm := foot + Vector2(24.0 * facing, -88.0)
 			canvas.draw_circle(palm, 18.0 + 18.0 * charge, Color("ff4810", 0.55))
 			canvas.draw_circle(palm, 10.0 + 10.0 * charge, Color("ffd45e", 0.90))
 			canvas.draw_circle(palm, 5.0 + 5.0 * charge, Color("ffffff", 0.96))
-		elif vfx_type in ["yaotome_dash", "yaotome_slash", "yaotome_pillar"]:
+		elif vfx_type in ["claw_dash", "claw_frenzy", "violet_pillar"]:
 			var claw := foot + Vector2(18.0 * facing, -74.0)
 			canvas.draw_circle(claw, 22.0 + 14.0 * charge, Color(0.08, 0.01, 0.16, 0.68))
 			canvas.draw_arc(claw, 26.0 + 10.0 * charge, 0.0, TAU, 22, Color("f04eff", 0.90), 3.4)
@@ -364,11 +364,10 @@ func draw_special(canvas: CanvasItem, fighter: Dictionary, move: Dictionary, _bo
 	var far_x := center.x + float(facing) * box.size.x * 0.54
 	var progress := clampf(float(mframe - startup) / maxf(1.0, float(active + 4)), 0.0, 1.0)
 
-	# 0a. Kyo Kusanagi: 里百八式·大蛇薙 (Half-screen roaring crimson/gold flame wall!)
-	if vfx_type == "orochinagi":
+	if vfx_type == "flame_wall":
 		_draw_orochinagi_wall(canvas, foot, box, facing, progress, fade, tick)
 		return
-	if vfx_type == "orochinagi_charge":
+	if vfx_type == "flame_wall_charge":
 		var palm_pt := foot + Vector2(22.0 * facing, -84.0)
 		canvas.draw_circle(palm_pt, 32.0 * fade, Color("ff3d0a", 0.55 * fade))
 		canvas.draw_circle(palm_pt, 18.0 * fade, Color("ffbe3d", 0.90 * fade))
@@ -378,28 +377,24 @@ func draw_special(canvas: CanvasItem, fighter: Dictionary, move: Dictionary, _bo
 		_draw_sparks(canvas, palm_pt + Vector2(44.0 * facing, -8.0), facing, Color("ff621c"), Color("fff2aa"), 14, tick, 82.0, fade)
 		return
 
-	# 0b. Iori Yagami: 禁式·八稚女 (Shadow Dash -> X-Claw Frenzy -> Towering Purple Demon-Fire Pillar!)
-	if vfx_type == "yaotome_dash":
+	if vfx_type == "claw_dash":
 		_draw_yaotome_dash(canvas, foot, facing, fade, tick)
 		return
-	if vfx_type == "yaotome_slash":
+	if vfx_type == "claw_frenzy":
 		_draw_yaotome_slash(canvas, center, facing, progress, fade, tick)
 		return
-	if vfx_type == "yaotome_pillar":
+	if vfx_type == "violet_pillar":
 		_draw_yaotome_pillar(canvas, Vector2(center.x, 420.0 + shake.y), facing, progress, fade, tick)
 		return
 
-	# 0c. Ryu: 龙卷旋风脚 (4-ring airborne hurricane cyclone!)
-	if vfx_type == "tatsumaki":
+	if vfx_type == "whirlwind_kick":
 		_draw_tatsumaki_vortex(canvas, foot, facing, colour, deep, bright, bloom, progress, fade, tick)
 		return
 
-	# 0d. Robert Garcia: 幻影百裂脚 (Fanned supersonic phantom kick barrage!)
-	if vfx_type == "genei_kick":
+	if vfx_type == "flurry_kicks":
 		_draw_genei_kick(canvas, foot, box, facing, colour, deep, bright, bloom, fade, tick)
 		return
 
-	# 0e. Full 20-Character KOF Master Signature VFX Dispatch (30 bespoke KOF visuals!)
 	if _draw_kof_vfx(canvas, fighter, move, vfx_type, foot, box, center, near_x, far_x, facing, colour, deep, bright, bloom, progress, fade, tick, shake):
 		return
 
@@ -478,7 +473,6 @@ func draw_special(canvas: CanvasItem, fighter: Dictionary, move: Dictionary, _bo
 		_draw_elemental_overlay(canvas, fighter.id, center, foot, facing, colour, bright, bloom, fade, tick)
 		return
 
-	# 5. Sweeping multi-ribbon crescent slash wave (KOF/SF blade & strike finishers)
 	var from_pt := Vector2(near_x - 14.0 * facing, center.y - box.size.y * 0.76 * bloom)
 	var to_pt := Vector2(far_x + 18.0 * facing, center.y + box.size.y * 0.60 * bloom)
 	var bend := Vector2(64.0 * facing * bloom, -24.0 * bloom)
@@ -682,7 +676,6 @@ func _draw_seismic(canvas: CanvasItem, ground_pt: Vector2, colour: Color, bright
 	canvas.draw_arc(Vector2.ZERO, 56.0 * tier, 0.0, TAU, 26, Color(colour, 0.88 * alpha), 6.0)
 	canvas.draw_arc(Vector2.ZERO, 88.0 * tier, 0.0, TAU, 28, Color(bright, 0.68 * alpha), 3.4)
 	canvas.draw_set_transform(Vector2.ZERO)
-	# Erupting Terry Power Geyser vertical light column + ground shards
 	var col_h := 115.0 * tier * alpha
 	canvas.draw_colored_polygon(PackedVector2Array([
 		ground_pt + Vector2(-28.0 * tier, 0), ground_pt + Vector2(-10.0 * tier, -col_h),
@@ -720,8 +713,7 @@ func _slash(canvas: CanvasItem, from: Vector2, to: Vector2, curve: Vector2, colo
 func _draw_kof_vfx(canvas: CanvasItem, fighter: Dictionary, _move: Dictionary, vfx_type: String, foot: Vector2, box: Rect2, center: Vector2, near_x: float, far_x: float, facing: int, colour: Color, deep: Color, bright: Color, bloom: float, progress: float, fade: float, tick: int, shake: Vector2) -> bool:
 	var ground_y := 420.0 + shake.y
 	match vfx_type:
-		"power_geyser":
-			# Terry Bogard: 3-stage towering golden-crimson fire geyser columns erupting progressively!
+		"furnace_pillar":
 			for col_i in range(3):
 				var stage_t := clampf(0.68 + progress * 1.35 - float(col_i) * 0.28, 0.0, 1.0)
 				if stage_t <= 0.05:
@@ -748,7 +740,6 @@ func _draw_kof_vfx(canvas: CanvasItem, fighter: Dictionary, _move: Dictionary, v
 			_draw_sparks(canvas, Vector2(foot.x + 125.0 * facing, ground_y - 110.0), facing, Color("ff781c"), Color("fff7c4"), 20, tick, 132.0, fade)
 			return true
 		"ground_fire_surge":
-			# Terry Burn Knuckle / Power Wave: low fiery lava wave skimming across floor + fist streak
 			var lead_x := far_x + 28.0 * facing
 			for i in range(7):
 				var fx := lerpf(foot.x + 18.0 * facing, lead_x, float(i) / 6.0)
@@ -763,8 +754,7 @@ func _draw_kof_vfx(canvas: CanvasItem, fighter: Dictionary, _move: Dictionary, v
 			_slash(canvas, foot + Vector2(8.0 * facing, -68.0), Vector2(lead_x, ground_y - 42.0), Vector2(46.0 * facing, -26.0), Color("ff8a24", 0.88 * fade), 20.0)
 			_draw_sparks(canvas, Vector2(lead_x, ground_y - 34.0), facing, Color("ff6618"), Color("fff4bd"), 14, tick, 84.0, fade)
 			return true
-		"power_dunk":
-			# Terry Rising Tackle / Power Dunk: spiraling golden-fire rising dragon + smash arc
+		"furnace_uppercut":
 			var base := foot + Vector2(18.0 * facing, -12.0)
 			var top := foot + Vector2(84.0 * facing, -182.0 * bloom)
 			_slash(canvas, base, top, Vector2(74.0 * facing, -24.0), Color("e63e0e", 0.65 * fade), 36.0 * bloom)
@@ -777,8 +767,7 @@ func _draw_kof_vfx(canvas: CanvasItem, fighter: Dictionary, _move: Dictionary, v
 				canvas.draw_set_transform(Vector2.ZERO)
 			_draw_sparks(canvas, center, facing, Color("ff7a20"), Color("fff6c8"), 14, tick, 92.0, fade)
 			return true
-		"buster_wolf":
-			# Terry Buster Wolf: crimson-gold blazing wolf-fang sonic lance + 4 Mach shock rings!
+		"harbor_cannon":
 			var tail := foot + Vector2(8.0 * facing, -76.0)
 			var tip := Vector2(far_x + 42.0 * facing * bloom, tail.y)
 			var cone_h := 38.0 * bloom
@@ -798,8 +787,7 @@ func _draw_kof_vfx(canvas: CanvasItem, fighter: Dictionary, _move: Dictionary, v
 			canvas.draw_circle(tip, 12.0 * fade, Color("fffbe0", 0.96 * fade))
 			_draw_sparks(canvas, tip, facing, Color("ff6c18"), Color("fff5be"), 18, tick, 118.0, fade)
 			return true
-		"moon_slasher":
-			# Leona Moon Slasher: crisp luminous cyan-white 180-degree crescent blade arc
+		"spin_blade":
 			var p_c := foot + Vector2(24.0 * facing, -72.0)
 			var p_a := p_c + Vector2(-46.0 * facing, 56.0)
 			var p_b := p_c + Vector2(88.0 * facing, -92.0)
@@ -810,7 +798,6 @@ func _draw_kof_vfx(canvas: CanvasItem, fighter: Dictionary, _move: Dictionary, v
 			_draw_sparks(canvas, center, facing, Color("4cf7ee"), Color("ffffff"), 14, tick, 96.0, fade)
 			return true
 		"saber_dash":
-			# Leona / Shermie low streaking horizontal blade dash
 			var y_low := ground_y - 34.0
 			var a := Vector2(foot.x - 42.0 * facing, y_low)
 			var b := Vector2(far_x + 34.0 * facing, y_low - 14.0)
@@ -821,8 +808,7 @@ func _draw_kof_vfx(canvas: CanvasItem, fighter: Dictionary, _move: Dictionary, v
 				var sy := y_low - 22.0 + float(i) * 14.0
 				canvas.draw_line(Vector2(a.x - float(i) * 14.0 * facing, sy), Vector2(b.x - 24.0 * facing, sy), Color(bright, 0.72 * fade), 2.0)
 			return true
-		"revolver_spark":
-			# Leona Revolver Spark: piercing plasma lance + spherical crimson-cyan time-bomb detonation
+		"volt_thrust":
 			var core := Vector2(far_x, center.y)
 			canvas.draw_line(foot + Vector2(16.0 * facing, -76.0), core, Color("48f5ee", 0.90 * fade), 10.0)
 			var rad := (42.0 + 48.0 * progress) * bloom
@@ -832,8 +818,7 @@ func _draw_kof_vfx(canvas: CanvasItem, fighter: Dictionary, _move: Dictionary, v
 			canvas.draw_circle(core, 16.0 * fade, Color("ffffff", 0.96 * fade))
 			_draw_sparks(canvas, core, facing, Color("ff4e6e"), Color("78fff6"), 18, tick, 118.0, fade)
 			return true
-		"v_slasher":
-			# Leona V-Slasher: ICONIC GIANT CYAN & CRIMSON 'V' ENERGY SLASH ACROSS SCREEN!
+		"cross_dive":
 			var apex := Vector2(center.x + 12.0 * facing, ground_y - 26.0)
 			var left_top := apex + Vector2(-118.0 * facing, -208.0)
 			var right_top := apex + Vector2(118.0 * facing, -198.0)
@@ -848,8 +833,7 @@ func _draw_kof_vfx(canvas: CanvasItem, fighter: Dictionary, _move: Dictionary, v
 			canvas.draw_arc(apex, (54.0 + 44.0 * progress), 0.0, TAU, 28, Color("56fff6", 0.88 * fade), 4.5)
 			_draw_sparks(canvas, apex + Vector2(0, -56.0), facing, Color("4cf7ee"), Color("ff6686"), 20, tick, 134.0, fade)
 			return true
-		"jirai_quake":
-			# Daimon Jirai Shin & Chang Quake: full-floor seismic fissure + erupting rock pillars!
+		"ground_quake":
 			var start_x := foot.x + 22.0 * facing
 			var span := maxf(240.0, box.size.x * 1.15)
 			canvas.draw_line(Vector2(start_x - 30.0 * facing, ground_y), Vector2(start_x + span * facing, ground_y), Color("362820", 0.92 * fade), 10.0)
@@ -866,8 +850,7 @@ func _draw_kof_vfx(canvas: CanvasItem, fighter: Dictionary, _move: Dictionary, v
 				canvas.draw_line(Vector2(rx - rw * 0.25, ground_y - rh), Vector2(rx + rw, ground_y), Color(bright, 0.90 * fade), 3.0)
 			_draw_seismic(canvas, Vector2(start_x + span * 0.38 * facing, ground_y), colour, bright, bloom * 1.1, tick, fade)
 			return true
-		"genocide_cutter":
-			# Rugal Genocide Cutter: GIANT 220° CRIMSON-VIOLET OVERHEAD SAW-BLADE CRESCENT!
+		"shadow_flip":
 			var hub := foot + Vector2(18.0 * facing, -88.0)
 			var p0 := hub + Vector2(68.0 * facing, 78.0)
 			var p1 := hub + Vector2(36.0 * facing, -124.0)
@@ -879,7 +862,6 @@ func _draw_kof_vfx(canvas: CanvasItem, fighter: Dictionary, _move: Dictionary, v
 			_draw_sparks(canvas, hub + Vector2(56.0 * facing, -20.0), facing, Color("ff285a"), Color("ffb8f0"), 16, tick, 114.0, fade)
 			return true
 		"whip_slash":
-			# Yamazaki Hebi Tsukai: snaking crimson-violet serpent whip energy lash!
 			var w0 := foot + Vector2(16.0 * facing, -78.0)
 			var w1 := Vector2(far_x + 36.0 * facing, center.y - 6.0)
 			var pts := PackedVector2Array()
@@ -894,7 +876,6 @@ func _draw_kof_vfx(canvas: CanvasItem, fighter: Dictionary, _move: Dictionary, v
 			_draw_sparks(canvas, w1, facing, Color("e642ff"), Color("ffffff"), 12, tick, 78.0, fade)
 			return true
 		"dark_pillar":
-			# Rugal Gigantic Pressure / Dark Barrier: obsidian-crimson boss pillar + red lightning!
 			var gp := Vector2(center.x, ground_y)
 			var h := 320.0 * clampf(0.45 + progress * 0.72, 0.45, 1.05)
 			var w := 82.0
@@ -911,8 +892,7 @@ func _draw_kof_vfx(canvas: CanvasItem, fighter: Dictionary, _move: Dictionary, v
 				var bx := gp.x + (float(b_i) - 1.5) * 42.0
 				_draw_lightning_bolt(canvas, Vector2(bx, gp.y), Vector2(bx + (float(b_i % 2) * 2.0 - 1.0) * 28.0, gp.y - h * 0.92), Color("ff285a"), Color("ffffff"), tick + b_i * 11, 16.0, fade)
 			return true
-		"vulcan_punch":
-			# Ralf Vulcan Punch: machine-gun rapid fist shock-cones + muzzle-flash starbursts!
+		"drum_jabs":
 			var sh := foot + Vector2(12.0 * facing, -88.0)
 			for p_i in range(7):
 				var dy := (float(p_i) - 3.0) * 14.0 + sin(float(tick * 7 + p_i * 11)) * 5.0
@@ -925,8 +905,7 @@ func _draw_kof_vfx(canvas: CanvasItem, fighter: Dictionary, _move: Dictionary, v
 					canvas.draw_arc(tip, 18.0, 0.0, TAU, 16, Color("ff4810", 0.85 * fade), 2.8)
 			_draw_sparks(canvas, sh + Vector2(96.0 * facing, 0), facing, Color("ff7a20"), Color("fff8cc"), 16, tick, 92.0, fade)
 			return true
-		"galactica_phantom":
-			# Ralf Galactica Phantom: NUCLEAR MEGATON PUNCH! Blinding starburst + twin shock cones!
+		"megaton_punch":
 			var fist := foot + Vector2(44.0 * facing, -84.0)
 			var blast_r := (56.0 + 78.0 * progress) * bloom
 			canvas.draw_circle(fist + Vector2(36.0 * facing, 0), blast_r, Color("ff3d0a", 0.44 * fade))
@@ -938,7 +917,7 @@ func _draw_kof_vfx(canvas: CanvasItem, fighter: Dictionary, _move: Dictionary, v
 				var rlen := (136.0 if r_i % 2 == 0 else 86.0) * bloom
 				canvas.draw_line(fist + Vector2(36.0 * facing, 0), fist + Vector2(36.0 * facing, 0) + Vector2.from_angle(ang) * rlen, Color("fff6c4" if r_i % 2 == 0 else "ff6a18", 0.92 * fade), 5.0 if r_i % 2 == 0 else 3.0)
 			return true
-		"screw_upper":
+		"cyclone_upper":
 			# Joe Higashi Screw Upper: FULL-HEIGHT 290px SCREW-UPPER HURRICANE TORNADO!
 			var base := Vector2(foot.x + 86.0 * facing, ground_y)
 			var h := 295.0 * clampf(0.5 + progress * 0.65, 0.5, 1.05)
@@ -952,7 +931,7 @@ func _draw_kof_vfx(canvas: CanvasItem, fighter: Dictionary, _move: Dictionary, v
 				canvas.draw_set_transform(Vector2.ZERO)
 			_draw_sparks(canvas, base + Vector2(0, -h * 0.5), facing, Color("ffaa38"), Color("d8ffff"), 20, tick, 138.0, fade)
 			return true
-		"hienzan":
+		"crescent_launch":
 			# Kim Kaphwan Hienzan: razor vertical sky-blue-white twin-blade rising crescent kick!
 			var p0 := foot + Vector2(20.0 * facing, 4.0)
 			var p1 := foot + Vector2(58.0 * facing, -206.0 * bloom)
@@ -962,7 +941,7 @@ func _draw_kof_vfx(canvas: CanvasItem, fighter: Dictionary, _move: Dictionary, v
 			_slash(canvas, p0 + Vector2(12.0 * facing, -16.0), p1, curve * 0.80, Color("ffffff", 0.98 * fade), 7.5)
 			_draw_sparks(canvas, center, facing, Color("6ce0ff"), Color("ffffff"), 14, tick, 96.0, fade)
 			return true
-		"phoenix_kick":
+		"sky_kicks":
 			# Kim Hou'ou Kyaku: blazing cyan-gold soaring Phoenix wings + fanned kick barrage!
 			_draw_genei_kick(canvas, foot, box, facing, Color("6ce0ff"), Color("184ea8"), Color("fff8c8"), bloom, fade, tick)
 			var hub := foot + Vector2(0.0, -96.0)
@@ -986,7 +965,7 @@ func _draw_kof_vfx(canvas: CanvasItem, fighter: Dictionary, _move: Dictionary, v
 				canvas.draw_polyline(pts, Color("fff3b0", 0.96 * fade), 3.4)
 			_draw_sparks(canvas, orbit, facing, Color("ff4c1c"), Color("ffe894"), 16, tick, 112.0, fade)
 			return true
-		"shinobi_bee":
+		"flame_dash":
 			# Mai Chou Hissatsu Shinobi Bachi: blazing horizontal phoenix-flame torpedo cone!
 			var nose := foot + Vector2(96.0 * facing, -82.0)
 			var back := foot + Vector2(-132.0 * facing, -82.0)
@@ -1002,8 +981,7 @@ func _draw_kof_vfx(canvas: CanvasItem, fighter: Dictionary, _move: Dictionary, v
 			]), Color("fff7cc", 0.96 * fade))
 			_draw_sparks(canvas, nose - Vector2(40.0 * facing, 0), -facing, Color("ff5818"), Color("fff4b4"), 18, tick, 118.0, fade)
 			return true
-		"oniyaki":
-			# Kyo Oniyaki: crimson-gold spiraling rising flame dragon pillar!
+		"flame_uppercut":
 			var base := foot + Vector2(18.0 * facing, -12.0)
 			var top := foot + Vector2(72.0 * facing, -205.0 * bloom)
 			_slash(canvas, base, top, Vector2(82.0 * facing, -18.0), Color("cc200c", 0.68 * fade), 42.0 * bloom)
@@ -1015,14 +993,12 @@ func _draw_kof_vfx(canvas: CanvasItem, fighter: Dictionary, _move: Dictionary, v
 				canvas.draw_circle(fp, 14.0 * (1.0 - t * 0.4) * fade, Color("ff5c12", 0.78 * fade))
 				canvas.draw_circle(fp, 6.5 * fade, Color("fff8cc", 0.94 * fade))
 			return true
-		"mushiki":
-			# Kyo Mushiki: sweeping crimson solar inferno + towering golden aura rings!
+		"flame_column":
 			_draw_orochinagi_wall(canvas, foot, box, facing, progress, fade, tick)
 			var hub := foot + Vector2(28.0 * facing, -96.0)
 			canvas.draw_arc(hub, 66.0 * bloom, 0.0, TAU, 28, Color("ffdc5c", 0.88 * fade), 5.0)
 			return true
-		"raijinken":
-			# Benimaru Raijinken: intense high-voltage palm plasma orb + 8 crackling lightning bolts!
+		"volt_orb":
 			var palm := foot + Vector2(58.0 * facing, -88.0)
 			canvas.draw_circle(palm, 38.0 * bloom * fade, Color("2e8eff", 0.44 * fade))
 			canvas.draw_circle(palm, 22.0 * bloom * fade, Color("8cf6ff", 0.84 * fade))
@@ -1032,8 +1008,7 @@ func _draw_kof_vfx(canvas: CanvasItem, fighter: Dictionary, _move: Dictionary, v
 				var p1 := palm + Vector2.from_angle(ang) * (76.0 + float((i * 19 + tick * 11) % 34)) * bloom
 				_draw_lightning_bolt(canvas, palm, p1, Color("56c8ff"), Color("ffffff"), tick + i * 7, 14.0, fade)
 			return true
-		"raikoken":
-			# Benimaru Raikoken: GIANT ELECTRIC SPHERE + 6 SKY-TO-GROUND THUNDERBOLT PILLARS!
+		"volt_storm":
 			var hub := foot + Vector2(68.0 * facing, -98.0)
 			var r_orb := (58.0 + sin(float(tick) * 0.6) * 8.0) * minf(1.30, bloom)
 			canvas.draw_circle(hub, r_orb * 1.22, Color("2878ff", 0.30 * fade))
@@ -1048,7 +1023,6 @@ func _draw_kof_vfx(canvas: CanvasItem, fighter: Dictionary, _move: Dictionary, v
 			canvas.draw_set_transform(Vector2.ZERO)
 			return true
 		"mirror_clone":
-			# Chizuru Kagura (Bianca): HOLOGRAPHIC PHANTOM CLONE LUNGING AHEAD + SACRED MIRROR HALO!
 			var clone_pos := foot + Vector2(88.0 * facing, 0.0)
 			var mirror_c := foot + Vector2(44.0 * facing, -92.0)
 			# Sacred octagonal mirror halo behind real Bianca & her forward clone
@@ -1065,7 +1039,6 @@ func _draw_kof_vfx(canvas: CanvasItem, fighter: Dictionary, _move: Dictionary, v
 			_slash(canvas, foot + Vector2(18.0 * facing, -84.0), clone_pos + Vector2(76.0 * facing, -84.0), Vector2(28.0 * facing, -20.0), Color("a6ecff", 0.92 * fade), 14.0)
 			return true
 		"sacred_seal":
-			# Chizuru San Rai no Fudou: giant sacred octagonal floor seal + twin clones + silver light pillar!
 			var gp := Vector2(center.x, ground_y)
 			canvas.draw_set_transform(gp, 0.0, Vector2(1.0, 0.25))
 			canvas.draw_arc(Vector2.ZERO, 138.0, 0.0, TAU, 8, Color("9ce8ff", 0.92 * fade), 6.0)
@@ -1082,7 +1055,7 @@ func _draw_kof_vfx(canvas: CanvasItem, fighter: Dictionary, _move: Dictionary, v
 			draw_pose(canvas, fighter.id, gp + Vector2(-58.0, 0), 1, sp_pose, Color(0.70, 0.94, 1.0, 0.54 * fade), 1.0, false)
 			draw_pose(canvas, fighter.id, gp + Vector2(58.0, 0), -1, sp_pose, Color(0.70, 0.94, 1.0, 0.54 * fade), 1.0, false)
 			return true
-		"heat_drive":
+		"sand_dash":
 			# K' Heat Drive / Chain Drive: blazing crimson rocket trail + huge crimson-gold X-explosion!
 			var tail := foot + Vector2(-120.0 * facing, -78.0)
 			var tip := Vector2(far_x + 28.0 * facing, foot.y - 78.0)
@@ -1121,8 +1094,7 @@ func _draw_kof_vfx(canvas: CanvasItem, fighter: Dictionary, _move: Dictionary, v
 					pt + Vector2(0, -7.0), pt + Vector2(5.5, 0), pt + Vector2(0, 7.0), pt + Vector2(-5.5, 0),
 				]), Color("ff5ca8" if p_i % 2 == 0 else "ffc2e2", 0.92 * fade))
 			return true
-		"thunder_carnival":
-			# Shermie Thunder Carnival: towering crimson-gold-purple thunderstorm bolts crashing down!
+		"storm_suplex":
 			var gp := Vector2(center.x, ground_y)
 			for b_i in range(5):
 				var bx := gp.x + (float(b_i) - 2.0) * 44.0
@@ -1133,8 +1105,7 @@ func _draw_kof_vfx(canvas: CanvasItem, fighter: Dictionary, _move: Dictionary, v
 			canvas.draw_set_transform(Vector2.ZERO)
 			_draw_sparks(canvas, gp + Vector2(0, -72.0), facing, Color("ff68b4"), Color("fff8cc"), 18, tick, 122.0, fade)
 			return true
-		"crystal_phoenix":
-			# Athena/Tizoc Shining Crystal Bit + Eagle Phoenix Bomb: 6 orbiting crystal spheres + emerald wings!
+		"star_dive":
 			var hub := foot + Vector2(10.0 * facing, -88.0)
 			for orb_i in range(6):
 				var ang := float(orb_i) * TAU / 6.0 + float(tick) * 0.24
@@ -1162,7 +1133,6 @@ func draw_wave(canvas: CanvasItem, wave: Dictionary, shake: Vector2, tick: int, 
 
 	match style:
 		"ground_violet":
-			# Iori Yami Barai: low crawling dark-violet & neon-magenta demon fire hugging the floor!
 			for i in range(6):
 				var fx := center.x - float(i) * 16.0 * facing
 				var fh := (56.0 - float(i) * 6.5) + sin(float(tick * 5 + i * 9)) * 10.0
@@ -1188,7 +1158,7 @@ func draw_wave(canvas: CanvasItem, wave: Dictionary, shake: Vector2, tick: int, 
 				canvas.draw_arc(Vector2.ZERO, rx * 0.64, 0.0, TAU, 18, Color("fff8cc", 0.92), 2.5)
 				canvas.draw_set_transform(Vector2.ZERO)
 			return
-		"flame_fan":
+		"fire_ribbon":
 			# Mai Kachousen: spinning open crimson-gold flame fan + trailing petal fire ribbon!
 			var spin_ang := float(tick) * 0.48 * facing
 			var fan_r := 30.0
@@ -1202,7 +1172,7 @@ func draw_wave(canvas: CanvasItem, wave: Dictionary, shake: Vector2, tick: int, 
 			canvas.draw_line(center, center - Vector2(74.0 * facing, 0), Color("ff7820", 0.78), 8.0)
 			canvas.draw_line(center, center - Vector2(54.0 * facing, 0), Color("fff4b4", 0.92), 3.0)
 			return
-		"venom":
+		"kick_blade":
 			# King Venom Strike: razor glowing magenta-gold flying kick crescent + twin shock rings!
 			_slash(canvas, center + Vector2(-22.0 * facing, -46.0), center + Vector2(-14.0 * facing, 46.0), Vector2((52.0 + pulse) * facing, 0), Color("ff4ca8", 0.92), 24.0)
 			_slash(canvas, center + Vector2(-14.0 * facing, -36.0), center + Vector2(-8.0 * facing, 36.0), Vector2((40.0 + pulse) * facing, 0), Color("fff0fa", 0.98), 8.0)
@@ -1210,15 +1180,14 @@ func draw_wave(canvas: CanvasItem, wave: Dictionary, shake: Vector2, tick: int, 
 			canvas.draw_arc(Vector2.ZERO, 34.0, 0.0, TAU, 20, Color("ff88c8", 0.82), 3.0)
 			canvas.draw_set_transform(Vector2.ZERO)
 			return
-		"haoh_orb":
-			# Ryo/Kyo Ko-ou Ken: fiery golden-orange comet plasma sphere!
+		"wave_orb":
 			canvas.draw_circle(center, 34.0 + pulse * 0.4, Color("ff4c12", 0.48))
 			canvas.draw_circle(center, 22.0 + pulse * 0.3, Color("ffaa24", 0.90))
 			canvas.draw_circle(center, 12.0, Color("fffbe0", 0.98))
 			canvas.draw_line(center, center - Vector2(78.0 * facing, 0), Color("ff6c18", 0.78), 16.0)
 			canvas.draw_line(center, center - Vector2(56.0 * facing, 0), Color("fff4b8", 0.92), 6.0)
 			return
-		"haoh":
+		"wave_cannon":
 			# Ryo/Robert Haoh Shokoken: MASSIVE blazing golden-white dragon mega-orb + twin Mach rings!
 			var r_h := 66.0 + pulse * 0.8
 			canvas.draw_circle(center, r_h * 1.18, Color("ff4410", 0.44))
@@ -1231,8 +1200,7 @@ func draw_wave(canvas: CanvasItem, wave: Dictionary, shake: Vector2, tick: int, 
 				canvas.draw_arc(Vector2.ZERO, r_h * (1.05 + float(r_i) * 0.18), 0.0, TAU, 24, Color("ffe87a", 0.88), 4.2)
 				canvas.draw_set_transform(Vector2.ZERO)
 			return
-		"kaiser":
-			# Rugal Kaiser Wave: MASSIVE twin-winged crimson-violet-gold boss juggernaut crescent!
+		"dark_tide":
 			var kh := 76.0
 			_slash(canvas, center + Vector2(-38.0 * facing, -kh), center + Vector2(-28.0 * facing, kh), Vector2((82.0 + pulse) * facing, 0), Color(0.08, 0.01, 0.14, 0.86), 54.0)
 			_slash(canvas, center + Vector2(-28.0 * facing, -kh * 0.92), center + Vector2(-20.0 * facing, kh * 0.92), Vector2((70.0 + pulse) * facing, 0), Color("ff285a", 0.94), 30.0)
@@ -1250,7 +1218,6 @@ func draw_wave(canvas: CanvasItem, wave: Dictionary, shake: Vector2, tick: int, 
 				canvas.draw_line(center - Vector2.from_angle(a) * rw, center + Vector2.from_angle(a) * rw, Color("ffae2e", 0.88), 4.0)
 			return
 		"power_wave":
-			# Terry Power Wave: blazing orange-gold surging ground fire crest!
 			for i in range(6):
 				var fx := center.x - float(i) * 16.0 * facing
 				var fh := (64.0 - float(i) * 8.0) + sin(float(tick * 6 + i * 7)) * 10.0
@@ -1266,7 +1233,6 @@ func draw_wave(canvas: CanvasItem, wave: Dictionary, shake: Vector2, tick: int, 
 				]), Color("fff9d4", 0.98))
 			return
 		"earth_quake":
-			# Daimon Jirai Shin / Boss Quake: jagged seismic rock-amber floor eruption!
 			for i in range(5):
 				var rx := center.x - float(i) * 20.0 * facing
 				var rh := (54.0 - float(i) * 7.0) + absf(sin(float(tick * 4 + i * 11))) * 12.0
@@ -1279,7 +1245,6 @@ func draw_wave(canvas: CanvasItem, wave: Dictionary, shake: Vector2, tick: int, 
 			canvas.draw_line(Vector2(center.x - 95.0 * facing, ground_y - 2.0), Vector2(center.x + 28.0 * facing, ground_y - 2.0), Color("ff7828", 0.90), 5.0)
 			return
 		"baltic_beam":
-			# Leona Baltic Launcher: teal-cyan crackling plasma beam sphere + twin orbit rings!
 			canvas.draw_circle(center, 34.0 + pulse * 0.5, Color("18c8cc", 0.45))
 			canvas.draw_circle(center, 20.0, Color("6cf8f4", 0.92))
 			canvas.draw_circle(center, 10.0, Color("ffffff", 0.98))
@@ -1287,7 +1252,6 @@ func draw_wave(canvas: CanvasItem, wave: Dictionary, shake: Vector2, tick: int, 
 			_draw_lightning_bolt(canvas, center - Vector2(68.0 * facing, 0), center + Vector2(22.0 * facing, 0), Color("36f0ec"), Color("ffffff"), tick, 10.0, 0.95)
 			return
 		"raijin_bolt":
-			# Benimaru Raijinken burst: high-voltage crackling sphere + wild lightning forks!
 			canvas.draw_circle(center, 38.0 + pulse * 0.6, Color("3888ff", 0.46))
 			canvas.draw_circle(center, 22.0, Color("90d8ff", 0.90))
 			canvas.draw_circle(center, 11.0, Color("ffffff", 0.98))
@@ -1296,7 +1260,6 @@ func draw_wave(canvas: CanvasItem, wave: Dictionary, shake: Vector2, tick: int, 
 				_draw_lightning_bolt(canvas, center, center + Vector2.from_angle(ang) * 44.0, Color("66b8ff"), Color("ffffff"), tick + b_i * 7, 11.0, 0.96)
 			return
 		"mirror_ring":
-			# Chizuru sacred silver-cyan rotating diamond mirror halo!
 			var mr := 34.0 + pulse * 0.3
 			var rot := float(tick) * 0.28 * facing
 			var pts := PackedVector2Array()
@@ -1325,7 +1288,6 @@ func draw_wave(canvas: CanvasItem, wave: Dictionary, shake: Vector2, tick: int, 
 			canvas.draw_circle(center + Vector2(4.0 * facing, 0), 10.0, Color("fff4b8", 0.98))
 			return
 		"crystal_orb":
-			# Athena/Mateo Psycho Ball: sparkling emerald-violet orbiting psychic sphere!
 			canvas.draw_circle(center, 32.0 + pulse * 0.5, Color("46e8b4", 0.44))
 			canvas.draw_circle(center, 20.0, Color("96ffe0", 0.90))
 			canvas.draw_circle(center, 10.0, Color("ffffff", 0.98))

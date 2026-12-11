@@ -164,11 +164,11 @@
       "level": "mid",
       "kind": "strike",
       "travel": 0,
-      "name": "升炉碎石扣",
+      "name": "炉心上勾拳",
       "launch": 950,
       "self_lift": 540,
       "ground_only": true,
-      "vfx": "power_dunk"
+      "vfx": "furnace_uppercut"
     },
     "super": {
       "startup": 7,
@@ -194,8 +194,8 @@
       "level": "mid",
       "kind": "strike",
       "travel": 0,
-      "name": "三重怒涛喷泉",
-      "vfx": "power_geyser",
+      "name": "三段炉火柱",
+      "vfx": "furnace_pillar",
       "flurry_repeats": 4,
       "lock_close": true,
       "knockdown": 30
@@ -224,7 +224,7 @@
       "level": "mid",
       "kind": "strike",
       "travel": 0,
-      "name": "贴地熔岩冲",
+      "name": "熔岩滑步拳",
       "guard_window": [
         3,
         5
@@ -450,15 +450,15 @@
       "kind": "strike",
       "travel": 300,
       "cost": 2000,
-      "name": "猛狼破城冲",
+      "name": "港湾烈焰终章",
       "flurry_repeats": 5,
       "lock_close": true,
       "ground_only": true,
-      "vfx": "buster_wolf",
+      "vfx": "harbor_cannon",
       "launch": 800
     },
     "throw": {
-      "name": "爆裂背摔",
+      "name": "码头过肩摔",
       "kind": "throw",
       "level": "throw",
       "ground_only": true,
@@ -519,7 +519,7 @@
             "vic_pose": "hit",
             "hitstop": 7,
             "shake": 16,
-            "vfx": "power_geyser"
+            "vfx": "furnace_pillar"
           }
         ],
         "end_dx": 120,
@@ -560,7 +560,7 @@
       "kind": "strike",
       "travel": 440,
       "cost": 0,
-      "name": "燃烧冲拳",
+      "name": "锚链冲拳",
       "knockdown": 26,
       "ground_only": true,
       "vfx": "ground_fire_surge"
@@ -570,13 +570,13 @@
   "style": "街头烈拳",
   "strength": "顶住中段再抢身位",
   "weakness": "拳程短，低段能破架",
-  "climax_name": "猛狼破城冲",
-  "country": "美国 · 南镇港口",
-  "tagline": "Hey! Come on, come on! 帽子绝不落地。",
-  "bio": "在南镇港口靠汉堡和街头拳赛长大的热血拳手，号称一拳能把汉堡里的双层芝士震出来。赢完比赛必把红帽子抛上天大喊 OK!，至于帽子落进海里多少次，他从来不数。",
+  "climax_name": "港湾烈焰终章",
+  "country": "美国 · 奥克兰船坞",
+  "tagline": "先别急着走——这一拳还没打完！",
+  "bio": "在奥克兰船坞开叉车长大的码头拳手，工装口袋里永远揣着一块没吃完的肉桂卷。白天跟集装箱较劲，晚上去码头地下拳赛把工资翻倍，号称没有一扇卷帘门挡得住他的上勾拳。",
   "win_quotes": [
-    "OK! 今天的拳风比港口汉堡还烫！",
-    "帽子接稳了，下一位想吃哪一套烈焰拳？"
+    "下班铃还没响，我还能再打三局！",
+    "这一拳的热度，够码头的锅炉烧到天亮。"
   ],
-  "ending": "CINDER 把红帽高高抛向港口夜空，接住后顺手请全场对手吃了一顿超大号双层芝士汉堡。"
+  "ending": "CINDER 把冠军奖金全换成了新叉车，第二天一早又准时出现在船坞，工友们说他的拳头比柴油还提神。"
 }

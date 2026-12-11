@@ -355,7 +355,7 @@
       "kind": "strike",
       "travel": 0,
       "cost": 0,
-      "name": "暴风龙卷波",
+      "name": "旋风膝波",
       "ground_only": true,
       "wave": [
         1240,
@@ -387,7 +387,7 @@
       "kind": "strike",
       "travel": 240,
       "cost": 0,
-      "name": "黄金虎破膝",
+      "name": "金象腾膝",
       "ground_only": true,
       "launch": 640,
       "self_lift": 320,
@@ -421,9 +421,9 @@
       "kind": "strike",
       "travel": 280,
       "cost": 1000,
-      "name": "爆裂飓风连膝",
+      "name": "季风连膝",
       "ground_only": true,
-      "vfx": "screw_upper",
+      "vfx": "cyclone_upper",
       "flurry_repeats": 4,
       "lock_close": true,
       "knockdown": 30
@@ -452,11 +452,11 @@
       "kind": "strike",
       "travel": 300,
       "cost": 2000,
-      "name": "狂岚聚风破",
+      "name": "暹罗风暴",
       "flurry_repeats": 5,
       "lock_close": true,
       "ground_only": true,
-      "vfx": "screw_upper",
+      "vfx": "cyclone_upper",
       "launch": 820
     },
     "throw": {
@@ -535,7 +535,7 @@
             "vic_pose": "hit",
             "hitstop": 7,
             "shake": 14,
-            "vfx": "screw_upper"
+            "vfx": "cyclone_upper"
           }
         ],
         "end_dx": 125,
@@ -576,20 +576,20 @@
       "kind": "strike",
       "travel": 130,
       "cost": 0,
-      "name": "爆裂百烈拳",
+      "name": "百肘连环",
       "flurry_repeats": 3,
       "lock_close": true,
       "ground_only": true,
-      "vfx": "vulcan_punch"
+      "vfx": "drum_jabs"
     }
   },
-  "climax_name": "狂岚聚风破",
+  "climax_name": "暹罗风暴",
   "country": "泰国 · 曼谷拳场",
-  "tagline": "吃我一记冬阴功暴风龙卷波！",
-  "bio": "曼谷夜市蝉联十届的泰拳女王，精力旺盛到赛前热身能把场边吊扇踢出旋风。逢人就宣传自己才是世界第一，偶尔还会拍拍臀部挑衅对手，气得对方血压飙升。",
+  "tagline": "吃我一记冬阴功旋风膝！",
+  "bio": "曼谷夜市连续十届的泰拳女王，赛前热身能把场边吊扇踢出旋风。她坚信辣度和膝撞一样越多越好，每场比赛前都要先干掉一碗加了三倍青辣椒的冬阴功。",
   "win_quotes": [
-    "哈哈哈！我最强！曼谷的台风都归我管！",
-    "连我的龙卷波都接不住，回去多喝两碗冬阴功吧！"
+    "哈哈！今晚夜市的芒果糯米饭我包了！",
+    "连我的旋风膝都接不住，回去多喝两碗冬阴功吧！"
   ],
-  "ending": "SURI 举起拳头宣布今晚曼谷夜市烧烤全部半价，结果一脚龙卷风把摊主的烤串吹上了天。"
+  "ending": "SURI 举起拳头宣布今晚曼谷夜市烧烤全部半价，结果一记旋风膝把摊主的烤串吹上了天。"
 }

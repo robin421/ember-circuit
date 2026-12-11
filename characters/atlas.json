@@ -161,7 +161,7 @@
       "level": "mid",
       "kind": "command_throw",
       "travel": 0,
-      "name": "拔山天地返"
+      "name": "山崩抱摔"
     },
     "super": {
       "startup": 12,
@@ -187,7 +187,7 @@
       "level": "mid",
       "kind": "command_throw",
       "travel": 0,
-      "name": "百万重拳压杀",
+      "name": "千钧碾压",
       "vfx": "seismic"
     },
     "special_alt": {
@@ -214,9 +214,9 @@
       "level": "low",
       "kind": "strike",
       "travel": 40,
-      "name": "震岳裂地波",
+      "name": "地脉重拳",
       "knockdown": 28,
-      "vfx": "jirai_quake",
+      "vfx": "ground_quake",
       "ground_only": true
     },
     "crouch_a": {
@@ -437,7 +437,7 @@
       "kind": "strike",
       "travel": 300,
       "cost": 2000,
-      "name": "奈落极乐连环摔",
+      "name": "岳崩连环摔",
       "flurry_repeats": 5,
       "lock_close": true,
       "ground_only": true,
@@ -445,7 +445,7 @@
       "knockdown": 34
     },
     "throw": {
-      "name": "天地返·地狱极乐落",
+      "name": "三叠落山摔",
       "kind": "throw",
       "level": "throw",
       "ground_only": true,
@@ -520,7 +520,7 @@
             "vic_pose": "hit",
             "hitstop": 8,
             "shake": 18,
-            "vfx": "jirai_quake"
+            "vfx": "ground_quake"
           }
         ],
         "end_dx": 135,
@@ -558,7 +558,7 @@
       "kind": "command_throw",
       "travel": 0,
       "cost": 0,
-      "name": "云掂对空投",
+      "name": "云梯擒落",
       "ground_only": true,
       "vfx": "seismic"
     }
@@ -567,13 +567,13 @@
   "style": "古流柔术",
   "strength": "重拳砸倒，近身能擒摔",
   "weakness": "起手慢，落空收招长",
-  "climax_name": "奈落极乐连环摔",
+  "climax_name": "岳崩连环摔",
   "country": "日本 · 山岳道场",
   "tagline": "大地不会说谎，摔下去才知道多疼。",
   "bio": "隐居深山的古流柔术宗师，徒手震地能让方圆三里的泡面碗一起跳起来。为了给徒弟赚道场修缮费才下山参赛，口头禅是「基础没打牢就别想站着走出去」。",
   "win_quotes": [
     "下盘太浮，回去扎三年马步再来。",
-    "天地返一落，连港口的地砖都服气了。"
+    "山崩一落，连港口的地砖都服气了。"
   ],
   "ending": "ATLAS 扛着奖金回到山顶道场，顺手一脚把塌了半年的院墙又震塌了一次。"
 }

@@ -11,7 +11,7 @@ profiles={
  'atlas': dict(role='GRAPPLER',health=1150,speed=235,jump=-970,width=48,height=98,throw_range=78,ai_distance=5200,ai_profile='grappler',rows=[(6,3,13,48,54),(9,4,18,62,67),(12,5,27,105,74),(22,6,30,120,92),(6,2,36,175,80),(5,2,44,310,90)]),
  'nox': dict(role='ZONER',health=950,speed=280,jump=-1000,width=36,height=90,throw_range=58,ai_distance=13500,ai_profile='zoner',rows=[(5,3,12,32,59),(8,4,17,45,84),(13,4,28,82,120),(21,5,29,88,105),(17,5,32,110,190),(12,7,42,240,250)])}
 weapons = {'cinder': ('露指拳套',
-            ['升炉碎石扣', '贴地熔岩冲', '三重怒涛喷泉'],
+            ['炉心上勾拳', '熔岩滑步拳', '三段炉火柱'],
             {'startup': 8,
              'active': 3,
              'recovery': 26,
@@ -21,7 +21,7 @@ weapons = {'cinder': ('露指拳套',
              'guard_window': [3, 5],
              'vfx': 'ground_fire_surge'}),
  'vale': ('战术护腕',
-          ['新月旋光斩', '军刀贴地突', '螺旋爆裂刺'],
+          ['回旋刃手', '低滑截刀', '雷针连贯刺'],
           {'startup': 12,
            'active': 4,
            'recovery': 30,
@@ -31,7 +31,7 @@ weapons = {'cinder': ('露指拳套',
            'level': 'low',
            'vfx': 'saber_dash'}),
  'atlas': ('重型护腕',
-           ['拔山天地返', '震岳裂地波', '百万重拳压杀'],
+           ['山崩抱摔', '地脉重拳', '千钧碾压'],
            {'startup': 18,
             'active': 5,
             'recovery': 34,
@@ -41,16 +41,16 @@ weapons = {'cinder': ('露指拳套',
             'kind': 'strike',
             'level': 'low',
             'knockdown': 28,
-            'vfx': 'jirai_quake'}),
+            'vfx': 'ground_quake'}),
  'nox': ('暗纹手套',
-         ['狂蛇远距鞭斩', '死神圆月裁决', '霸王裂空巨波'],
+         ['影鞭远斩', '残月撤钩', '黑潮巨浪'],
          {'startup': 13,
           'active': 4,
           'recovery': 31,
           'damage': 108,
           'hitbox': [43, -96, 116, 68],
           'travel': -110,
-          'vfx': 'genocide_cutter'})}
+          'vfx': 'shadow_flip'})}
 
 styles = {
     "cinder": ("街头烈拳", "顶住中段再抢身位", "拳程短，低段能破架", (
@@ -91,14 +91,14 @@ for ident,p in profiles.items():
     ) | alternate | dict(name=names[1], ground_only=True)
     if ident == "nox":
         moves["special"].update(hitbox=[74, -75, 128, 48], vfx="whip_slash")
-        moves["super"].update(name="霸王裂空巨波", damage=218, wave=[1450, 19], wave_style="kaiser", ground_only=True, vfx="thrust")
+        moves["super"].update(name="黑潮巨浪", damage=218, wave=[1450, 19], wave_style="dark_tide", ground_only=True, vfx="thrust")
     if ident == "cinder":
-        moves["special"].update(name="升炉碎石扣", hitbox=[8, -137, 72, 105],
-                                launch=950, self_lift=540, ground_only=True, vfx="power_dunk")
-        moves["super"]["vfx"] = "power_geyser"
+        moves["special"].update(name="炉心上勾拳", hitbox=[8, -137, 72, 105],
+                                launch=950, self_lift=540, ground_only=True, vfx="furnace_uppercut")
+        moves["super"]["vfx"] = "furnace_pillar"
     if ident == "vale":
-        moves["special"].update(name="新月旋光斩", startup=9, active=10, recovery=25, spin=True, vfx="moon_slasher")
-        moves["super"]["vfx"] = "revolver_spark"
+        moves["special"].update(name="回旋刃手", startup=9, active=10, recovery=25, spin=True, vfx="spin_blade")
+        moves["super"]["vfx"] = "volt_thrust"
     if ident == "atlas":
         moves["super"]["startup"] = 12
         moves["super"]["vfx"] = "seismic"

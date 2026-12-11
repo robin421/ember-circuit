@@ -285,13 +285,11 @@ func _draw_super_flash() -> void:
 	var life: int = int(super_flash.life)
 	var t := clampf(float(age) / maxf(1.0, float(life)), 0.0, 1.0)
 	var alpha := clampf(1.0 - t * 0.92, 0.0, 1.0)
-	# Contracting outer ring + exploding inner KOF plasma ring
 	var outer_r := maxf(8.0, (135.0 if tier >= 2 else 98.0) * (1.0 - t * 0.85))
 	var inner_r := 14.0 + (155.0 if tier >= 2 else 110.0) * t
 	draw_arc(pos, outer_r, 0.0, TAU, 32, Color(col, 0.88 * alpha), 6.0 if tier >= 2 else 4.0)
 	draw_arc(pos, inner_r, 0.0, TAU, 32, Color(col.lightened(0.55), 0.92 * alpha), 4.5 if tier >= 2 else 3.0)
 	draw_arc(pos, inner_r * 0.65, 0.0, TAU, 24, Color("ffffff", 0.78 * alpha), 2.2)
-	# Signature KOF/SF 4-point cross-star & diagonal sunburst
 	var star_len := (168.0 if tier >= 2 else 118.0) * sin(minf(1.0, t * 2.2) * PI * 0.5) * (1.0 - t * 0.45)
 	var diag_len := star_len * 0.58
 	var w := (9.0 if tier >= 2 else 6.0) * alpha

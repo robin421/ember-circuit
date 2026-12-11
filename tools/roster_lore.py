@@ -2,24 +2,24 @@
 
 LORE = {
     "cinder": {
-        "country": "美国 · 南镇港口",
-        "tagline": "Hey! Come on, come on! 帽子绝不落地。",
-        "bio": "在南镇港口靠汉堡和街头拳赛长大的热血拳手，号称一拳能把汉堡里的双层芝士震出来。赢完比赛必把红帽子抛上天大喊 OK!，至于帽子落进海里多少次，他从来不数。",
+        "country": "美国 · 奥克兰船坞",
+        "tagline": "先别急着走——这一拳还没打完！",
+        "bio": "在奥克兰船坞开叉车长大的码头拳手，工装口袋里永远揣着一块没吃完的肉桂卷。白天跟集装箱较劲，晚上去码头地下拳赛把工资翻倍，号称没有一扇卷帘门挡得住他的上勾拳。",
         "win_quotes": [
-            "OK! 今天的拳风比港口汉堡还烫！",
-            "帽子接稳了，下一位想吃哪一套烈焰拳？",
+            "下班铃还没响，我还能再打三局！",
+            "这一拳的热度，够码头的锅炉烧到天亮。",
         ],
-        "ending": "CINDER 把红帽高高抛向港口夜空，接住后顺手请全场对手吃了一顿超大号双层芝士汉堡。",
+        "ending": "CINDER 把冠军奖金全换成了新叉车，第二天一早又准时出现在船坞，工友们说他的拳头比柴油还提神。",
     },
     "vale": {
-        "country": "北欧 · 极地特勤",
+        "country": "挪威 · 北极圈特训营",
         "tagline": "任务计时开始：三分钟内解决战斗。",
-        "bio": "以高冷著称的极地格斗教官，连喝热咖啡都要精准控制在 62 度。平时沉默寡言，但谁敢把她的训练计划改迟一分钟，就会当场体验波罗的海光柱。",
+        "bio": "以高冷著称的极地格斗教官，连喝热咖啡都要精准控制在 62 度。平时沉默寡言，可谁敢把她的训练计划改迟一分钟，就会当场体验什么叫极夜里的雷针。",
         "win_quotes": [
             "任务完成。你的破绽比极夜还明显。",
             "收工，比预定计划提前了四秒。",
         ],
-        "ending": "VALE 整理好耳环，在任务日志上冷冷写下「灰烬擂台：已清场」，转身奔赴下一场极地演习。",
+        "ending": "VALE 在任务日志上冷冷写下「灰烬擂台：已清场」，把奖杯塞进背包，转身奔赴下一场极地演习。",
     },
     "atlas": {
         "country": "日本 · 山岳道场",
@@ -27,24 +27,24 @@ LORE = {
         "bio": "隐居深山的古流柔术宗师，徒手震地能让方圆三里的泡面碗一起跳起来。为了给徒弟赚道场修缮费才下山参赛，口头禅是「基础没打牢就别想站着走出去」。",
         "win_quotes": [
             "下盘太浮，回去扎三年马步再来。",
-            "天地返一落，连港口的地砖都服气了。",
+            "山崩一落，连港口的地砖都服气了。",
         ],
         "ending": "ATLAS 扛着奖金回到山顶道场，顺手一脚把塌了半年的院墙又震塌了一次。",
     },
     "nox": {
-        "country": "欧洲 · 暗影古堡",
-        "tagline": "你的招式不错，归我收藏了。",
-        "bio": "住在黑海悬崖古堡里的神秘拳豪，痴迷于研究全天下格斗家的绝技并声称自己才是正统。每赢一场都要撕一件定制礼服外套，导致裁缝店已经把他列为终身 VIP。",
+        "country": "罗马尼亚 · 喀尔巴阡古堡",
+        "tagline": "夜还长，你的体力撑得到天亮吗？",
+        "bio": "住在喀尔巴阡山古堡里的失眠贵族，白天睡觉、夜里练拳，已经三百个晚上没见过日出。他用长手长脚把对手钉在远处，只因为贴身打架会弄皱他熨了一下午的衬衫领子。",
         "win_quotes": [
-            "哼，这种程度也敢踏进我的收藏室？",
-            "你的拳法，已经被我的黑暗屏障看穿了！",
+            "天快亮了，我得回去拉窗帘了。",
+            "离我远一点——你踩到我的影子了。",
         ],
-        "ending": "NOX 狂笑着站在擂台顶端，随即收到古堡裁缝发来的本年度第三百件外套账单。",
+        "ending": "NOX 举着奖杯赶在日出前回到古堡，拉上第七层遮光窗帘，心满意足地睡了个白天。",
     },
     "kofi": {
         "country": "加纳 · 海岸拳馆",
         "tagline": "打赢就跳抬棺舞：下一位记得提前预约！",
-        "bio": "加纳阿克拉最受欢迎的海岸硬汉拳王，出拳像连发火神炮，赛后最爱带着兄弟踩着魔性节拍来一段抬棺舞步。对手怕的不是他的拳头，而是输了之后响起的那段 BGM。",
+        "bio": "加纳阿克拉最受欢迎的海岸硬汉拳王，出拳像非洲鼓点一样又密又响，赛后最爱带着兄弟踩着魔性节拍来一段抬棺舞步。对手怕的不是他的拳头，而是输了之后响起的那段音乐。",
         "win_quotes": [
             "音乐起！下一个上场的，记得提前预约！",
             "三连高抛只是热身，抬棺节拍才是正戏！",
@@ -53,83 +53,83 @@ LORE = {
     },
     "suri": {
         "country": "泰国 · 曼谷拳场",
-        "tagline": "吃我一记冬阴功暴风龙卷波！",
-        "bio": "曼谷夜市蝉联十届的泰拳女王，精力旺盛到赛前热身能把场边吊扇踢出旋风。逢人就宣传自己才是世界第一，偶尔还会拍拍臀部挑衅对手，气得对方血压飙升。",
+        "tagline": "吃我一记冬阴功旋风膝！",
+        "bio": "曼谷夜市连续十届的泰拳女王，赛前热身能把场边吊扇踢出旋风。她坚信辣度和膝撞一样越多越好，每场比赛前都要先干掉一碗加了三倍青辣椒的冬阴功。",
         "win_quotes": [
-            "哈哈哈！我最强！曼谷的台风都归我管！",
-            "连我的龙卷波都接不住，回去多喝两碗冬阴功吧！",
+            "哈哈！今晚夜市的芒果糯米饭我包了！",
+            "连我的旋风膝都接不住，回去多喝两碗冬阴功吧！",
         ],
-        "ending": "SURI 举起拳头宣布今晚曼谷夜市烧烤全部半价，结果一脚龙卷风把摊主的烤串吹上了天。",
+        "ending": "SURI 举起拳头宣布今晚曼谷夜市烧烤全部半价，结果一记旋风膝把摊主的烤串吹上了天。",
     },
     "jin": {
-        "country": "韩国 · 宇宙道馆",
-        "tagline": "跆拳道起源于韩国，宇宙也是！",
-        "bio": "满脑子正义与宇宙级宏图的跆拳道教官，坚信太阳系八大行星的运转轨迹都是按跆拳道品势排的。连月球道馆的选址图纸都画好了，参赛奖金全用来众筹登月梯。",
+        "country": "韩国 · 首尔屋顶道馆",
+        "tagline": "腿比你的话快，也比你的话重。",
+        "bio": "在首尔一栋老公寓屋顶开道馆的跆拳道教官，学员只有一只鸽子和楼下便利店的打工生。为了招满学员，他每场比赛都穿着印有招生电话的道服上场，踢完还要对着镜头报一遍号码。",
         "win_quotes": [
-            "正义必胜！跆拳道注定制霸整个银河！",
-            "别灰心，月球道馆开业时给你留个 VIP 沙袋位！",
+            "记住号码：屋顶道馆，前三课免费！",
+            "腿法要像首尔地铁一样准点。",
         ],
-        "ending": "JIN 指着夜空里的月亮庄严宣誓：灰烬擂台只是起点，下一届决赛将在月球一号道馆举办！",
+        "ending": "JIN 用奖金给屋顶道馆装上了遮雨棚，招生海报贴满了整条街——那只鸽子成了第一位黑带学员。",
     },
     "mei": {
         "country": "中国 · 岭南武馆",
         "tagline": "白天散打冠军，晚上广场舞领队，音响比你拳还响！",
-        "bio": "身兼散打金牌与小区广场舞总领队的双料狠人，一手蝴蝶红扇既能打退恶霸又能抢下晚上七点的广场 C 位。谁敢动她的蓝牙音箱，就会当场见识什么叫必杀忍蜂。",
+        "bio": "身兼散打金牌与小区广场舞总领队的双料狠人，一条红绸既能抡出火花又能抢下晚上七点的广场 C 位。谁敢动她的蓝牙音箱，就会当场见识什么叫穿堂快步拳。",
         "win_quotes": [
             "收拳收工！七点半广场舞可不能迟到！",
-            "连我一套热身扇法都扛不住，还想抢广场 C 位？",
+            "连我一套热身绸法都扛不住，还想抢广场 C 位？",
         ],
         "ending": "MEI 把灰烬擂台的冠军大音响搬回了小区广场，当晚方圆两公里都响起了最炫格斗风。",
     },
     "akira": {
-        "country": "日本 · 冲绳道场",
+        "country": "日本 · 冲绳海岸",
         "tagline": "冲绳苦瓜吃多了，所以出拳绝不留情。",
-        "bio": "来自冲绳海边的炎流空手道传人，据说能徒手在掌心搓出火焰，平时却总因为逃课练拳被学校留级。他的饮食秘诀是每天三盘苦瓜炒蛋，苦到看谁都想来一记荒咬。",
+        "bio": "来自冲绳海边的空手道传人，每天清晨对着太平洋打三千记正拳，打到浪花都绕着他走。饮食秘诀是每天三盘苦瓜炒蛋，苦到看谁都想来一记大浪拳炮。",
         "win_quotes": [
             "燃起来了吧！比冲绳的正午太阳还烫！",
-            "留级无所谓，只要拳头够热就行！",
+            "苦瓜吃够了，拳头自然就硬了！",
         ],
-        "ending": "AKIRA 甩灭掌心的火焰，捧着冠军奖杯赶回冲绳——结果发现期末补考又错过了十分钟。",
+        "ending": "AKIRA 捧着奖杯回到冲绳海边，又对着太平洋打了三千记正拳——这一次，浪花真的停了。",
     },
     "ren": {
         "country": "日本 · 东京社畜",
         "tagline": "出招前先鞠躬，打完还得赶末班电车加班。",
-        "bio": "白天在东京写字楼改 PPT、晚上换上柔道服抱人满地打滚的传奇打工战士。哪怕把对手连滚三圈折背摔飞，起身第一句话仍是礼貌的「非常抱歉，请问能快点结束吗我要赶电车」。",
+        "bio": "白天在东京写字楼改 PPT、晚上换上柔道服抱人满地打滚的传奇打工战士。哪怕把对手连滚三圈摔飞，起身第一句话仍是礼貌的「非常抱歉，请问能快点结束吗我要赶电车」。",
         "win_quotes": [
             "承让了！失礼先走一步，23 点 48 分末班电车要开了！",
             "比老板临时加需求好对付多了，敬礼！",
         ],
-        "ending": "REN 拿完冠军奖杯连领奖合影都没拍，一路狂奔滑铲进山手线末班车，刚好赶上打卡。",
+        "ending": "REN 拿完奖杯连合影都没拍，一路狂奔滑铲进末班电车，刚好赶上打卡。",
     },
     "ayu": {
-        "country": "印尼 · 雅加达暗巷",
-        "tagline": "爪牙所过之处，只剩紫炎与冷笑。",
-        "bio": "精通印尼朋卡克席拉与紫炎秘术的神秘格斗家，明明平时是个爱弹贝斯的摇滚乐手，一上台却秒变弓背冷笑的中二煞星。最烦别人拿她跟冲绳那个玩红火的家伙作比较。",
+        "country": "印尼 · 雅加达夜市",
+        "tagline": "猫走路不出声，我也是。",
+        "bio": "雅加达夜市卖沙爹烤串的少女，跟着爷爷学了十年朋卡克席拉，出手像屋檐上的猫一样又低又快。她声称紫色的火焰是烤炉里炼出来的，至于为什么烤串从来不糊，她拒绝回答。",
         "win_quotes": [
-            "哈哈哈……化作紫炎里的残响吧！",
-            "吵死了，别耽误我晚上乐队排练。",
+            "沙爹要趁热吃，比赛也一样。",
+            "你的脚步太吵了，猫都被你吓跑了。",
         ],
-        "ending": "AYU 在夜色中冷笑着收起紫炎，回到地下 Livehouse 弹了一首名为《八酒杯》的贝斯独奏。",
+        "ending": "AYU 把奖金换成了一台全新的烤炉，夜市从此多了一道招牌菜：「紫焰沙爹」。",
     },
     "rafa": {
-        "country": "菲律宾 · 马尼拉霓虹街",
-        "tagline": "发型绝不能乱，电压必须满格！",
-        "bio": "马尼拉街头人气爆棚的雷电格斗偶像，赛前花两小时用发胶定型，号称自己的头发比高压电线还硬。每出一套雷韧电光拳都要顺便对着镜头撩一次头发。",
+        "country": "菲律宾 · 马尼拉吉普尼总站",
+        "tagline": "电压满格，车门关好，出发！",
+        "bio": "马尼拉最花哨的吉普尼司机，车身挂满霓虹灯管，据说是被雷劈过三次的车顶天线让他的拳头带了电。他开车和打架一个风格：快、吵、从不刹车。",
         "win_quotes": [
-            "搞定！顺便帮我看看，刚才那招发型没乱吧？",
-            "十万伏特的魅力，一般人可承受不住！",
+            "上车上车！下一站：冠军领奖台！",
+            "十万伏特的拳头，外加免费霓虹灯秀。",
         ],
-        "ending": "RAFA 夺冠后接下了三支发胶广告，广告词只有一句：「雷劈不塌，格斗更帅。」",
+        "ending": "RAFA 用奖金给吉普尼加装了第二百根霓虹灯管，马尼拉的夜里从此多了一颗会移动的星星。",
     },
     "dae": {
-        "country": "韩国 · 釜山大力士",
+        "country": "韩国 · 釜山渔港",
         "tagline": "输了去吃炸鸡配啤酒，赢了更要去！",
-        "bio": "体重两百公斤的朝鲜族摔跤怪力王，据说童年时一顿能干掉十二份蜂蜜芥末炸鸡。虽然总被 JIN 押着练正义跆拳道，但他心里唯一的梦想是把对手左右甩完赶紧去夜市点宵夜。",
+        "bio": "釜山渔港搬冰块出身的朝鲜族摔跤力士，一次能扛起三箱冻带鱼。他相信摔跤的秘诀就是吃饱，比赛前一定要先吃完两只整鸡，摔人时还会把对手当冰块一样左右各甩一下再码好。",
         "win_quotes": [
             "哈哈哈！肚子饿了，走，炸鸡啤酒我请客！",
-            "JIN 教官别盯我了，甩完这三下我就去加练！",
+            "比搬冰块轻松多了，再来一箱！",
         ],
-        "ending": "DAE 拍着大肚子狂笑走下擂台，一口气点空了釜山码头整条街的炸鸡店。",
+        "ending": "DAE 拍着肚子大笑走下擂台，一口气点空了釜山渔港整条街的炸鸡店。",
     },
     "celine": {
         "country": "法国 · 巴黎右岸",
@@ -139,14 +139,14 @@ LORE = {
             "正好到下午茶时间，今天就踢到这，明天见。",
             "你的站姿毫无艺术感，差评。",
         ],
-        "ending": "CELINE 优雅地甩开外套，把冠军奖杯留在领奖台并贴上纸条：「本人即日起带薪休假两周。」",
+        "ending": "CELINE 把奖杯留在领奖台并贴上纸条：「本人即日起带薪休假两周。」",
     },
     "bianca": {
-        "country": "意大利 · 佛罗伦萨",
+        "country": "意大利 · 威尼斯穆拉诺岛",
         "tagline": "谁敢在我面前把意面折断，谁就得挨镜掌！",
-        "bio": "守卫古老神镜拳法的佛罗伦萨世家传人，平时温文尔雅宛如文艺复兴雕塑。但只要有人在她面前折断意大利面，或者在披萨上放菠萝，她瞬间就会召唤三籁幻影掌阵。",
+        "bio": "穆拉诺岛玻璃工坊的第十二代传人，常年对着熔炉与镜面练掌，手稳得能在一片玻璃上画出整幅威尼斯。平时温文尔雅，但只要有人在她面前折断意大利面，或者在披萨上放菠萝，她就会摆出三重镜阵。",
         "win_quotes": [
-            "神镜已明鉴：菠萝绝不该出现在披萨上。",
+            "镜子不会骗人：菠萝绝不该出现在披萨上。",
             "请记住，意面要整根下锅，格斗也是。",
         ],
         "ending": "BIANCA 优雅欠身致意，随后在赛后晚宴上亲手没收了厨房里所有的菠萝罐头。",
@@ -157,46 +157,46 @@ LORE = {
         "bio": "里约热内卢海滩的卡波耶拉旋风女王，脚法快得像自带重低音鼓点。经常在比赛里踢着踢着就进入狂欢节状态，连裁判挥手喊停都被她当成伴舞手势。",
         "win_quotes": [
             "节奏太慢啦！跟着我的桑巴脚步再练十年吧！",
-            "海滩、音乐、飞燕疾风脚，生活本该如此！",
+            "海滩、音乐、疾风连蹴，生活本该如此！",
         ],
-        "ending": "LUANA 一个后空翻跃上领奖台，把严肃的颁奖典礼硬生生办成了里约狂欢节花车巡游。",
+        "ending": "LUANA 一个后空翻跃上领奖台，把严肃的颁奖典礼硬生生办成了狂欢节花车巡游。",
     },
     "amadou": {
         "country": "塞内加尔 · 达喀尔港",
-        "tagline": "墨镜一推，黑影一闪，比赛结束了。",
-        "bio": "达喀尔港口沉默寡言的拉姆摔跤重装战神，却长着一颗酷炫机车潮男的心。最喜欢戴着墨镜单手插兜登场，看似笨重如铁塔，却能一招黑影闪瞬移到你背后给你熊抱三连。",
+        "tagline": "鼓点一响，摔跤场就是我的舞台。",
+        "bio": "达喀尔港口的拉姆摔跤冠军，上场前必须先听完一整段萨巴鼓，跟着节奏跺地三下才肯出手。体型像铁塔，动作却像沙丘上的风，一个闪身就能绕到你背后把你抱离地面。",
         "win_quotes": [
-            "太慢了。连我的影子都没摸到。",
-            "别摘我墨镜，港口的阳光太刺眼。",
+            "鼓点还没停，你就已经倒了。",
+            "回去多晒晒太阳，力气会长出来的。",
         ],
-        "ending": "AMADOU 推了推墨镜，单手插兜走入夕阳，背后留下一排被赤炎飞火烤焦的集装箱。",
+        "ending": "AMADOU 扛着奖杯跳上港口集装箱，跟着全场观众的鼓点跳了一整晚的胜利舞。",
     },
     "tariq": {
         "country": "埃及 · 开罗老城",
         "tagline": "金字塔是我爷爷的爷爷搭的，真不是外星人！",
-        "bio": "开罗老城走出的红莲拳风大师，最讨厌游客问他金字塔是不是 UFO 修的。为了证明古埃及纯手工肌肉力量，他带着旋风火轮拳法环游世界，见到外星人阴谋论者见一个打一个。",
+        "bio": "开罗老城走出的火轮拳风大师，最讨厌游客问他金字塔是不是飞碟修的。为了证明古埃及纯手工的肌肉力量，他带着旋风火轮拳法环游世界，见到外星人阴谋论者就要讲上一小时历史课。",
         "win_quotes": [
             "看清楚了吗？靠的是双手火轮，不是外星飞碟！",
             "再说一遍：金字塔纯手工打造，拒绝造谣！",
         ],
-        "ending": "TARIQ 高举奖杯大喊「没有外星人！」，结果头顶夜空恰好嗖地飞过一架发光飞碟。",
+        "ending": "TARIQ 高举奖杯大喊「没有外星人！」，结果头顶夜空恰好嗖地飞过一颗流星。",
     },
     "olga": {
         "country": "乌克兰 · 金色麦田",
         "tagline": "罗宋汤配大列巴，力气够把对手当麦捆扛！",
-        "bio": "在广袤金色麦田边长大的桑搏摔投女将，每天早饭三大碗浓香罗宋汤配烤大列巴。性格爽朗爱笑，抛完一个飞吻就会用一记螺旋过肩摔把对手像丰收的麦捆一样抛向半空。",
+        "bio": "在广袤金色麦田边长大的桑搏摔投女将，每天早饭三大碗浓香罗宋汤配烤大列巴。性格爽朗爱笑，赢了会把对手像丰收的麦捆一样整整齐齐码在场边。",
         "win_quotes": [
             "哈哈，轻得像一捆干麦子！来碗热罗宋汤补补吧！",
             "麦田里练出的腰力，可不是花架子！",
         ],
-        "ending": "OLGA 转身送出飞吻，决定用冠军奖金在港口开一家「金色麦田罗宋汤大食堂」。",
+        "ending": "OLGA 用奖金在港口开了一家「金色麦田罗宋汤大食堂」，开业当天免费续汤。",
     },
     "mateo": {
         "country": "墨西哥 · 蒙面摔角馆",
         "tagline": "塔可吃完才上台，面具底下藏着魔鬼辣椒酱！",
-        "bio": "墨西哥城最矮小却最难缠的蒙面自由摔角手，人送外号「飞天辣椒王」。个头不够跳高来凑，最招牌的损招就是直接骑到对手头顶疯狂连锤四下，边锤还边秀二头肌。",
+        "bio": "墨西哥城最矮小却最难缠的蒙面自由摔角手，人送外号「飞天辣椒王」。个头不够跳高来凑，最招牌的损招就是直接骑到对手肩上连锤四下，边锤还边秀二头肌。",
         "win_quotes": [
-            "狮鹫之力！面具绝不摘，塔可双倍辣！",
+            "辣椒之力！面具绝不摘，塔可双倍辣！",
             "别低头看，我正在你头顶上锤你呢！",
         ],
         "ending": "MATEO 站在擂台绳顶狂秀双二头肌，顺手给全场观众派发了一人一瓶特辣魔鬼辣椒酱。",
@@ -213,23 +213,19 @@ LORE = {
     },
 }
 
-# 6 iconic rival pairs (keyed as sorted tuple "a|b") + mirror + boss lines
+# Six rival pairs (keyed by the sorted ids "a|b"), plus mirror-match and boss lines.
 RIVAL_INTROS = {
-    "akira|ayu": {
-        "akira": "又是你，苍炎？今天让你尝尝冲绳火焰！",
-        "ayu": "少废话，先把你的苦瓜味烧干净！",
+    "atlas|ren": {
+        "atlas": "年轻人，柔道的根在下盘，不在末班车。",
+        "ren": "师父，下盘我练了，可末班车真的不等人！",
     },
-    "kofi|ren": {
-        "kofi": "老战友！比比谁把人摔得更狠，音乐起！",
-        "ren": "承让！但我 23 点 48 分末班电车要开了，速战速决！",
+    "kofi|suri": {
+        "kofi": "听说泰拳的膝盖很硬？我的拳头可是鼓点做的！",
+        "suri": "鼓点？我的膝撞会让你的鼓直接破音！",
     },
-    "dae|jin": {
-        "jin": "DAE！今天必须练完三千记正义腿法！",
-        "dae": "教官饶命！釜山炸鸡店再过十分钟就打烊了！",
-    },
-    "cinder|nox": {
-        "cinder": "Hey! Come on, come on! 少打我红帽子的主意！",
-        "nox": "哼，打完这一局，你这顶帽子归我收藏室了！",
+    "celine|jin": {
+        "jin": "法国腿法？来比比谁先踢到对方的脑门！",
+        "celine": "可以，但五分钟后我要去喝下午茶。",
     },
     "bianca|celine": {
         "celine": "丑话说前头，超过五分钟我就当场罢工。",
@@ -238,6 +234,10 @@ RIVAL_INTROS = {
     "luana|mei": {
         "mei": "今晚港口广场 C 位和音响全归我散打舞队！",
         "luana": "哈哈！先追上我的里约桑巴节拍再说吧！",
+    },
+    "dae|olga": {
+        "dae": "听说你的罗宋汤能补力气？赢了我请你吃炸鸡！",
+        "olga": "成交！输的人负责把赢家扛回家！",
     },
     "__mirror__": {
         "p1": "喂！哪里冒出来的冒牌货？！",
@@ -284,63 +284,63 @@ def _sig_throw(name, stages, end_dx=125, end_swap=False, knockdown=38):
 # All 21 fighters: scripted close throw and third special (qcb + punch)
 SIGNATURE_MOVES = {
     "cinder": dict(
-        throw=_sig_throw("爆裂背摔", [
+        throw=_sig_throw("码头过肩摔", [
             _stage(14, 38, 1, 24, -48, 45, vfx="grab", shake=6),
             _stage(16, 46, 4, -36, -120, 180, vfx="ground_fire_surge", shake=11),
-            _stage(16, 60, 7, -86, -8, 110, vfx="power_geyser", shake=16, hitstop=7),
+            _stage(16, 60, 7, -86, -8, 110, vfx="furnace_pillar", shake=16, hitstop=7),
         ], end_dx=120, end_swap=True),
         special_3=dict(
-            name="燃烧冲拳", startup=10, active=8, recovery=24, damage=122,
+            name="锚链冲拳", startup=10, active=8, recovery=24, damage=122,
             hitbox=[16, -88, 96, 56], travel=440, knockdown=26,
             ground_only=True, vfx="ground_fire_surge",
         ),
     ),
     "vale": dict(
-        throw=_sig_throw("剪刀绞颈投", [
-            _stage(14, 34, 1, 18, -68, 30, atk_dy=-46, vfx="moon_slasher", shake=6),
-            _stage(16, 44, 4, -22, -96, 170, atk_dy=-30, vfx="v_slasher", shake=10),
-            _stage(14, 58, 7, -84, -10, 95, vfx="revolver_spark", shake=14, hitstop=7),
+        throw=_sig_throw("剪颈缠摔", [
+            _stage(14, 34, 1, 18, -68, 30, atk_dy=-46, vfx="spin_blade", shake=6),
+            _stage(16, 44, 4, -22, -96, 170, atk_dy=-30, vfx="cross_dive", shake=10),
+            _stage(14, 58, 7, -84, -10, 95, vfx="volt_thrust", shake=14, hitstop=7),
         ], end_dx=120, end_swap=True),
         special_3=dict(
-            name="十字对空斩", startup=8, active=7, recovery=26, damage=118,
+            name="破云上刃", startup=8, active=7, recovery=26, damage=118,
             hitbox=[12, -132, 86, 94], launch=700, self_lift=420,
-            ground_only=True, vfx="v_slasher",
+            ground_only=True, vfx="cross_dive",
         ),
     ),
     "atlas": dict(
-        throw=_sig_throw("天地返·地狱极乐落", [
+        throw=_sig_throw("三叠落山摔", [
             _stage(14, 36, 1, 20, -64, 40, vfx="grab", shake=7),
             _stage(15, 42, 3, 6, -155, 180, vfx="seismic", shake=10),
             _stage(15, 44, 5, -18, -145, 310, vfx="seismic", shake=12),
-            _stage(16, 56, 7, 88, -6, 175, vfx="jirai_quake", shake=18, hitstop=8),
+            _stage(16, 56, 7, 88, -6, 175, vfx="ground_quake", shake=18, hitstop=8),
         ], end_dx=135, end_swap=False),
         special_3=dict(
-            name="云掂对空投", startup=7, active=4, recovery=32, damage=158,
+            name="云梯擒落", startup=7, active=4, recovery=32, damage=158,
             hitbox=[0, -112, 82, 112], kind="command_throw", level="throw",
             ground_only=True, vfx="seismic",
         ),
     ),
     "nox": dict(
-        throw=_sig_throw("上帝之压", [
+        throw=_sig_throw("黑幕压墙", [
             _stage(14, 36, 1, 34, -82, 15, atk_dx=440, vfx="dark_pillar", shake=8),
             _stage(16, 46, 4, 42, -88, 25, atk_dx=480, vfx="dark_pillar", shake=12),
             _stage(16, 64, 7, 94, -22, 95, vfx="dark_pillar", shake=18, hitstop=8),
         ], end_dx=130, end_swap=False),
         special_3=dict(
-            name="黑暗屏障", startup=6, active=16, recovery=18, damage=84,
+            name="夜幕屏障", startup=6, active=16, recovery=18, damage=84,
             hitbox=[14, -92, 86, 72], wave_destroy=True,
             ground_only=True, vfx="dark_pillar",
         ),
     ),
     "kofi": dict(
         throw=_sig_throw("三连高抛", [
-            _stage(16, 34, 2, 38, -155, 180, vfx="vulcan_punch", shake=8),
-            _stage(18, 36, 4, 42, -185, 360, vfx="vulcan_punch", shake=10),
-            _stage(20, 38, 6, 46, -215, 540, vfx="vulcan_punch", shake=12),
-            _stage(14, 46, 7, 92, -8, 90, vfx="galactica_phantom", shake=16, hitstop=8),
+            _stage(16, 34, 2, 38, -155, 180, vfx="drum_jabs", shake=8),
+            _stage(18, 36, 4, 42, -185, 360, vfx="drum_jabs", shake=10),
+            _stage(20, 38, 6, 46, -215, 540, vfx="drum_jabs", shake=12),
+            _stage(14, 46, 7, 92, -8, 90, vfx="megaton_punch", shake=16, hitstop=8),
         ], end_dx=130, end_swap=False),
         special_3=dict(
-            name="拉尔夫飞踢", startup=10, active=8, recovery=24, damage=118,
+            name="浪头飞踹", startup=10, active=8, recovery=24, damage=118,
             hitbox=[16, -90, 96, 62], travel=420, self_lift=220, knockdown=26,
             ground_only=True, vfx="thrust",
         ),
@@ -350,49 +350,49 @@ SIGNATURE_MOVES = {
             _stage(12, 32, 1, 30, -24, 12, vfx="pillar", shake=7),
             _stage(11, 32, 3, 30, -32, 18, vfx="pillar", shake=8),
             _stage(11, 34, 5, 32, -38, 24, vfx="pillar", shake=9),
-            _stage(14, 46, 7, 82, -55, 75, vfx="screw_upper", shake=14, hitstop=7),
+            _stage(14, 46, 7, 82, -55, 75, vfx="cyclone_upper", shake=14, hitstop=7),
         ], end_dx=125, end_swap=False),
         special_3=dict(
-            name="爆裂百烈拳", startup=7, active=4, recovery=22, damage=46,
+            name="百肘连环", startup=7, active=4, recovery=22, damage=46,
             hitbox=[14, -88, 86, 60], travel=130, flurry_repeats=3, lock_close=True,
-            ground_only=True, vfx="vulcan_punch",
+            ground_only=True, vfx="drum_jabs",
         ),
     ),
     "jin": dict(
-        throw=_sig_throw("飞燕连踢", [
-            _stage(13, 32, 1, 34, -88, 45, vfx="hienzan", shake=7),
-            _stage(12, 34, 3, 42, -135, 130, atk_dy=-38, vfx="phoenix_kick", shake=9),
-            _stage(12, 36, 5, 48, -155, 220, atk_dy=-56, vfx="phoenix_kick", shake=11),
-            _stage(14, 44, 7, 86, -18, 95, vfx="hienzan", shake=14, hitstop=7),
+        throw=_sig_throw("回旋踢摔", [
+            _stage(13, 32, 1, 34, -88, 45, vfx="crescent_launch", shake=7),
+            _stage(12, 34, 3, 42, -135, 130, atk_dy=-38, vfx="sky_kicks", shake=9),
+            _stage(12, 36, 5, 48, -155, 220, atk_dy=-56, vfx="sky_kicks", shake=11),
+            _stage(14, 44, 7, 86, -18, 95, vfx="crescent_launch", shake=14, hitstop=7),
         ], end_dx=130, end_swap=False),
         special_3=dict(
-            name="飞翔脚", startup=9, active=8, recovery=24, damage=114,
+            name="鹰扑下劈", startup=9, active=8, recovery=24, damage=114,
             hitbox=[14, -98, 92, 74], travel=320, self_lift=340, level="overhead",
-            ground_only=True, vfx="phoenix_kick",
+            ground_only=True, vfx="sky_kicks",
         ),
     ),
     "mei": dict(
         throw=_sig_throw("风车翻身投", [
             _stage(14, 38, 1, 20, -70, 90, atk_dy=-24, vfx="flame_spin", shake=7),
             _stage(15, 46, 4, -28, -110, 240, atk_dy=-40, vfx="flame_spin", shake=10),
-            _stage(14, 58, 7, -86, -12, 110, vfx="shinobi_bee", shake=14, hitstop=7),
+            _stage(14, 58, 7, -86, -12, 110, vfx="flame_dash", shake=14, hitstop=7),
         ], end_dx=125, end_swap=True),
         special_3=dict(
-            name="必杀忍蜂", startup=10, active=8, recovery=24, damage=118,
+            name="穿堂快步拳", startup=10, active=8, recovery=24, damage=118,
             hitbox=[14, -84, 96, 58], travel=420, spin=True, knockdown=26,
-            ground_only=True, vfx="shinobi_bee",
+            ground_only=True, vfx="flame_dash",
         ),
     ),
     "akira": dict(
-        throw=_sig_throw("一刹·炎膝掷", [
-            _stage(13, 38, 1, 28, -36, 15, vfx="oniyaki", shake=7),
-            _stage(14, 48, 4, 34, -84, 90, vfx="orochinagi", shake=12),
-            _stage(15, 58, 7, 94, -14, 115, vfx="oniyaki", shake=15, hitstop=7),
+        throw=_sig_throw("膝顶投", [
+            _stage(13, 38, 1, 28, -36, 15, vfx="flame_uppercut", shake=7),
+            _stage(14, 48, 4, 34, -84, 90, vfx="flame_wall", shake=12),
+            _stage(15, 58, 7, 94, -14, 115, vfx="flame_uppercut", shake=15, hitstop=7),
         ], end_dx=135, end_swap=False),
         special_3=dict(
-            name="七十五式·改", startup=8, active=5, recovery=22, damage=56,
+            name="连环正拳", startup=8, active=5, recovery=22, damage=56,
             hitbox=[14, -96, 90, 68], travel=180, flurry_repeats=2, lock_close=True, launch=640,
-            ground_only=True, vfx="oniyaki",
+            ground_only=True, vfx="flame_uppercut",
         ),
     ),
     "ren": dict(
@@ -403,95 +403,95 @@ SIGNATURE_MOVES = {
             _stage(16, 48, 7, -56, -96, 160, vfx="seismic", shake=16, hitstop=8),
         ], end_dx=118, end_swap=True),
         special_3=dict(
-            name="法兰肯斯坦对空投", startup=7, active=4, recovery=32, damage=154,
+            name="迎空巴投", startup=7, active=4, recovery=32, damage=154,
             hitbox=[0, -108, 80, 108], kind="command_throw", level="throw",
             ground_only=True, vfx="seismic",
         ),
     ),
     "ayu": dict(
-        throw=_sig_throw("屑风·锁喉烧", [
-            _stage(13, 36, 1, 24, -46, 15, vfx="yaotome_slash", shake=7),
-            _stage(15, 48, 4, 32, -62, 35, vfx="yaotome_pillar", shake=12),
-            _stage(15, 60, 7, 96, -24, 105, vfx="yaotome_pillar", shake=16, hitstop=7),
+        throw=_sig_throw("锁喉焚掷", [
+            _stage(13, 36, 1, 24, -46, 15, vfx="claw_frenzy", shake=7),
+            _stage(15, 48, 4, 32, -62, 35, vfx="violet_pillar", shake=12),
+            _stage(15, 60, 7, 96, -24, 105, vfx="violet_pillar", shake=16, hitstop=7),
         ], end_dx=140, end_swap=False),
         special_3=dict(
-            name="琴月·阴", startup=9, active=8, recovery=25, damage=118,
+            name="低身截影", startup=9, active=8, recovery=25, damage=118,
             hitbox=[14, -84, 92, 58], travel=390, knockdown=28,
-            ground_only=True, vfx="yaotome_pillar",
+            ground_only=True, vfx="violet_pillar",
         ),
     ),
     "rafa": dict(
         throw=_sig_throw("电击擒拿", [
-            _stage(12, 32, 1, 28, -44, 10, vfx="raijinken", shake=8),
-            _stage(12, 34, 3, 28, -50, -10, vfx="raijinken", shake=9),
-            _stage(12, 36, 5, 28, -56, 12, vfx="raikoken", shake=11),
-            _stage(14, 44, 7, 94, -30, 85, vfx="raikoken", shake=15, hitstop=7),
+            _stage(12, 32, 1, 28, -44, 10, vfx="volt_orb", shake=8),
+            _stage(12, 34, 3, 28, -50, -10, vfx="volt_orb", shake=9),
+            _stage(12, 36, 5, 28, -56, 12, vfx="volt_storm", shake=11),
+            _stage(14, 44, 7, 94, -30, 85, vfx="volt_storm", shake=15, hitstop=7),
         ], end_dx=135, end_swap=False),
         special_3=dict(
-            name="居合蹴", startup=9, active=7, recovery=23, damage=112,
+            name="闪电前踢", startup=9, active=7, recovery=23, damage=112,
             hitbox=[16, -96, 94, 68], travel=280, self_lift=260,
-            ground_only=True, vfx="raijinken",
+            ground_only=True, vfx="volt_orb",
         ),
     ),
     "dae": dict(
         throw=_sig_throw("左右甩摔", [
-            _stage(22, 52, 2, -88, -12, -100, vfx="jirai_quake", shake=14, hitstop=6),
-            _stage(22, 54, 4, 88, -12, 100, vfx="jirai_quake", shake=14, hitstop=6),
+            _stage(22, 52, 2, -88, -12, -100, vfx="ground_quake", shake=14, hitstop=6),
+            _stage(22, 54, 4, 88, -12, 100, vfx="ground_quake", shake=14, hitstop=6),
             _stage(24, 62, 7, -98, -10, -110, vfx="seismic", shake=18, hitstop=8),
         ], end_dx=130, end_swap=True),
         special_3=dict(
-            name="人体大回转", startup=10, active=6, recovery=25, damage=60,
+            name="大车轮旋击", startup=10, active=6, recovery=25, damage=60,
             hitbox=[-30, -90, 130, 72], spin=True, flurry_repeats=2, lock_close=True,
-            ground_only=True, vfx="jirai_quake",
+            ground_only=True, vfx="ground_quake",
         ),
     ),
     "celine": dict(
         throw=_sig_throw("踩身踢飞", [
             _stage(14, 36, 1, 24, -10, 85, atk_dy=-28, vfx="rose_dance", shake=7),
             _stage(14, 44, 4, 34, -18, 90, atk_dy=-44, vfx="rose_dance", shake=10),
-            _stage(15, 58, 7, 102, -46, 120, vfx="moon_slasher", shake=14, hitstop=7),
+            _stage(15, 58, 7, 102, -46, 120, vfx="spin_blade", shake=14, hitstop=7),
         ], end_dx=140, end_swap=False),
         special_3=dict(
-            name="陷阱射击", startup=8, active=7, recovery=25, damage=116,
+            name="截击低踹", startup=8, active=7, recovery=25, damage=116,
             hitbox=[16, -128, 90, 90], launch=680, self_lift=400,
             ground_only=True, vfx="rose_dance",
         ),
     ),
     "bianca": dict(
-        throw=_sig_throw("神镜封", [
+        throw=_sig_throw("镜封锁腕", [
             _stage(13, 36, 1, 32, -42, 0, vfx="mirror_clone", shake=7),
             _stage(15, 46, 4, 44, -66, 25, vfx="sacred_seal", shake=11),
             _stage(15, 58, 7, 98, -32, 95, vfx="sacred_seal", shake=15, hitstop=7),
         ], end_dx=140, end_swap=False),
         special_3=dict(
-            name="镜反", startup=17, active=3, recovery=18, damage=72,
+            name="镜面反击", startup=17, active=3, recovery=18, damage=72,
             hitbox=[18, -86, 86, 58], guard_window=[2, 16], counter_strike=True, counter_damage=112,
             ground_only=True, vfx="mirror_clone",
         ),
     ),
     "luana": dict(
-        throw=_sig_throw("倒立剃刀投", [
-            _stage(14, 38, 1, 22, -56, 75, atk_dy=-20, vfx="genei_kick", shake=7),
-            _stage(15, 46, 4, -26, -124, 210, atk_dy=-36, vfx="tatsumaki", shake=10),
-            _stage(15, 56, 7, -86, -16, 115, vfx="genei_kick", shake=14, hitstop=7),
+        throw=_sig_throw("倒立剪刀投", [
+            _stage(14, 38, 1, 22, -56, 75, atk_dy=-20, vfx="flurry_kicks", shake=7),
+            _stage(15, 46, 4, -26, -124, 210, atk_dy=-36, vfx="whirlwind_kick", shake=10),
+            _stage(15, 56, 7, -86, -16, 115, vfx="flurry_kicks", shake=14, hitstop=7),
         ], end_dx=125, end_swap=True),
         special_3=dict(
-            name="飞燕疾风脚", startup=9, active=8, recovery=24, damage=116,
+            name="疾风连蹴", startup=9, active=8, recovery=24, damage=116,
             hitbox=[14, -92, 96, 62], travel=440, self_lift=200, knockdown=26,
-            ground_only=True, vfx="genei_kick",
+            ground_only=True, vfx="flurry_kicks",
         ),
     ),
     "amadou": dict(
         throw=_sig_throw("熊抱压缩", [
-            _stage(13, 36, 1, 20, -34, 8, vfx="heat_drive", shake=8),
-            _stage(13, 38, 3, 18, -38, -8, vfx="heat_drive", shake=10),
-            _stage(13, 40, 5, 18, -42, 10, vfx="heat_drive", shake=12),
+            _stage(13, 36, 1, 20, -34, 8, vfx="sand_dash", shake=8),
+            _stage(13, 38, 3, 18, -38, -8, vfx="sand_dash", shake=10),
+            _stage(13, 40, 5, 18, -42, 10, vfx="sand_dash", shake=12),
             _stage(15, 48, 7, 86, -10, 95, vfx="seismic", shake=16, hitstop=8),
         ], end_dx=125, end_swap=False),
         special_3=dict(
-            name="黑影闪", startup=5, active=14, recovery=10, damage=0,
+            name="沙尘闪身", startup=5, active=14, recovery=10, damage=0,
             hitbox=[0, 0, 0, 0], crossup_dash=True, travel=520,
-            ground_only=True, vfx="heat_drive",
+            ground_only=True, vfx="sand_dash",
         ),
     ),
     "tariq": dict(
@@ -501,42 +501,42 @@ SIGNATURE_MOVES = {
             _stage(15, 58, 7, 106, -34, 130, vfx="fire_wheel_spin", shake=15, hitstop=7),
         ], end_dx=145, end_swap=False),
         special_3=dict(
-            name="雀落", startup=9, active=6, recovery=24, damage=118,
+            name="落鹰手刀", startup=9, active=6, recovery=24, damage=118,
             hitbox=[20, -124, 96, 88], launch=660,
             ground_only=True, vfx="fire_wheel_spin",
         ),
     ),
     "olga": dict(
-        throw=_sig_throw("螺旋过肩摔", [
-            _stage(14, 42, 1, 20, -64, 60, vfx="thunder_carnival", shake=8),
-            _stage(16, 50, 4, -34, -140, 220, vfx="thunder_carnival", shake=12),
+        throw=_sig_throw("熊抱背摔", [
+            _stage(14, 42, 1, 20, -64, 60, vfx="storm_suplex", shake=8),
+            _stage(16, 50, 4, -34, -140, 220, vfx="storm_suplex", shake=12),
             _stage(16, 62, 7, -92, -10, 120, vfx="seismic", shake=16, hitstop=8),
         ], end_dx=125, end_swap=True),
         special_3=dict(
-            name="垂直箭", startup=8, active=7, recovery=25, damage=116,
+            name="冲天膝撞", startup=8, active=7, recovery=25, damage=116,
             hitbox=[14, -130, 86, 92], launch=680, self_lift=420,
-            ground_only=True, vfx="thunder_carnival",
+            ground_only=True, vfx="storm_suplex",
         ),
     ),
     "mateo": dict(
-        throw=_sig_throw("骑头连锤", [
-            _stage(14, 28, 1, 0, 0, 0, atk_dy=-92, vfx="crystal_phoenix", shake=7),
-            _stage(11, 28, 3, 0, 0, 0, atk_dy=-96, vfx="crystal_phoenix", shake=8),
-            _stage(11, 28, 5, 0, 0, 0, atk_dy=-96, vfx="crystal_phoenix", shake=9),
-            _stage(11, 30, 6, 0, 0, 0, atk_dy=-98, vfx="crystal_phoenix", shake=10),
-            _stage(14, 34, 7, 58, -20, 28, atk_dy=-40, vfx="crystal_phoenix", shake=13, hitstop=7),
+        throw=_sig_throw("骑肩连锤", [
+            _stage(14, 28, 1, 0, 0, 0, atk_dy=-92, vfx="star_dive", shake=7),
+            _stage(11, 28, 3, 0, 0, 0, atk_dy=-96, vfx="star_dive", shake=8),
+            _stage(11, 28, 5, 0, 0, 0, atk_dy=-96, vfx="star_dive", shake=9),
+            _stage(11, 30, 6, 0, 0, 0, atk_dy=-98, vfx="star_dive", shake=10),
+            _stage(14, 34, 7, 58, -20, 28, atk_dy=-40, vfx="star_dive", shake=13, hitstop=7),
         ], end_dx=115, end_swap=False),
         special_3=dict(
-            name="旋风疾风斩", startup=9, active=8, recovery=23, damage=112,
+            name="绳边旋踢", startup=9, active=8, recovery=23, damage=112,
             hitbox=[14, -84, 92, 58], travel=410, spin=True, knockdown=24,
-            ground_only=True, vfx="crystal_phoenix",
+            ground_only=True, vfx="star_dive",
         ),
     ),
     "ember": dict(
         throw=_sig_throw("王座焚身", [
             _stage(14, 40, 1, 30, -86, 15, vfx="dark_pillar", shake=9),
-            _stage(15, 46, 3, 36, -130, 60, vfx="orochinagi", shake=12),
-            _stage(15, 50, 5, 42, -150, 140, vfx="orochinagi", shake=15),
+            _stage(15, 46, 3, 36, -130, 60, vfx="flame_wall", shake=12),
+            _stage(15, 50, 5, 42, -150, 140, vfx="flame_wall", shake=15),
             _stage(16, 62, 7, 102, -16, 110, vfx="dark_pillar", shake=20, hitstop=8),
         ], end_dx=145, end_swap=False),
         special_3=dict(

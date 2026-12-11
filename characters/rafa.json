@@ -2,7 +2,7 @@
   "id": "rafa",
   "name": "RAFA",
   "role": "RUSHDOWN",
-  "style": "菲律宾 · 雷光拳法",
+  "style": "菲律宾 · 电掣拳法",
   "weapon": "绝缘拳套",
   "strength": "电光快拳与贴身连段",
   "weakness": "单击轻，够不到远处",
@@ -361,9 +361,9 @@
       "kind": "strike",
       "travel": 160,
       "cost": 0,
-      "name": "高压雷韧电球",
+      "name": "高压电拳",
       "ground_only": true,
-      "vfx": "raijinken"
+      "vfx": "volt_orb"
     },
     "special_alt": {
       "startup": 9,
@@ -389,7 +389,7 @@
       "kind": "strike",
       "travel": 0,
       "cost": 0,
-      "name": "真空单手雷陀螺",
+      "name": "陀螺电旋",
       "ground_only": true,
       "spin": true,
       "flurry_repeats": 3,
@@ -420,10 +420,10 @@
       "kind": "strike",
       "travel": 280,
       "cost": 1000,
-      "name": "幻影电光螺旋",
+      "name": "电光螺旋",
       "ground_only": true,
       "spin": true,
-      "vfx": "raijinken",
+      "vfx": "volt_orb",
       "flurry_repeats": 4,
       "lock_close": true,
       "knockdown": 30
@@ -452,11 +452,11 @@
       "kind": "strike",
       "travel": 300,
       "cost": 2000,
-      "name": "高压雷网锁",
+      "name": "万伏霓虹雷击",
       "flurry_repeats": 5,
       "lock_close": true,
       "ground_only": true,
-      "vfx": "raikoken",
+      "vfx": "volt_storm",
       "launch": 780
     },
     "throw": {
@@ -493,7 +493,7 @@
             "vic_pose": "hit",
             "hitstop": 4,
             "shake": 8,
-            "vfx": "raijinken"
+            "vfx": "volt_orb"
           },
           {
             "frames": 12,
@@ -507,7 +507,7 @@
             "vic_pose": "hit",
             "hitstop": 4,
             "shake": 9,
-            "vfx": "raijinken"
+            "vfx": "volt_orb"
           },
           {
             "frames": 12,
@@ -521,7 +521,7 @@
             "vic_pose": "hit",
             "hitstop": 4,
             "shake": 11,
-            "vfx": "raikoken"
+            "vfx": "volt_storm"
           },
           {
             "frames": 14,
@@ -535,7 +535,7 @@
             "vic_pose": "hit",
             "hitstop": 7,
             "shake": 15,
-            "vfx": "raikoken"
+            "vfx": "volt_storm"
           }
         ],
         "end_dx": 135,
@@ -576,19 +576,19 @@
       "kind": "strike",
       "travel": 280,
       "cost": 0,
-      "name": "居合蹴",
+      "name": "闪电前踢",
       "self_lift": 260,
       "ground_only": true,
-      "vfx": "raijinken"
+      "vfx": "volt_orb"
     }
   },
-  "climax_name": "高压雷网锁",
-  "country": "菲律宾 · 马尼拉霓虹街",
-  "tagline": "发型绝不能乱，电压必须满格！",
-  "bio": "马尼拉街头人气爆棚的雷电格斗偶像，赛前花两小时用发胶定型，号称自己的头发比高压电线还硬。每出一套雷韧电光拳都要顺便对着镜头撩一次头发。",
+  "climax_name": "万伏霓虹雷击",
+  "country": "菲律宾 · 马尼拉吉普尼总站",
+  "tagline": "电压满格，车门关好，出发！",
+  "bio": "马尼拉最花哨的吉普尼司机，车身挂满霓虹灯管，据说是被雷劈过三次的车顶天线让他的拳头带了电。他开车和打架一个风格：快、吵、从不刹车。",
   "win_quotes": [
-    "搞定！顺便帮我看看，刚才那招发型没乱吧？",
-    "十万伏特的魅力，一般人可承受不住！"
+    "上车上车！下一站：冠军领奖台！",
+    "十万伏特的拳头，外加免费霓虹灯秀。"
   ],
-  "ending": "RAFA 夺冠后接下了三支发胶广告，广告词只有一句：「雷劈不塌，格斗更帅。」"
+  "ending": "RAFA 用奖金给吉普尼加装了第二百根霓虹灯管，马尼拉的夜里从此多了一颗会移动的星星。"
 }

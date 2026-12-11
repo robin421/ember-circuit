@@ -359,13 +359,13 @@
       "kind": "strike",
       "travel": 0,
       "cost": 0,
-      "name": "炽焰蝶扇舞",
+      "name": "彩绸流火",
       "ground_only": true,
       "wave": [
         1400,
         23
       ],
-      "wave_style": "flame_fan"
+      "wave_style": "fire_ribbon"
     },
     "special_alt": {
       "startup": 9,
@@ -391,7 +391,7 @@
       "kind": "strike",
       "travel": 0,
       "cost": 0,
-      "name": "红莲龙炎舞",
+      "name": "旋舞火轮",
       "ground_only": true,
       "spin": true,
       "launch": 620,
@@ -421,7 +421,7 @@
       "kind": "strike",
       "travel": 240,
       "cost": 1000,
-      "name": "水鸟飞扇乱舞",
+      "name": "广场旋风乱舞",
       "ground_only": true,
       "vfx": "flame_spin",
       "flurry_repeats": 4,
@@ -452,11 +452,11 @@
       "kind": "strike",
       "travel": 300,
       "cost": 2000,
-      "name": "红莲引火诀",
+      "name": "千灯舞火",
       "flurry_repeats": 5,
       "lock_close": true,
       "ground_only": true,
-      "vfx": "shinobi_bee",
+      "vfx": "flame_dash",
       "launch": 780
     },
     "throw": {
@@ -521,7 +521,7 @@
             "vic_pose": "hit",
             "hitstop": 7,
             "shake": 14,
-            "vfx": "shinobi_bee"
+            "vfx": "flame_dash"
           }
         ],
         "end_dx": 125,
@@ -562,20 +562,20 @@
       "kind": "strike",
       "travel": 420,
       "cost": 0,
-      "name": "必杀忍蜂",
+      "name": "穿堂快步拳",
       "spin": true,
       "knockdown": 26,
       "ground_only": true,
-      "vfx": "shinobi_bee"
+      "vfx": "flame_dash"
     }
   },
-  "climax_name": "红莲引火诀",
+  "climax_name": "千灯舞火",
   "country": "中国 · 岭南武馆",
   "tagline": "白天散打冠军，晚上广场舞领队，音响比你拳还响！",
-  "bio": "身兼散打金牌与小区广场舞总领队的双料狠人，一手蝴蝶红扇既能打退恶霸又能抢下晚上七点的广场 C 位。谁敢动她的蓝牙音箱，就会当场见识什么叫必杀忍蜂。",
+  "bio": "身兼散打金牌与小区广场舞总领队的双料狠人，一条红绸既能抡出火花又能抢下晚上七点的广场 C 位。谁敢动她的蓝牙音箱，就会当场见识什么叫穿堂快步拳。",
   "win_quotes": [
     "收拳收工！七点半广场舞可不能迟到！",
-    "连我一套热身扇法都扛不住，还想抢广场 C 位？"
+    "连我一套热身绸法都扛不住，还想抢广场 C 位？"
   ],
   "ending": "MEI 把灰烬擂台的冠军大音响搬回了小区广场，当晚方圆两公里都响起了最炫格斗风。"
 }

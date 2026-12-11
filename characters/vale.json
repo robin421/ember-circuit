@@ -162,9 +162,9 @@
       "level": "mid",
       "kind": "strike",
       "travel": 520,
-      "name": "新月旋光斩",
+      "name": "回旋刃手",
       "spin": true,
-      "vfx": "moon_slasher"
+      "vfx": "spin_blade"
     },
     "super": {
       "startup": 6,
@@ -190,8 +190,8 @@
       "level": "mid",
       "kind": "strike",
       "travel": 0,
-      "name": "螺旋爆裂刺",
-      "vfx": "revolver_spark",
+      "name": "雷针连贯刺",
+      "vfx": "volt_thrust",
       "flurry_repeats": 4,
       "lock_close": true,
       "knockdown": 30
@@ -220,7 +220,7 @@
       "level": "low",
       "kind": "strike",
       "travel": 290,
-      "name": "军刀贴地突",
+      "name": "低滑截刀",
       "vfx": "saber_dash",
       "ground_only": true
     },
@@ -443,15 +443,15 @@
       "kind": "strike",
       "travel": 300,
       "cost": 2000,
-      "name": "苍穹V字跃",
+      "name": "极光交叉斩",
       "flurry_repeats": 5,
       "lock_close": true,
       "ground_only": true,
-      "vfx": "v_slasher",
+      "vfx": "cross_dive",
       "launch": 760
     },
     "throw": {
-      "name": "剪刀绞颈投",
+      "name": "剪颈缠摔",
       "kind": "throw",
       "level": "throw",
       "ground_only": true,
@@ -484,7 +484,7 @@
             "vic_pose": "hit",
             "hitstop": 4,
             "shake": 6,
-            "vfx": "moon_slasher"
+            "vfx": "spin_blade"
           },
           {
             "frames": 16,
@@ -498,7 +498,7 @@
             "vic_pose": "hit",
             "hitstop": 4,
             "shake": 10,
-            "vfx": "v_slasher"
+            "vfx": "cross_dive"
           },
           {
             "frames": 14,
@@ -512,7 +512,7 @@
             "vic_pose": "hit",
             "hitstop": 7,
             "shake": 14,
-            "vfx": "revolver_spark"
+            "vfx": "volt_thrust"
           }
         ],
         "end_dx": 120,
@@ -553,24 +553,24 @@
       "kind": "strike",
       "travel": 0,
       "cost": 0,
-      "name": "十字对空斩",
+      "name": "破云上刃",
       "launch": 700,
       "self_lift": 420,
       "ground_only": true,
-      "vfx": "v_slasher"
+      "vfx": "cross_dive"
     }
   },
   "weapon": "战术护腕",
   "style": "军体手刀",
   "strength": "轻拳接扫腿、重拳和必杀",
   "weakness": "单击轻，需要靠近",
-  "climax_name": "苍穹V字跃",
-  "country": "北欧 · 极地特勤",
+  "climax_name": "极光交叉斩",
+  "country": "挪威 · 北极圈特训营",
   "tagline": "任务计时开始：三分钟内解决战斗。",
-  "bio": "以高冷著称的极地格斗教官，连喝热咖啡都要精准控制在 62 度。平时沉默寡言，但谁敢把她的训练计划改迟一分钟，就会当场体验波罗的海光柱。",
+  "bio": "以高冷著称的极地格斗教官，连喝热咖啡都要精准控制在 62 度。平时沉默寡言，可谁敢把她的训练计划改迟一分钟，就会当场体验什么叫极夜里的雷针。",
   "win_quotes": [
     "任务完成。你的破绽比极夜还明显。",
     "收工，比预定计划提前了四秒。"
   ],
-  "ending": "VALE 整理好耳环，在任务日志上冷冷写下「灰烬擂台：已清场」，转身奔赴下一场极地演习。"
+  "ending": "VALE 在任务日志上冷冷写下「灰烬擂台：已清场」，把奖杯塞进背包，转身奔赴下一场极地演习。"
 }

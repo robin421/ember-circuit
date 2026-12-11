@@ -356,7 +356,7 @@
       "kind": "strike",
       "travel": 0,
       "cost": 0,
-      "name": "暗影贴地紫炎",
+      "name": "地爬紫焰",
       "ground_only": true,
       "wave": [
         1340,
@@ -388,12 +388,12 @@
       "kind": "strike",
       "travel": 185,
       "cost": 0,
-      "name": "三段暗月葵花",
+      "name": "三连虎爪",
       "ground_only": true,
       "flurry_repeats": 3,
       "lock_close": true,
       "knockdown": 24,
-      "vfx": "yaotome_slash"
+      "vfx": "claw_frenzy"
     },
     "super": {
       "startup": 7,
@@ -419,9 +419,9 @@
       "kind": "strike",
       "travel": 260,
       "cost": 1000,
-      "name": "冥火大蛇紫剃",
+      "name": "夜行紫焰爪",
       "ground_only": true,
-      "vfx": "yaotome_slash",
+      "vfx": "claw_frenzy",
       "flurry_repeats": 4,
       "lock_close": true,
       "knockdown": 30
@@ -450,15 +450,15 @@
       "kind": "strike",
       "travel": 300,
       "cost": 2000,
-      "name": "冥火八酒封",
+      "name": "千爪月蚀",
       "flurry_repeats": 5,
       "lock_close": true,
       "ground_only": true,
-      "vfx": "yaotome_pillar",
+      "vfx": "violet_pillar",
       "launch": 760
     },
     "throw": {
-      "name": "屑风·锁喉烧",
+      "name": "锁喉焚掷",
       "kind": "throw",
       "level": "throw",
       "ground_only": true,
@@ -491,7 +491,7 @@
             "vic_pose": "hit",
             "hitstop": 4,
             "shake": 7,
-            "vfx": "yaotome_slash"
+            "vfx": "claw_frenzy"
           },
           {
             "frames": 15,
@@ -505,7 +505,7 @@
             "vic_pose": "hit",
             "hitstop": 4,
             "shake": 12,
-            "vfx": "yaotome_pillar"
+            "vfx": "violet_pillar"
           },
           {
             "frames": 15,
@@ -519,7 +519,7 @@
             "vic_pose": "hit",
             "hitstop": 7,
             "shake": 16,
-            "vfx": "yaotome_pillar"
+            "vfx": "violet_pillar"
           }
         ],
         "end_dx": 140,
@@ -560,19 +560,19 @@
       "kind": "strike",
       "travel": 390,
       "cost": 0,
-      "name": "琴月·阴",
+      "name": "低身截影",
       "knockdown": 28,
       "ground_only": true,
-      "vfx": "yaotome_pillar"
+      "vfx": "violet_pillar"
     }
   },
-  "climax_name": "冥火八酒封",
-  "country": "印尼 · 雅加达暗巷",
-  "tagline": "爪牙所过之处，只剩紫炎与冷笑。",
-  "bio": "精通印尼朋卡克席拉与紫炎秘术的神秘格斗家，明明平时是个爱弹贝斯的摇滚乐手，一上台却秒变弓背冷笑的中二煞星。最烦别人拿她跟冲绳那个玩红火的家伙作比较。",
+  "climax_name": "千爪月蚀",
+  "country": "印尼 · 雅加达夜市",
+  "tagline": "猫走路不出声，我也是。",
+  "bio": "雅加达夜市卖沙爹烤串的少女，跟着爷爷学了十年朋卡克席拉，出手像屋檐上的猫一样又低又快。她声称紫色的火焰是烤炉里炼出来的，至于为什么烤串从来不糊，她拒绝回答。",
   "win_quotes": [
-    "哈哈哈……化作紫炎里的残响吧！",
-    "吵死了，别耽误我晚上乐队排练。"
+    "沙爹要趁热吃，比赛也一样。",
+    "你的脚步太吵了，猫都被你吓跑了。"
   ],
-  "ending": "AYU 在夜色中冷笑着收起紫炎，回到地下 Livehouse 弹了一首名为《八酒杯》的贝斯独奏。"
+  "ending": "AYU 把奖金换成了一台全新的烤炉，夜市从此多了一道招牌菜：「紫焰沙爹」。"
 }

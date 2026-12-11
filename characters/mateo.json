@@ -360,10 +360,10 @@
       "kind": "strike",
       "travel": 270,
       "cost": 0,
-      "name": "流星空袭凤凰箭",
+      "name": "流星飞扑",
       "ground_only": true,
       "self_lift": 460,
-      "vfx": "crystal_phoenix"
+      "vfx": "star_dive"
     },
     "special_alt": {
       "startup": 8,
@@ -389,7 +389,7 @@
       "kind": "command_throw",
       "travel": 0,
       "cost": 0,
-      "name": "神鹰回旋剪颈摔",
+      "name": "飞索剪颈摔",
       "ground_only": true
     },
     "super": {
@@ -416,10 +416,10 @@
       "kind": "command_throw",
       "travel": 290,
       "cost": 1000,
-      "name": "超裂破流星火轮",
+      "name": "辣椒流星雨",
       "ground_only": true,
       "self_lift": 420,
-      "vfx": "crystal_phoenix"
+      "vfx": "star_dive"
     },
     "climax": {
       "startup": 9,
@@ -445,16 +445,16 @@
       "kind": "strike",
       "travel": 300,
       "cost": 2000,
-      "name": "闪光水晶环",
+      "name": "蒙面巨星坠",
       "flurry_repeats": 5,
       "lock_close": true,
       "ground_only": true,
-      "vfx": "crystal_phoenix",
+      "vfx": "star_dive",
       "self_lift": 440,
       "knockdown": 36
     },
     "throw": {
-      "name": "骑头连锤",
+      "name": "骑肩连锤",
       "kind": "throw",
       "level": "throw",
       "ground_only": true,
@@ -487,7 +487,7 @@
             "vic_pose": "hit",
             "hitstop": 4,
             "shake": 7,
-            "vfx": "crystal_phoenix"
+            "vfx": "star_dive"
           },
           {
             "frames": 10,
@@ -501,7 +501,7 @@
             "vic_pose": "hit",
             "hitstop": 4,
             "shake": 8,
-            "vfx": "crystal_phoenix"
+            "vfx": "star_dive"
           },
           {
             "frames": 10,
@@ -515,7 +515,7 @@
             "vic_pose": "hit",
             "hitstop": 4,
             "shake": 9,
-            "vfx": "crystal_phoenix"
+            "vfx": "star_dive"
           },
           {
             "frames": 10,
@@ -529,7 +529,7 @@
             "vic_pose": "hit",
             "hitstop": 4,
             "shake": 10,
-            "vfx": "crystal_phoenix"
+            "vfx": "star_dive"
           },
           {
             "frames": 12,
@@ -543,7 +543,7 @@
             "vic_pose": "hit",
             "hitstop": 7,
             "shake": 13,
-            "vfx": "crystal_phoenix"
+            "vfx": "star_dive"
           }
         ],
         "end_dx": 115,
@@ -584,19 +584,19 @@
       "kind": "strike",
       "travel": 410,
       "cost": 0,
-      "name": "旋风疾风斩",
+      "name": "绳边旋踢",
       "spin": true,
       "knockdown": 24,
       "ground_only": true,
-      "vfx": "crystal_phoenix"
+      "vfx": "star_dive"
     }
   },
-  "climax_name": "闪光水晶环",
+  "climax_name": "蒙面巨星坠",
   "country": "墨西哥 · 蒙面摔角馆",
   "tagline": "塔可吃完才上台，面具底下藏着魔鬼辣椒酱！",
-  "bio": "墨西哥城最矮小却最难缠的蒙面自由摔角手，人送外号「飞天辣椒王」。个头不够跳高来凑，最招牌的损招就是直接骑到对手头顶疯狂连锤四下，边锤还边秀二头肌。",
+  "bio": "墨西哥城最矮小却最难缠的蒙面自由摔角手，人送外号「飞天辣椒王」。个头不够跳高来凑，最招牌的损招就是直接骑到对手肩上连锤四下，边锤还边秀二头肌。",
   "win_quotes": [
-    "狮鹫之力！面具绝不摘，塔可双倍辣！",
+    "辣椒之力！面具绝不摘，塔可双倍辣！",
     "别低头看，我正在你头顶上锤你呢！"
   ],
   "ending": "MATEO 站在擂台绳顶狂秀双二头肌，顺手给全场观众派发了一人一瓶特辣魔鬼辣椒酱。"

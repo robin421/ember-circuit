@@ -1,6 +1,7 @@
-"""Bake 3-layer Capcom/SNK hyper-real arcade hit, whoosh, and elemental SFX with numpy."""
+"""Bake 3-layer arcade hit, whoosh and elemental SFX with numpy (deterministic per cue name)."""
 from pathlib import Path
 import wave
+import zlib
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -33,7 +34,8 @@ WEAPONS = {
 
 
 def _rng(seed_name: str) -> np.random.Generator:
-    seed = abs(hash(seed_name)) % (2**32)
+    # zlib.crc32 is stable across runs (str hash() is salted per process).
+    seed = zlib.crc32(seed_name.encode("utf-8"))
     return np.random.default_rng(seed)
 
 
@@ -104,23 +106,11 @@ def bake_whoosh(name: str, dur: float, lo: float, hi: float, body_hz: float) -> 
     return 0.90 * air + 0.38 * whip
 
 
-def bake_tatsumaki(dur: float = 0.95) -> np.ndarray:
-    n = round(dur * RATE)
-    t = np.arange(n) / RATE
-    rng = _rng("tatsumaki")
-    # 5 rhythmic hurricane helicopter blade sweeps
-    lfo = 0.42 + 0.58 * np.sin(2 * np.pi * 6.4 * t) ** 2
-    gale = _bp(rng.standard_normal(n), 320.0, 3400.0) * lfo
-    whistle = np.sin(2 * np.pi * (420.0 + 180.0 * np.sin(2 * np.pi * 6.4 * t)) * t) * 0.25 * lfo
-    env = np.minimum(1.0, t * 45.0) * np.exp(-t * 1.45)
-    return (0.95 * gale + whistle) * env
-
-
-def bake_genei_flurry() -> np.ndarray:
+def bake_flurry_rush() -> np.ndarray:
     dur = 0.20
     n = round(dur * RATE)
     t = np.arange(n) / RATE
-    rng = _rng("genei-flurry")
+    rng = _rng("flurry-rush")
     # Twin rapid Mach whip-kick snaps
     snap1 = _bp(rng.standard_normal(n), 1200.0, 6500.0) * np.exp(-t * 85.0)
     t2 = np.maximum(0.0, t - 0.055)
@@ -129,53 +119,15 @@ def bake_genei_flurry() -> np.ndarray:
     return 0.85 * snap1 + 0.80 * snap2 + 0.55 * thump
 
 
-def bake_orochinagi(dur: float = 1.65) -> np.ndarray:
-    n = round(dur * RATE)
-    t = np.arange(n) / RATE
-    rng = _rng("orochinagi")
-    # Roaring 4-band combustion wall + heavy ignition blast
-    ignition = np.sin(2 * np.pi * (140.0 * t * np.exp(-t * 4.0) + 42.0 * t)) * np.exp(-t * 4.5)
-    roar_lo = _bp(rng.standard_normal(n), 90.0, 460.0)
-    roar_mid = _bp(rng.standard_normal(n), 460.0, 1850.0) * (0.7 + 0.3 * np.sin(2 * np.pi * 9.0 * t))
-    crackle = _bp(rng.standard_normal(n), 2200.0, 6400.0) * (rng.random(n) > 0.86)
-    env = np.minimum(1.0, t * 28.0) * np.exp(-np.maximum(0.0, t - 0.55) * 2.1)
-    return (0.90 * ignition + 0.95 * roar_lo + 0.65 * roar_mid + 0.45 * crackle) * env
-
-
-def bake_orochinagi_pulse() -> np.ndarray:
+def bake_flame_pulse() -> np.ndarray:
     dur = 0.34
     n = round(dur * RATE)
     t = np.arange(n) / RATE
-    rng = _rng("orochinagi-pulse")
+    rng = _rng("flame-pulse")
     env = np.minimum(1.0, t * 65.0) * np.exp(-t * 7.5)
     roar = _bp(rng.standard_normal(n), 120.0, 1650.0) * env
     boom = np.sin(2 * np.pi * (135 * t - 75 * t * t / dur)) * np.exp(-t * 11.0)
     return 0.90 * roar + 0.65 * boom
-
-
-def bake_yaotome_claw() -> np.ndarray:
-    dur = 0.18
-    n = round(dur * RATE)
-    t = np.arange(n) / RATE
-    rng = _rng("yaotome-claw")
-    # KOF razor metallic flesh/air rip
-    rip = _bp(rng.standard_normal(n), 1600.0, 7400.0) * np.exp(-t * 42.0)
-    metal = (np.sin(2 * np.pi * (1480 * t - 420 * t * t / dur)) + 0.5 * np.sin(2 * np.pi * 2310 * t)) * np.exp(-t * 32.0)
-    punch = np.sin(2 * np.pi * (190 * t - 110 * t * t / dur)) * np.exp(-t * 25.0)
-    return 0.95 * rip + 0.55 * metal + 0.60 * punch
-
-
-def bake_yaotome(dur: float = 1.45) -> np.ndarray:
-    n = round(dur * RATE)
-    t = np.arange(n) / RATE
-    rng = _rng("yaotome")
-    # Towering purple demon-fire + thunderbolt detonation
-    boom = np.sin(2 * np.pi * (155.0 * t * np.exp(-t * 5.0) + 38.0 * t)) * np.exp(-t * 3.8)
-    thunder = _bp(rng.standard_normal(n), 140.0, 950.0) * (0.65 + 0.35 * np.sin(2 * np.pi * 13.0 * t))
-    zap = _bp(rng.standard_normal(n), 2400.0, 7800.0) * (0.4 + 0.6 * (np.sin(2 * np.pi * 24.0 * t) > 0.2))
-    shriek = np.sin(2 * np.pi * (560.0 * t - 180.0 * t * t / dur)) * np.exp(-t * 3.2) * 0.28
-    env = np.minimum(1.0, t * 40.0) * np.exp(-np.maximum(0.0, t - 0.45) * 2.2)
-    return (1.05 * boom + 0.85 * thunder + 0.48 * zap + shriek) * env
 
 
 def bake_climax_flash() -> np.ndarray:
@@ -183,7 +135,7 @@ def bake_climax_flash() -> np.ndarray:
     n = round(dur * RATE)
     t = np.arange(n) / RATE
     rng = _rng("climax")
-    # Signature SF/KOF crystalline Super Flash ring ("KINGGGG!!") + sub gravity drop
+    # Crystalline super-flash ring + sub gravity drop
     chime = (
         np.sin(2 * np.pi * 1320 * t)
         + 0.72 * np.sin(2 * np.pi * 1980 * t)
@@ -241,11 +193,6 @@ if __name__ == "__main__":
     _save(OUTPUT / "swing-kick.wav", bake_whoosh("swing-kick", 0.14, 480.0, 3600.0, 340.0))
     _save(OUTPUT / "wave.wav", bake_fighter_cue("wave", 280, 1560, "lightning", 0.42, True))
     _save(OUTPUT / "climax.wav", bake_climax_flash())
-    _save(OUTPUT / "combo-end.wav", bake_hit("combo-end", heavy=True) * 0.85 + bake_fighter_cue("combo-end-c", 140, 1340, "flame", 0.28, False) * 0.55)
-    _save(OUTPUT / "tatsumaki.wav", bake_tatsumaki(0.95))
-    _save(OUTPUT / "genei-flurry.wav", bake_genei_flurry())
-    _save(OUTPUT / "orochinagi.wav", bake_orochinagi(1.65))
-    _save(OUTPUT / "orochinagi-pulse.wav", bake_orochinagi_pulse())
-    _save(OUTPUT / "yaotome-claw.wav", bake_yaotome_claw())
-    _save(OUTPUT / "yaotome.wav", bake_yaotome(1.45))
-    print(f"BAKED {len(WEAPONS) * 3 + 18} 3-layer arcade SFX cues (including hit.wav & block.wav)")
+    _save(OUTPUT / "flurry-rush.wav", bake_flurry_rush())
+    _save(OUTPUT / "flame-pulse.wav", bake_flame_pulse())
+    print(f"BAKED {len(WEAPONS) * 3 + 13} 3-layer arcade SFX cues (including hit.wav & block.wav)")

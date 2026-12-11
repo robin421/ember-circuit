@@ -1,4 +1,4 @@
-"""Bake hot-blooded arcade announcer & fighter voice lines with NeoGeo/CPS2 DSP.
+"""Bake the arcade announcer and fighter shout cues with a cabinet-style DSP chain.
 
 Uses `edge-tts` when installed (zero API key) with automatic offline fallback
 to macOS `say`. Set `EMBER_VOICE_TMP` to redirect intermediate audio files to
@@ -22,45 +22,24 @@ RATE = 22050
 
 # Format: (filename_stem, text, edge_voice, rate_str, pitch_str, say_voice, echo_mode)
 # echo_mode: "arcade" (short punchy cabinet/arena slapback) or "stadium" (dramatic 4-tap KO echo)
+ANNOUNCER_VOICE = "Reed (英语（美国）)"
 VOICE_SPECS = [
-    # --- 1. Booming English Arcade Announcer (9 cues) ---
-    ("announcer-round1", "Round One! Ready, Fight!", "en-US-ChristopherNeural", "+8%", "-8Hz", "Reed (英语（美国）)", "arcade"),
-    ("announcer-fight", "Ready! Fight!", "en-US-ChristopherNeural", "+10%", "-6Hz", "Reed (英语（美国）)", "arcade"),
-    ("announcer-ko", "K! O!", "en-US-ChristopherNeural", "-6%", "-10Hz", "Rocko (英语（美国）)", "stadium"),
-    ("announcer-super-finish", "Super Combo Finish!", "en-US-GuyNeural", "+10%", "-4Hz", "Reed (英语（美国）)", "stadium"),
-    ("announcer-perfect", "Perfect!", "en-US-GuyNeural", "+6%", "-4Hz", "Reed (英语（美国）)", "stadium"),
-    ("announcer-counter", "Counter!", "en-US-GuyNeural", "+14%", "-2Hz", "Reed (英语（美国）)", "arcade"),
-    ("announcer-timeover", "Time Over!", "en-US-ChristopherNeural", "+4%", "-8Hz", "Rocko (英语（美国）)", "stadium"),
-    ("announcer-p1win", "Player One Wins!", "en-US-GuyNeural", "+8%", "-4Hz", "Reed (英语（美国）)", "arcade"),
-    ("announcer-p2win", "Player Two Wins!", "en-US-GuyNeural", "+8%", "-4Hz", "Reed (英语（美国）)", "arcade"),
-
-    # --- 2. Iconic Japanese KOF / SF Cheat & Dash Move Callouts (Male & Female, 20 cues) ---
-    ("vo-tatsumaki-m", "竜巻旋風脚！", "ja-JP-KeitaNeural", "+14%", "+2Hz", "Rocko (日语（日本）)", "arcade"),
-    ("vo-tatsumaki-f", "竜巻旋風脚！", "ja-JP-NanamiNeural", "+14%", "+4Hz", "Kyoko", "arcade"),
-    ("vo-genei-m", "幻影脚！おりゃおりゃおりゃぁ！", "ja-JP-KeitaNeural", "+22%", "+4Hz", "Rocko (日语（日本）)", "arcade"),
-    ("vo-genei-f", "幻影脚！おりゃおりゃおりゃぁ！", "ja-JP-NanamiNeural", "+22%", "+6Hz", "Kyoko", "arcade"),
-    ("vo-hien-m", "飛燕龍神脚！", "ja-JP-KeitaNeural", "+12%", "+4Hz", "Rocko (日语（日本）)", "stadium"),
-    ("vo-hien-f", "飛燕龍神脚！", "ja-JP-NanamiNeural", "+12%", "+6Hz", "Kyoko", "stadium"),
-
-    ("vo-aragami-m", "ボディが甘いぜ！くらえぇ！", "ja-JP-KeitaNeural", "+12%", "-2Hz", "Rocko (日语（日本）)", "arcade"),
-    ("vo-aragami-f", "ボディが甘いぜ！くらえぇ！", "ja-JP-NanamiNeural", "+12%", "+2Hz", "Kyoko", "arcade"),
-    ("vo-orochinagi-m", "燃え尽きろ！大蛇薙！", "ja-JP-KeitaNeural", "+8%", "-4Hz", "Rocko (日语（日本）)", "stadium"),
-    ("vo-orochinagi-f", "燃え尽きろ！大蛇薙！", "ja-JP-NanamiNeural", "+8%", "+4Hz", "Kyoko", "stadium"),
-
-    ("vo-yaotome1-m", "遊びは終わりだ！", "ja-JP-KeitaNeural", "+10%", "-8Hz", "Reed (日语（日本）)", "arcade"),
-    ("vo-yaotome1-f", "遊びは終わりだ！", "ja-JP-NanamiNeural", "+10%", "-2Hz", "Kyoko", "arcade"),
-    ("vo-yaotome2-m", "泣け！叫べ！", "ja-JP-KeitaNeural", "+14%", "-6Hz", "Reed (日语（日本）)", "arcade"),
-    ("vo-yaotome2-f", "泣け！叫べ！", "ja-JP-NanamiNeural", "+14%", "+2Hz", "Kyoko", "arcade"),
-    ("vo-yaotome3-m", "そして、死ねぇ！", "ja-JP-KeitaNeural", "+6%", "-10Hz", "Reed (日语（日本）)", "stadium"),
-    ("vo-yaotome3-f", "そして、死ねぇ！", "ja-JP-NanamiNeural", "+6%", "-2Hz", "Kyoko", "stadium"),
-
-    ("vo-rush-fist-m", "逃がさん！喰らえ！", "ja-JP-KeitaNeural", "+18%", "+0Hz", "Rocko (日语（日本）)", "arcade"),
-    ("vo-rush-fist-f", "逃がさん！喰らえ！", "ja-JP-NanamiNeural", "+18%", "+4Hz", "Kyoko", "arcade"),
-    ("vo-rush-kick-m", "いくぜ！旋風脚！", "ja-JP-KeitaNeural", "+18%", "+2Hz", "Rocko (日语（日本）)", "arcade"),
-    ("vo-rush-kick-f", "いくぜ！旋風脚！", "ja-JP-NanamiNeural", "+18%", "+5Hz", "Kyoko", "arcade"),
+    # --- 1. Arcade announcer (original lines) ---
+    ("announcer-round1", "Round One! Fight!", "en-US-ChristopherNeural", "+8%", "-8Hz", ANNOUNCER_VOICE, "arcade"),
+    ("announcer-round2", "Round Two! Fight!", "en-US-ChristopherNeural", "+8%", "-8Hz", ANNOUNCER_VOICE, "arcade"),
+    ("announcer-final", "Final Round! Fight!", "en-US-ChristopherNeural", "+6%", "-8Hz", ANNOUNCER_VOICE, "stadium"),
+    ("announcer-fight", "Ready! Fight!", "en-US-ChristopherNeural", "+10%", "-6Hz", ANNOUNCER_VOICE, "arcade"),
+    ("announcer-ko", "K! O!", "en-US-ChristopherNeural", "-6%", "-10Hz", ANNOUNCER_VOICE, "stadium"),
+    ("announcer-circuit-break", "Circuit Break!", "en-US-GuyNeural", "+10%", "-4Hz", ANNOUNCER_VOICE, "stadium"),
+    ("announcer-perfect", "Perfect!", "en-US-GuyNeural", "+6%", "-4Hz", ANNOUNCER_VOICE, "stadium"),
+    ("announcer-counter", "Counter!", "en-US-GuyNeural", "+14%", "-2Hz", ANNOUNCER_VOICE, "arcade"),
+    ("announcer-timeover", "Time Over!", "en-US-ChristopherNeural", "+4%", "-8Hz", ANNOUNCER_VOICE, "stadium"),
+    ("announcer-draw", "Draw Game!", "en-US-ChristopherNeural", "+4%", "-8Hz", ANNOUNCER_VOICE, "stadium"),
+    ("announcer-p1win", "Player One Wins!", "en-US-GuyNeural", "+8%", "-4Hz", ANNOUNCER_VOICE, "arcade"),
+    ("announcer-p2win", "Player Two Wins!", "en-US-GuyNeural", "+8%", "-4Hz", ANNOUNCER_VOICE, "arcade"),
 ]
 
-# --- 3. 6 Fighter Vocal Personas x 7 Combat Lines = 42 Cues ---
+# --- 2. Six fighter vocal personas x 7 generic combat shouts = 42 cues ---
 PERSONA_PROFILES = [
     # (code, edge_voice, base_rate, base_pitch, say_voice, is_female)
     ("mh", "ja-JP-KeitaNeural", "+14%", "+0Hz", "Rocko (日语（日本）)", False),
@@ -144,17 +123,51 @@ async def run_all() -> None:
     except ImportError:
         edge_tts = None
     sem = asyncio.Semaphore(6)
-    results = await asyncio.gather(*(synth_one(sem, spec, edge_tts) for spec in VOICE_SPECS))
+    # `python3 tools/arcade_voice_sfx.py announcer` re-bakes only the announcer cues.
+    prefix = sys.argv[1] if len(sys.argv) > 1 else ""
+    specs = [spec for spec in VOICE_SPECS if spec[0].startswith(prefix)]
+    results = await asyncio.gather(*(synth_one(sem, spec, edge_tts) for spec in specs))
     edge_count = sum(1 for _, src in results if src == "edge-tts")
     say_count = sum(1 for _, src in results if src == "say-fallback")
 
     # Verify every output WAV is valid 22050Hz mono PCM and non-empty
-    for stem, _, _, _, _, _, _ in VOICE_SPECS:
+    for stem, _, _, _, _, _, _ in specs:
         path = OUTPUT / f"{stem}.wav"
         with wave.open(str(path), "rb") as w:
             assert w.getframerate() == RATE and w.getnchannels() == 1 and w.getnframes() > 800, f"Invalid wav: {path}"
     print(f"BAKED {len(results)} arcade voice cues (edge-tts={edge_count}, say-fallback={say_count})")
 
 
+# Shout length budget (seconds) and tempo: voices must not talk over the next exchange.
+SHOUT_BUDGET = {
+    "light": (0.9, 1.0), "heavy": (1.0, 1.0), "hit": (0.9, 1.0), "special": (1.3, 1.15),
+    "super": (1.8, 1.2), "climax": (2.4, 1.3), "ko": (1.9, 1.0),
+}
+
+
+def tighten(prefix: str) -> None:
+    """Re-master existing shout WAVs in place: speed up long lines and fade the echo tail."""
+    count = 0
+    for path in sorted(OUTPUT.glob(f"{prefix}*.wav")):
+        kind = path.stem.rsplit("-", 1)[-1]
+        if kind not in SHOUT_BUDGET:
+            continue
+        limit, tempo = SHOUT_BUDGET[kind]
+        with wave.open(str(path), "rb") as w:
+            seconds = w.getnframes() / w.getframerate()
+        if seconds <= limit:
+            continue
+        fade = 0.25
+        af = f"atempo={tempo},atrim=0:{limit},afade=t=out:st={limit - fade}:d={fade}"
+        tmp = path.with_suffix(".tight.wav")
+        subprocess.run([FFMPEG, "-y", "-loglevel", "error", "-i", str(path), "-af", af, "-ar", str(RATE), "-ac", "1", "-c:a", "pcm_s16le", str(tmp)], check=True)
+        tmp.replace(path)
+        count += 1
+    print(f"TIGHTENED {count} shout cues")
+
+
 if __name__ == "__main__":
-    asyncio.run(run_all())
+    if "--tighten" in sys.argv:
+        tighten(sys.argv[sys.argv.index("--tighten") + 1] if len(sys.argv) > sys.argv.index("--tighten") + 1 else "vo-")
+    else:
+        asyncio.run(run_all())

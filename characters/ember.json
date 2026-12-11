@@ -367,7 +367,7 @@
       "wave_y": -1000,
       "knockdown": 26,
       "ground_only": true,
-      "vfx": "jirai_quake"
+      "vfx": "ground_quake"
     },
     "special_alt": {
       "startup": 7,
@@ -452,11 +452,11 @@
       "kind": "strike",
       "travel": 300,
       "cost": 2000,
-      "name": "万象归烬·始",
+      "name": "万象归烬",
       "flurry_repeats": 5,
       "lock_close": true,
       "ground_only": true,
-      "vfx": "orochinagi",
+      "vfx": "flame_wall",
       "launch": 860
     },
     "throw": {
@@ -507,7 +507,7 @@
             "vic_pose": "hit",
             "hitstop": 4,
             "shake": 12,
-            "vfx": "orochinagi"
+            "vfx": "flame_wall"
           },
           {
             "frames": 14,
@@ -521,7 +521,7 @@
             "vic_pose": "hit",
             "hitstop": 4,
             "shake": 15,
-            "vfx": "orochinagi"
+            "vfx": "flame_wall"
           },
           {
             "frames": 14,
@@ -579,7 +579,7 @@
       "vfx": "dark_pillar"
     }
   },
-  "climax_name": "万象归烬·始",
+  "climax_name": "万象归烬",
   "country": "灰烬擂台 · 幕后王座",
   "tagline": "欢迎来到我的舞台——万象终将归于灰烬。",
   "bio": "灰烬擂台的真正幕后主办者，头顶不灭炎冠、身披燃烬长袍的传说霸主。他把全世界最具个性的格斗家召集到港口，只为寻找能逼出他「二阶段霸体真身」的唯一对手。",

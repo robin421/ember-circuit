@@ -355,13 +355,13 @@
       "kind": "strike",
       "travel": 0,
       "cost": 0,
-      "name": "毒蛇破空腿波",
+      "name": "鞭腿气刃",
       "ground_only": true,
       "wave": [
         1450,
         22
       ],
-      "wave_style": "venom"
+      "wave_style": "kick_blade"
     },
     "special_alt": {
       "startup": 13,
@@ -387,10 +387,10 @@
       "kind": "strike",
       "travel": -175,
       "cost": 0,
-      "name": "旋风落星高踢",
+      "name": "落星高踢",
       "ground_only": true,
       "spin": true,
-      "vfx": "moon_slasher"
+      "vfx": "spin_blade"
     },
     "super": {
       "startup": 9,
@@ -416,7 +416,7 @@
       "kind": "strike",
       "travel": 190,
       "cost": 1000,
-      "name": "双重毒蛇连击波",
+      "name": "连环鞭腿",
       "ground_only": true,
       "vfx": "rose_dance",
       "flurry_repeats": 4,
@@ -447,7 +447,7 @@
       "kind": "strike",
       "travel": 300,
       "cost": 2000,
-      "name": "萨瓦特幻步",
+      "name": "塞纳河幻步",
       "flurry_repeats": 5,
       "lock_close": true,
       "ground_only": true,
@@ -516,7 +516,7 @@
             "vic_pose": "hit",
             "hitstop": 7,
             "shake": 14,
-            "vfx": "moon_slasher"
+            "vfx": "spin_blade"
           }
         ],
         "end_dx": 140,
@@ -557,14 +557,14 @@
       "kind": "strike",
       "travel": 0,
       "cost": 0,
-      "name": "陷阱射击",
+      "name": "截击低踹",
       "launch": 680,
       "self_lift": 400,
       "ground_only": true,
       "vfx": "rose_dance"
     }
   },
-  "climax_name": "萨瓦特幻步",
+  "climax_name": "塞纳河幻步",
   "country": "法国 · 巴黎右岸",
   "tagline": "打到一半宣布罢工：今天就到这，明天再踢。",
   "bio": "优雅又毒舌的巴黎萨瓦特腿法名家，随身带着咖啡杯和休假申请表。严格遵守每周三十五小时格斗工时制，只要比赛拖进加时，她就会理直气壮地当场举牌罢工。",
@@ -572,5 +572,5 @@
     "正好到下午茶时间，今天就踢到这，明天见。",
     "你的站姿毫无艺术感，差评。"
   ],
-  "ending": "CELINE 优雅地甩开外套，把冠军奖杯留在领奖台并贴上纸条：「本人即日起带薪休假两周。」"
+  "ending": "CELINE 把奖杯留在领奖台并贴上纸条：「本人即日起带薪休假两周。」"
 }

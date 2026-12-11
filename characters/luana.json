@@ -358,12 +358,12 @@
       "kind": "strike",
       "travel": 170,
       "cost": 0,
-      "name": "倒立旋风连环脚",
+      "name": "倒立旋扫",
       "ground_only": true,
       "spin": true,
       "flurry_repeats": 2,
       "lock_close": true,
-      "vfx": "genei_kick"
+      "vfx": "flurry_kicks"
     },
     "special_alt": {
       "startup": 13,
@@ -389,11 +389,11 @@
       "kind": "strike",
       "travel": 210,
       "cost": 0,
-      "name": "飞燕月轮俯冲",
+      "name": "银月俯冲踢",
       "ground_only": true,
       "self_lift": 320,
       "spin": true,
-      "vfx": "tatsumaki"
+      "vfx": "whirlwind_kick"
     },
     "super": {
       "startup": 8,
@@ -419,10 +419,10 @@
       "kind": "strike",
       "travel": 220,
       "cost": 1000,
-      "name": "九头龙闪极速踢",
+      "name": "桑巴旋风踢",
       "ground_only": true,
       "spin": true,
-      "vfx": "genei_kick",
+      "vfx": "flurry_kicks",
       "flurry_repeats": 4,
       "lock_close": true,
       "knockdown": 30
@@ -451,16 +451,16 @@
       "kind": "strike",
       "travel": 300,
       "cost": 2000,
-      "name": "疾风滑步袭",
+      "name": "狂欢节旋风",
       "flurry_repeats": 5,
       "lock_close": true,
       "ground_only": true,
-      "vfx": "genei_kick",
+      "vfx": "flurry_kicks",
       "spin": true,
       "launch": 800
     },
     "throw": {
-      "name": "倒立剃刀投",
+      "name": "倒立剪刀投",
       "kind": "throw",
       "level": "throw",
       "ground_only": true,
@@ -493,7 +493,7 @@
             "vic_pose": "hit",
             "hitstop": 4,
             "shake": 7,
-            "vfx": "genei_kick"
+            "vfx": "flurry_kicks"
           },
           {
             "frames": 15,
@@ -507,7 +507,7 @@
             "vic_pose": "hit",
             "hitstop": 4,
             "shake": 10,
-            "vfx": "tatsumaki"
+            "vfx": "whirlwind_kick"
           },
           {
             "frames": 15,
@@ -521,7 +521,7 @@
             "vic_pose": "hit",
             "hitstop": 7,
             "shake": 14,
-            "vfx": "genei_kick"
+            "vfx": "flurry_kicks"
           }
         ],
         "end_dx": 125,
@@ -562,20 +562,20 @@
       "kind": "strike",
       "travel": 440,
       "cost": 0,
-      "name": "飞燕疾风脚",
+      "name": "疾风连蹴",
       "self_lift": 200,
       "knockdown": 26,
       "ground_only": true,
-      "vfx": "genei_kick"
+      "vfx": "flurry_kicks"
     }
   },
-  "climax_name": "疾风滑步袭",
+  "climax_name": "狂欢节旋风",
   "country": "巴西 · 里约海滩",
   "tagline": "把格斗当桑巴，裁判叫停了她还在跳！",
   "bio": "里约热内卢海滩的卡波耶拉旋风女王，脚法快得像自带重低音鼓点。经常在比赛里踢着踢着就进入狂欢节状态，连裁判挥手喊停都被她当成伴舞手势。",
   "win_quotes": [
     "节奏太慢啦！跟着我的桑巴脚步再练十年吧！",
-    "海滩、音乐、飞燕疾风脚，生活本该如此！"
+    "海滩、音乐、疾风连蹴，生活本该如此！"
   ],
-  "ending": "LUANA 一个后空翻跃上领奖台，把严肃的颁奖典礼硬生生办成了里约狂欢节花车巡游。"
+  "ending": "LUANA 一个后空翻跃上领奖台，把严肃的颁奖典礼硬生生办成了狂欢节花车巡游。"
 }

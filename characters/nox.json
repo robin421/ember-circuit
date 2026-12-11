@@ -160,7 +160,7 @@
       "level": "mid",
       "kind": "strike",
       "travel": 0,
-      "name": "狂蛇远距鞭斩",
+      "name": "影鞭远斩",
       "vfx": "whip_slash"
     },
     "super": {
@@ -187,12 +187,12 @@
       "level": "mid",
       "kind": "strike",
       "travel": 0,
-      "name": "霸王裂空巨波",
+      "name": "黑潮巨浪",
       "wave": [
         1450,
         19
       ],
-      "wave_style": "kaiser",
+      "wave_style": "dark_tide",
       "ground_only": true,
       "vfx": "thrust"
     },
@@ -220,8 +220,8 @@
       "level": "mid",
       "kind": "strike",
       "travel": -110,
-      "name": "死神圆月裁决",
-      "vfx": "genocide_cutter",
+      "name": "残月撤钩",
+      "vfx": "shadow_flip",
       "ground_only": true
     },
     "crouch_a": {
@@ -442,7 +442,7 @@
       "kind": "strike",
       "travel": 300,
       "cost": 2000,
-      "name": "暗黑疾冲锁喉",
+      "name": "永夜锁喉",
       "flurry_repeats": 5,
       "lock_close": true,
       "ground_only": true,
@@ -450,7 +450,7 @@
       "launch": 780
     },
     "throw": {
-      "name": "上帝之压",
+      "name": "黑幕压墙",
       "kind": "throw",
       "level": "throw",
       "ground_only": true,
@@ -552,7 +552,7 @@
       "kind": "strike",
       "travel": 0,
       "cost": 0,
-      "name": "黑暗屏障",
+      "name": "夜幕屏障",
       "wave_destroy": true,
       "ground_only": true,
       "vfx": "dark_pillar"
@@ -562,13 +562,13 @@
   "style": "暗黑体术",
   "strength": "用长手长脚控制中远距离",
   "weakness": "长拳贴身有盲区",
-  "climax_name": "暗黑疾冲锁喉",
-  "country": "欧洲 · 暗影古堡",
-  "tagline": "你的招式不错，归我收藏了。",
-  "bio": "住在黑海悬崖古堡里的神秘拳豪，痴迷于研究全天下格斗家的绝技并声称自己才是正统。每赢一场都要撕一件定制礼服外套，导致裁缝店已经把他列为终身 VIP。",
+  "climax_name": "永夜锁喉",
+  "country": "罗马尼亚 · 喀尔巴阡古堡",
+  "tagline": "夜还长，你的体力撑得到天亮吗？",
+  "bio": "住在喀尔巴阡山古堡里的失眠贵族，白天睡觉、夜里练拳，已经三百个晚上没见过日出。他用长手长脚把对手钉在远处，只因为贴身打架会弄皱他熨了一下午的衬衫领子。",
   "win_quotes": [
-    "哼，这种程度也敢踏进我的收藏室？",
-    "你的拳法，已经被我的黑暗屏障看穿了！"
+    "天快亮了，我得回去拉窗帘了。",
+    "离我远一点——你踩到我的影子了。"
   ],
-  "ending": "NOX 狂笑着站在擂台顶端，随即收到古堡裁缝发来的本年度第三百件外套账单。"
+  "ending": "NOX 举着奖杯赶在日出前回到古堡，拉上第七层遮光窗帘，心满意足地睡了个白天。"
 }

@@ -390,7 +390,6 @@ func _check_spacing() -> void:
 	for _t in range(14): blk_g.step([NEUTRAL, {"x": 1}])
 	_require(int(blk_g.state.fighters[1].x) > int(hit_g.state.fighters[1].x), "blocked pushback x1.6 pushes defender farther than hit pushback")
 
-	# KOF corner pushback: defender pinned at right wall -> attacker pushed back
 	var cor_g = Combat.new(["cinder", "vale"], {"spawn": [864, 910]})
 	var att_before: int = int(cor_g.state.fighters[0].x)
 	cor_g.step([{"buttons": 4}, {"x": 1}])
@@ -434,7 +433,7 @@ func _check_review_and_rivals() -> void:
 	_require(int(live.stats[0].hits) == 1 and int(live.stats[0].dmg_dealt) > 0 and int(live.stats[1].dmg_taken) > 0, "MatchReview counts a real light punch hit")
 
 	var rtable: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://assets/lore_rivals.json"))
-	for pair in [["akira", "ayu"], ["kofi", "ren"], ["jin", "dae"], ["cinder", "nox"], ["celine", "bianca"], ["mei", "luana"]]:
+	for pair in [["atlas", "ren"], ["kofi", "suri"], ["jin", "celine"], ["celine", "bianca"], ["mei", "luana"], ["dae", "olga"]]:
 		var lines := MatchReview.rival_lines(pair[0], pair[1], rtable)
 		_require(not lines[0].is_empty() and not lines[1].is_empty(), "rival pair %s vs %s has banter lines" % [pair[0], pair[1]])
 	var mir := MatchReview.rival_lines("cinder", "cinder", rtable)
