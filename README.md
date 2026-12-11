@@ -1,6 +1,6 @@
 # EMBER CIRCUIT · 灰烬擂台
 
-原创 Godot 4.4.1 / GDScript 2D 街机格斗游戏，**v2.0 开发版**。二十名原创徒手格斗家加最终 Boss「烬王 EMBER」，夜港擂台上的经典四键对战：轻拳 / 重拳 / 轻腿 / 重腿 + 搓招必杀 + 两档能量大招。
+原创 Godot 4.4.1 / GDScript 2D 街机格斗游戏，**v2.0 开发版**。二十名原创徒手格斗家加最终 Boss「烬王 EMBER」，夜港擂台上的经典四键对战：轻拳 / 重拳 / 轻腿 / 重腿 + 搓招必杀 + 两档能量大招，三局两胜。
 
 v2.0 是一次全面重做（进行中，分支 `overhaul/v2`）：
 - **玩法回归格斗本身**：删除一键金手指大招、自动连段、乱斗随机事件、挑衅扣气等系统；每个大招都要靠搓招与能量换来。
@@ -30,7 +30,7 @@ sh tools/run.sh -- --smoke
 | 移动 / 跳跃 / 蹲下 | A D / W / S | ← → / ↑ / ↓ |
 | 轻拳 / 重拳 | U / I | 小键盘 4 / 5 |
 | 轻腿 / 重腿 | J / K | 小键盘 1 / 2 |
-| 防御 | 按住相对后方；下段需蹲防，中段（跳攻、劈腿）需站防 | 同左 |
+| 防御 | 按住相对后方；蹲轻腿 / 扫腿是下段需蹲防，站立重腿与跳攻是中段需站防 | 同左 |
 | 近身投 | 贴身 → 或 ← + 重拳；被投瞬间按重拳拆投 | 同左 |
 | 必杀 | ↓↘→ + 轻拳 / 重拳（两种）；↓↙← + 拳（第三必杀） | 同左 |
 | 超必杀（1 格） | ↓↘→↓↘→ + 重拳 | 同左 |
@@ -58,7 +58,7 @@ F8 修改 1P 键位（Shift+F8 改 2P，旧版配置自动迁移），F4 出招�
 - `PYTHONDONTWRITEBYTECODE=1 python3 tools/create_data.py --check`：21 份角色 JSON 与生成器一致（禁止手改 JSON）。
 - `PYTHONDONTWRITEBYTECODE=1 python3 tools/originality.py --check`：仓库文本不含任何照搬自现有游戏的名称。
 - `sh tools/test.sh`：每组测试都有超时保护并须打印各自的 QA 标记，最后输出 `ALL_SUITES_OK`。
-- `sh tools/run.sh -- --smoke`：真实窗口跑完教学、选角、对战、录像回放与展示用例，截图保存到 `builds/v7-*.png`。详见 [QA](docs/QA.md)。
+- `sh tools/run.sh -- --smoke`：真实窗口跑完教学、选角、对战、录像回放与展示用例，截图保存到 `builds/v8-*.png`。详见 [QA](docs/QA.md)。
 
 ## 开发上下文
 [协议与职责](AGENTS.md) · [设计](docs/GDD.md) · [架构](docs/ARCHITECTURE.md) · [路线](docs/ROADMAP.md) · [任务](docs/TASKS.md) · [美术流程](docs/ART_PIPELINE.md) · [变更](docs/CHANGELOG.md)

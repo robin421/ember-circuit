@@ -43,6 +43,8 @@ fi
 tail -1 "$LOG_DIR/originality.log"
 godot --headless --editor --import >"$LOG_DIR/import.log" 2>&1
 suite test_combat 'RESULT \([0-9]*\)/\1 passed'
+suite test_frame_data 'FRAME_DATA_QA measured=[0-9]* failures=0'
+suite test_match_flow 'MATCH_FLOW_QA failures=0'
 suite test_fighter_art 'FIGHTER_ART_QA fighters=20 failures=0'
 suite test_weapon_tutorial 'WEAPON_TUTORIAL_QA failures=0'
 suite test_roll_stances 'ROLL_STANCES_QA failures=0'

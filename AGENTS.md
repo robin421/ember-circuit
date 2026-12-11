@@ -20,5 +20,6 @@ inputs 为两个字典：`{x:-1|0|1, y:-1|0|1, buttons:0..15}`，y=-1 跳跃；b
 角色数据由 `tools/create_data.py` 生成（禁止手改 JSON），每招 startup/active/recovery/damage/hitstun/blockstun/hitstop/push/hitbox/cancel_window/cancels/cost/level；近身投带 `throw_script`。
 招式帧从 1 开始，active 范围 startup+1 .. startup+active。
 同时命中先采集双方结果后统一结算；每次出招只命中同一目标一次；换向在非攻击状态更新。
-录像格式 `{version, initial, inputs}`，`version` 必须等于 `Combat.REPLAY_VERSION`（当前 7）。
+坐标世界宽 1280px（`STAGE_LEFT`..`STAGE_RIGHT`），地面线 `FLOOR_Y`=420；规则常量集中在 `core/combat.gd` 顶部，帧数区间与世界比例在 `tools/frame_data.py`。
+三局两胜由 `core/match_flow.gd` 包装单回合 Combat（同样确定性、可快照）；录像格式 `{version, flow, initial, inputs}`，`version` 必须等于 `Combat.REPLAY_VERSION`（当前 8），`flow` 为真时 `initial` 是 MatchFlow 快照。
 所有新功能必须附 Headless 测试（`sh tools/test.sh`，每组须打印 QA 标记），窗口运行 `sh tools/run.sh -- --smoke` 是额外验收，不以静态代码替代。

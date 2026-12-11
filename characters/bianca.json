@@ -7,12 +7,12 @@
   "strength": "长掌截击和弓步进身",
   "weakness": "贴身长掌有空档",
   "health": 900,
-  "speed": 321,
-  "jump": -1005,
-  "width": 37,
-  "height": 88,
-  "throw_range": 59,
-  "ai_distance": 10300,
+  "speed": 433,
+  "jump": -1427,
+  "width": 61,
+  "height": 167,
+  "throw_range": 88,
+  "ai_distance": 16480,
   "ai_profile": "reach",
   "moves": {
     "a": {
@@ -20,21 +20,26 @@
       "active": 3,
       "recovery": 12,
       "damage": 30,
-      "hitstun": 23,
-      "blockstun": 11,
+      "hitstun": 16,
+      "blockstun": 12,
       "hitstop": 8,
-      "push": 1200,
+      "push": 1920,
       "hitbox": [
-        9,
-        -78,
-        51,
-        55
+        14,
+        -148,
+        82,
+        104
       ],
       "cancel_window": [
         5,
-        14
+        15
       ],
       "cancels": [
+        "b",
+        "crouch_b",
+        "c",
+        "crouch_c",
+        "crouch_d",
         "special",
         "special_alt",
         "special_3",
@@ -52,28 +57,31 @@
       "active": 3,
       "recovery": 21,
       "damage": 44,
-      "hitstun": 23,
-      "blockstun": 11,
+      "hitstun": 25,
+      "blockstun": 21,
       "hitstop": 8,
-      "push": 1200,
+      "push": 1920,
       "hitbox": [
-        9,
-        -34,
-        82,
-        30
+        14,
+        -65,
+        131,
+        57
       ],
       "cancel_window": [
         9,
-        18
+        19
       ],
       "cancels": [
+        "c",
+        "crouch_c",
+        "crouch_d",
         "special",
         "special_alt",
         "special_3",
         "super",
         "climax"
       ],
-      "level": "low",
+      "level": "mid",
       "kind": "strike",
       "travel": 0,
       "cost": 0,
@@ -84,19 +92,19 @@
       "active": 3,
       "recovery": 27,
       "damage": 80,
-      "hitstun": 23,
-      "blockstun": 11,
-      "hitstop": 8,
-      "push": 1200,
+      "hitstun": 32,
+      "blockstun": 22,
+      "hitstop": 11,
+      "push": 1920,
       "hitbox": [
-        50,
-        -78,
-        99,
-        55
+        80,
+        -148,
+        158,
+        104
       ],
       "cancel_window": [
         12,
-        21
+        24
       ],
       "cancels": [
         "special",
@@ -116,15 +124,15 @@
       "active": 4,
       "recovery": 28,
       "damage": 91,
-      "hitstun": 23,
-      "blockstun": 11,
-      "hitstop": 8,
-      "push": 1200,
+      "hitstun": 33,
+      "blockstun": 26,
+      "hitstop": 11,
+      "push": 1920,
       "hitbox": [
-        9,
-        -95,
-        88,
-        62
+        14,
+        -180,
+        141,
+        118
       ],
       "cancel_window": [
         0,
@@ -142,21 +150,26 @@
       "active": 3,
       "recovery": 12,
       "damage": 25,
-      "hitstun": 23,
-      "blockstun": 11,
+      "hitstun": 16,
+      "blockstun": 12,
       "hitstop": 8,
-      "push": 1200,
+      "push": 1920,
       "hitbox": [
-        8,
-        -52,
-        54,
-        29
+        13,
+        -99,
+        86,
+        55
       ],
       "cancel_window": [
         5,
-        14
+        15
       ],
       "cancels": [
+        "b",
+        "crouch_b",
+        "c",
+        "crouch_c",
+        "crouch_d",
         "special",
         "special_alt",
         "special_3",
@@ -176,21 +189,23 @@
       "active": 3,
       "recovery": 21,
       "damage": 40,
-      "hitstun": 23,
-      "blockstun": 11,
+      "hitstun": 25,
+      "blockstun": 21,
       "hitstop": 8,
-      "push": 1200,
+      "push": 1920,
       "hitbox": [
-        10,
-        -28,
-        86,
-        24
+        16,
+        -53,
+        138,
+        46
       ],
       "cancel_window": [
         9,
-        18
+        19
       ],
       "cancels": [
+        "c",
+        "crouch_c",
         "crouch_d",
         "special",
         "special_alt",
@@ -211,19 +226,19 @@
       "active": 3,
       "recovery": 31,
       "damage": 72,
-      "hitstun": 23,
-      "blockstun": 11,
-      "hitstop": 8,
-      "push": 1200,
+      "hitstun": 36,
+      "blockstun": 26,
+      "hitstop": 11,
+      "push": 1920,
       "hitbox": [
-        12,
-        -39,
-        104,
-        27
+        19,
+        -74,
+        166,
+        51
       ],
       "cancel_window": [
         14,
-        23
+        26
       ],
       "cancels": [
         "special",
@@ -232,7 +247,7 @@
         "super",
         "climax"
       ],
-      "level": "low",
+      "level": "mid",
       "kind": "strike",
       "travel": 0,
       "cost": 0,
@@ -245,27 +260,21 @@
       "active": 4,
       "recovery": 26,
       "damage": 85,
-      "hitstun": 23,
-      "blockstun": 11,
-      "hitstop": 8,
-      "push": 1200,
+      "hitstun": 31,
+      "blockstun": 17,
+      "hitstop": 11,
+      "push": 1920,
       "hitbox": [
-        12,
-        -30,
-        98,
-        26
+        19,
+        -57,
+        157,
+        49
       ],
       "cancel_window": [
-        15,
-        24
+        0,
+        0
       ],
-      "cancels": [
-        "special",
-        "special_alt",
-        "special_3",
-        "super",
-        "climax"
-      ],
+      "cancels": [],
       "level": "low",
       "kind": "strike",
       "travel": 0,
@@ -273,22 +282,22 @@
       "name": "扫堂重腿",
       "stance": "crouch",
       "ground_only": true,
-      "knockdown": 26
+      "knockdown": 40
     },
     "air_a": {
       "startup": 4,
       "active": 3,
       "recovery": 12,
       "damage": 30,
-      "hitstun": 23,
-      "blockstun": 11,
+      "hitstun": 18,
+      "blockstun": 14,
       "hitstop": 8,
-      "push": 1200,
+      "push": 1920,
       "hitbox": [
-        8,
-        -63,
-        55,
-        64
+        13,
+        -120,
+        88,
+        122
       ],
       "cancel_window": [
         0,
@@ -308,15 +317,15 @@
       "active": 3,
       "recovery": 27,
       "damage": 80,
-      "hitstun": 23,
-      "blockstun": 11,
-      "hitstop": 8,
-      "push": 1200,
+      "hitstun": 24,
+      "blockstun": 18,
+      "hitstop": 11,
+      "push": 1920,
       "hitbox": [
-        12,
-        -48,
-        104,
-        81
+        19,
+        -91,
+        166,
+        154
       ],
       "cancel_window": [
         0,
@@ -336,15 +345,15 @@
       "active": 5,
       "recovery": 26,
       "damage": 108,
-      "hitstun": 23,
-      "blockstun": 11,
-      "hitstop": 8,
-      "push": 1200,
+      "hitstun": 32,
+      "blockstun": 18,
+      "hitstop": 11,
+      "push": 1920,
       "hitbox": [
-        54,
-        -82,
-        118,
-        50
+        86,
+        -156,
+        189,
+        95
       ],
       "cancel_window": [
         11,
@@ -356,7 +365,7 @@
       ],
       "level": "mid",
       "kind": "strike",
-      "travel": 150,
+      "travel": 240,
       "cost": 0,
       "name": "镜影长掌",
       "ground_only": true,
@@ -367,24 +376,27 @@
       "active": 4,
       "recovery": 27,
       "damage": 114,
-      "hitstun": 23,
-      "blockstun": 11,
-      "hitstop": 8,
-      "push": 1200,
+      "hitstun": 32,
+      "blockstun": 18,
+      "hitstop": 11,
+      "push": 1920,
       "hitbox": [
-        36,
-        -86,
-        92,
-        52
+        58,
+        -163,
+        147,
+        99
       ],
       "cancel_window": [
-        0,
-        0
+        12,
+        21
       ],
-      "cancels": [],
+      "cancels": [
+        "super",
+        "climax"
+      ],
       "level": "mid",
       "kind": "strike",
-      "travel": -185,
+      "travel": -296,
       "cost": 0,
       "name": "镜花撤掌",
       "ground_only": true,
@@ -395,75 +407,206 @@
       "vfx": "mirror_clone"
     },
     "super": {
+      "name": "三重镜阵",
+      "vfx": "mirror_clone",
+      "cost": 1000,
+      "level": "mid",
+      "kind": "strike",
+      "ground_only": true,
+      "cancels": [],
+      "cancel_window": [
+        0,
+        0
+      ],
+      "push": 1600,
+      "no_meter_gain": true,
       "startup": 8,
-      "active": 6,
+      "active": 26,
       "recovery": 30,
-      "damage": 62,
-      "hitstun": 32,
-      "blockstun": 11,
-      "hitstop": 7,
-      "push": 220,
+      "travel": 760,
+      "invuln": [
+        1,
+        8
+      ],
       "hitbox": [
         20,
-        -84,
-        152,
-        56
+        -170,
+        150,
+        150
       ],
-      "cancel_window": [
-        0,
-        0
+      "hitstop": 4,
+      "final_hitstop": 16,
+      "knockdown": 40,
+      "hits": [
+        [
+          1,
+          48
+        ],
+        [
+          6,
+          48
+        ],
+        [
+          11,
+          48
+        ],
+        [
+          16,
+          48
+        ],
+        [
+          22,
+          70
+        ]
       ],
-      "cancels": [],
-      "level": "mid",
-      "kind": "strike",
-      "travel": 300,
-      "cost": 1000,
-      "name": "三重镜阵",
-      "ground_only": true,
-      "vfx": "mirror_clone",
-      "flurry_repeats": 4,
-      "lock_close": true,
-      "knockdown": 30
+      "damage": 48,
+      "hit_stun": [
+        13,
+        13,
+        13,
+        14
+      ],
+      "block_stun": [
+        11,
+        11,
+        11,
+        12
+      ],
+      "hitstun": 36,
+      "blockstun": 6,
+      "multi_push": 120
     },
     "climax": {
-      "startup": 9,
-      "active": 7,
-      "recovery": 30,
-      "damage": 82,
-      "hitstun": 34,
-      "blockstun": 14,
-      "hitstop": 10,
-      "push": 280,
-      "hitbox": [
-        12,
-        -94,
-        124,
-        68
-      ],
+      "name": "银镜封印",
+      "vfx": "sacred_seal",
+      "cost": 2000,
+      "level": "mid",
+      "kind": "strike",
+      "ground_only": true,
+      "cancels": [],
       "cancel_window": [
         0,
         0
       ],
-      "cancels": [],
-      "level": "mid",
-      "kind": "strike",
-      "travel": 300,
-      "cost": 2000,
-      "name": "银镜封印",
-      "flurry_repeats": 5,
-      "lock_close": true,
-      "ground_only": true,
-      "vfx": "sacred_seal",
-      "launch": 760
+      "no_meter_gain": true,
+      "startup": 10,
+      "active": 6,
+      "recovery": 40,
+      "invuln": [
+        1,
+        10
+      ],
+      "damage": 60,
+      "push": 900,
+      "hitbox": [
+        10,
+        -180,
+        150,
+        170
+      ],
+      "hitstop": 12,
+      "cinematic": {
+        "stages": [
+          {
+            "frames": 8,
+            "damage": 40,
+            "atk_frame": 1,
+            "atk_dx": 180,
+            "atk_dy": 0,
+            "vic_dx": 92,
+            "vic_dy": -10,
+            "vic_rot": 0,
+            "vic_pose": "hit",
+            "hitstop": 4,
+            "shake": 7,
+            "vfx": "sacred_seal"
+          },
+          {
+            "frames": 8,
+            "damage": 40,
+            "atk_frame": 2,
+            "atk_dx": 180,
+            "atk_dy": 0,
+            "vic_dx": 92,
+            "vic_dy": -10,
+            "vic_rot": 0,
+            "vic_pose": "hit",
+            "hitstop": 4,
+            "shake": 7,
+            "vfx": "sacred_seal"
+          },
+          {
+            "frames": 8,
+            "damage": 40,
+            "atk_frame": 3,
+            "atk_dx": 180,
+            "atk_dy": 0,
+            "vic_dx": 92,
+            "vic_dy": -10,
+            "vic_rot": 0,
+            "vic_pose": "hit",
+            "hitstop": 4,
+            "shake": 7,
+            "vfx": "sacred_seal"
+          },
+          {
+            "frames": 8,
+            "damage": 40,
+            "atk_frame": 4,
+            "atk_dx": 180,
+            "atk_dy": 0,
+            "vic_dx": 92,
+            "vic_dy": -10,
+            "vic_rot": 0,
+            "vic_pose": "hit",
+            "hitstop": 4,
+            "shake": 7,
+            "vfx": "sacred_seal"
+          },
+          {
+            "frames": 8,
+            "damage": 40,
+            "atk_frame": 1,
+            "atk_dx": 180,
+            "atk_dy": 0,
+            "vic_dx": 92,
+            "vic_dy": -10,
+            "vic_rot": 0,
+            "vic_pose": "hit",
+            "hitstop": 4,
+            "shake": 7,
+            "vfx": "sacred_seal"
+          },
+          {
+            "frames": 16,
+            "damage": 140,
+            "atk_frame": 7,
+            "atk_dx": 0,
+            "atk_dy": 0,
+            "vic_dx": 150,
+            "vic_dy": -170,
+            "vic_rot": 120,
+            "vic_pose": "hit",
+            "hitstop": 10,
+            "shake": 18,
+            "vfx": "sacred_seal"
+          }
+        ],
+        "end_dx": 230,
+        "end_swap": false,
+        "knockdown": 40
+      },
+      "hitstun": 47,
+      "blockstun": 11
     },
     "throw": {
       "name": "镜封锁腕",
       "kind": "throw",
       "level": "throw",
       "ground_only": true,
-      "startup": 3,
+      "startup": 5,
       "active": 2,
-      "recovery": 27,
+      "recovery": 28,
       "damage": 0,
       "hitstun": 32,
       "blockstun": 0,
@@ -484,8 +627,8 @@
             "atk_frame": 1,
             "atk_dx": 0,
             "atk_dy": 0,
-            "vic_dx": 32,
-            "vic_dy": -42,
+            "vic_dx": 51,
+            "vic_dy": -80,
             "vic_rot": 0,
             "vic_pose": "hit",
             "hitstop": 4,
@@ -498,8 +641,8 @@
             "atk_frame": 4,
             "atk_dx": 0,
             "atk_dy": 0,
-            "vic_dx": 44,
-            "vic_dy": -66,
+            "vic_dx": 70,
+            "vic_dy": -125,
             "vic_rot": 25,
             "vic_pose": "hit",
             "hitstop": 4,
@@ -512,8 +655,8 @@
             "atk_frame": 7,
             "atk_dx": 0,
             "atk_dy": 0,
-            "vic_dx": 98,
-            "vic_dy": -32,
+            "vic_dx": 157,
+            "vic_dy": -61,
             "vic_rot": 95,
             "vic_pose": "hit",
             "hitstop": 7,
@@ -521,15 +664,15 @@
             "vfx": "sacred_seal"
           }
         ],
-        "end_dx": 140,
+        "end_dx": 224,
         "end_swap": false,
         "knockdown": 38
       },
       "hitbox": [
         0,
-        -80,
-        59,
-        80
+        -152,
+        94,
+        152
       ]
     },
     "special_3": {
@@ -537,15 +680,15 @@
       "active": 3,
       "recovery": 18,
       "damage": 72,
-      "hitstun": 23,
-      "blockstun": 11,
-      "hitstop": 8,
-      "push": 1200,
+      "hitstun": 22,
+      "blockstun": 8,
+      "hitstop": 11,
+      "push": 1920,
       "hitbox": [
-        18,
-        -86,
-        86,
-        58
+        29,
+        -163,
+        138,
+        110
       ],
       "cancel_window": [
         18,
@@ -568,6 +711,64 @@
       "counter_damage": 112,
       "ground_only": true,
       "vfx": "mirror_clone"
+    },
+    "air_b": {
+      "startup": 8,
+      "active": 3,
+      "recovery": 21,
+      "damage": 44,
+      "hitstun": 18,
+      "blockstun": 14,
+      "hitstop": 8,
+      "push": 1920,
+      "hitbox": [
+        13,
+        -76,
+        138,
+        84
+      ],
+      "cancel_window": [
+        0,
+        0
+      ],
+      "cancels": [],
+      "level": "overhead",
+      "kind": "strike",
+      "travel": 0,
+      "cost": 0,
+      "name": "空中·滑步截胫",
+      "stance": "air",
+      "landing": 5,
+      "ground_only": false
+    },
+    "air_d": {
+      "startup": 9,
+      "active": 4,
+      "recovery": 28,
+      "damage": 91,
+      "hitstun": 24,
+      "blockstun": 18,
+      "hitstop": 11,
+      "push": 1920,
+      "hitbox": [
+        16,
+        -99,
+        150,
+        114
+      ],
+      "cancel_window": [
+        0,
+        0
+      ],
+      "cancels": [],
+      "level": "overhead",
+      "kind": "strike",
+      "travel": 0,
+      "cost": 0,
+      "name": "空中·高线鞭踢",
+      "stance": "air",
+      "landing": 9,
+      "ground_only": false
     }
   },
   "climax_name": "银镜封印",
@@ -578,5 +779,7 @@
     "镜子不会骗人：菠萝绝不该出现在披萨上。",
     "请记住，意面要整根下锅，格斗也是。"
   ],
-  "ending": "BIANCA 优雅欠身致意，随后在赛后晚宴上亲手没收了厨房里所有的菠萝罐头。"
+  "ending": "BIANCA 优雅欠身致意，随后在赛后晚宴上亲手没收了厨房里所有的菠萝罐头。",
+  "back_speed": 346,
+  "jump_speed": 476
 }

@@ -7,12 +7,12 @@
   "strength": "高跳飞扑与剪腿翻摔",
   "weakness": "血量偏低，落空易受罚",
   "health": 930,
-  "speed": 358,
-  "jump": -1185,
-  "width": 37,
-  "height": 88,
-  "throw_range": 59,
-  "ai_distance": 5400,
+  "speed": 483,
+  "jump": -1683,
+  "width": 61,
+  "height": 167,
+  "throw_range": 88,
+  "ai_distance": 8640,
   "ai_profile": "rush",
   "moves": {
     "a": {
@@ -20,22 +20,26 @@
       "active": 3,
       "recovery": 10,
       "damage": 31,
-      "hitstun": 23,
-      "blockstun": 11,
+      "hitstun": 16,
+      "blockstun": 12,
       "hitstop": 8,
-      "push": 1200,
+      "push": 1920,
       "hitbox": [
-        9,
-        -78,
-        50,
-        55
+        14,
+        -148,
+        80,
+        104
       ],
       "cancel_window": [
         5,
-        14
+        15
       ],
       "cancels": [
         "b",
+        "crouch_b",
+        "c",
+        "crouch_c",
+        "crouch_d",
         "special",
         "special_alt",
         "special_3",
@@ -53,28 +57,31 @@
       "active": 4,
       "recovery": 14,
       "damage": 45,
-      "hitstun": 23,
-      "blockstun": 11,
+      "hitstun": 21,
+      "blockstun": 17,
       "hitstop": 8,
-      "push": 1200,
+      "push": 1920,
       "hitbox": [
-        9,
-        -34,
-        64,
-        30
+        14,
+        -65,
+        102,
+        57
       ],
       "cancel_window": [
         7,
-        17
+        18
       ],
       "cancels": [
+        "c",
+        "crouch_c",
+        "crouch_d",
         "special",
         "special_alt",
         "special_3",
         "super",
         "climax"
       ],
-      "level": "low",
+      "level": "mid",
       "kind": "strike",
       "travel": 0,
       "cost": 0,
@@ -85,19 +92,19 @@
       "active": 4,
       "recovery": 21,
       "damage": 74,
-      "hitstun": 23,
-      "blockstun": 11,
-      "hitstop": 8,
-      "push": 1200,
+      "hitstun": 28,
+      "blockstun": 19,
+      "hitstop": 11,
+      "push": 1920,
       "hitbox": [
-        9,
-        -78,
-        72,
-        55
+        14,
+        -148,
+        115,
+        104
       ],
       "cancel_window": [
         10,
-        20
+        23
       ],
       "cancels": [
         "special",
@@ -117,15 +124,15 @@
       "active": 5,
       "recovery": 24,
       "damage": 86,
-      "hitstun": 23,
-      "blockstun": 11,
-      "hitstop": 8,
-      "push": 1200,
+      "hitstun": 30,
+      "blockstun": 23,
+      "hitstop": 11,
+      "push": 1920,
       "hitbox": [
-        9,
-        -95,
-        74,
-        62
+        14,
+        -180,
+        118,
+        118
       ],
       "cancel_window": [
         0,
@@ -143,22 +150,26 @@
       "active": 3,
       "recovery": 10,
       "damage": 26,
-      "hitstun": 23,
-      "blockstun": 11,
+      "hitstun": 16,
+      "blockstun": 12,
       "hitstop": 8,
-      "push": 1200,
+      "push": 1920,
       "hitbox": [
-        8,
-        -52,
-        53,
-        29
+        13,
+        -99,
+        85,
+        55
       ],
       "cancel_window": [
         5,
-        14
+        15
       ],
       "cancels": [
         "b",
+        "crouch_b",
+        "c",
+        "crouch_c",
+        "crouch_d",
         "special",
         "special_alt",
         "special_3",
@@ -178,21 +189,23 @@
       "active": 4,
       "recovery": 14,
       "damage": 41,
-      "hitstun": 23,
-      "blockstun": 11,
+      "hitstun": 21,
+      "blockstun": 17,
       "hitstop": 8,
-      "push": 1200,
+      "push": 1920,
       "hitbox": [
-        10,
-        -28,
-        68,
-        24
+        16,
+        -53,
+        109,
+        46
       ],
       "cancel_window": [
         7,
-        17
+        18
       ],
       "cancels": [
+        "c",
+        "crouch_c",
         "crouch_d",
         "special",
         "special_alt",
@@ -213,19 +226,19 @@
       "active": 4,
       "recovery": 25,
       "damage": 66,
-      "hitstun": 23,
-      "blockstun": 11,
-      "hitstop": 8,
-      "push": 1200,
+      "hitstun": 32,
+      "blockstun": 23,
+      "hitstop": 11,
+      "push": 1920,
       "hitbox": [
-        12,
-        -39,
-        77,
-        27
+        19,
+        -74,
+        123,
+        51
       ],
       "cancel_window": [
         12,
-        22
+        25
       ],
       "cancels": [
         "special",
@@ -234,7 +247,7 @@
         "super",
         "climax"
       ],
-      "level": "low",
+      "level": "mid",
       "kind": "strike",
       "travel": 0,
       "cost": 0,
@@ -247,27 +260,21 @@
       "active": 4,
       "recovery": 26,
       "damage": 80,
-      "hitstun": 23,
-      "blockstun": 11,
-      "hitstop": 8,
-      "push": 1200,
+      "hitstun": 31,
+      "blockstun": 17,
+      "hitstop": 11,
+      "push": 1920,
       "hitbox": [
-        12,
-        -30,
-        84,
-        26
+        19,
+        -57,
+        134,
+        49
       ],
       "cancel_window": [
-        11,
-        20
+        0,
+        0
       ],
-      "cancels": [
-        "special",
-        "special_alt",
-        "special_3",
-        "super",
-        "climax"
-      ],
+      "cancels": [],
       "level": "low",
       "kind": "strike",
       "travel": 0,
@@ -275,22 +282,22 @@
       "name": "扫堂重腿",
       "stance": "crouch",
       "ground_only": true,
-      "knockdown": 26
+      "knockdown": 40
     },
     "air_a": {
       "startup": 4,
       "active": 3,
       "recovery": 10,
       "damage": 31,
-      "hitstun": 23,
-      "blockstun": 11,
+      "hitstun": 18,
+      "blockstun": 14,
       "hitstop": 8,
-      "push": 1200,
+      "push": 1920,
       "hitbox": [
-        8,
-        -63,
-        54,
-        64
+        13,
+        -120,
+        86,
+        122
       ],
       "cancel_window": [
         0,
@@ -310,15 +317,15 @@
       "active": 4,
       "recovery": 21,
       "damage": 74,
-      "hitstun": 23,
-      "blockstun": 11,
-      "hitstop": 8,
-      "push": 1200,
+      "hitstun": 24,
+      "blockstun": 18,
+      "hitstop": 11,
+      "push": 1920,
       "hitbox": [
-        12,
-        -48,
-        77,
-        81
+        19,
+        -91,
+        123,
+        154
       ],
       "cancel_window": [
         0,
@@ -338,15 +345,15 @@
       "active": 6,
       "recovery": 25,
       "damage": 112,
-      "hitstun": 23,
-      "blockstun": 11,
-      "hitstop": 8,
-      "push": 1200,
+      "hitstun": 32,
+      "blockstun": 12,
+      "hitstop": 11,
+      "push": 1920,
       "hitbox": [
-        14,
-        -96,
-        82,
-        68
+        22,
+        -182,
+        131,
+        129
       ],
       "cancel_window": [
         11,
@@ -358,11 +365,11 @@
       ],
       "level": "overhead",
       "kind": "strike",
-      "travel": 270,
+      "travel": 432,
       "cost": 0,
       "name": "流星飞扑",
       "ground_only": true,
-      "self_lift": 460,
+      "self_lift": 621,
       "vfx": "star_dive"
     },
     "special_alt": {
@@ -373,12 +380,12 @@
       "hitstun": 23,
       "blockstun": 11,
       "hitstop": 8,
-      "push": 1200,
+      "push": 1920,
       "hitbox": [
         0,
-        -80,
-        70,
-        80
+        -152,
+        112,
+        152
       ],
       "cancel_window": [
         0,
@@ -393,74 +400,178 @@
       "ground_only": true
     },
     "super": {
-      "startup": 9,
-      "active": 6,
-      "recovery": 30,
-      "damage": 116,
-      "hitstun": 31,
-      "blockstun": 11,
-      "hitstop": 13,
-      "push": 1200,
-      "hitbox": [
-        14,
-        -104,
-        112,
-        74
-      ],
-      "cancel_window": [
-        0,
-        0
-      ],
-      "cancels": [],
-      "level": "overhead",
-      "kind": "command_throw",
-      "travel": 290,
-      "cost": 1000,
       "name": "辣椒流星雨",
-      "ground_only": true,
-      "self_lift": 420,
-      "vfx": "star_dive"
-    },
-    "climax": {
-      "startup": 9,
-      "active": 7,
-      "recovery": 30,
-      "damage": 82,
-      "hitstun": 34,
-      "blockstun": 14,
-      "hitstop": 10,
-      "push": 280,
-      "hitbox": [
-        12,
-        -94,
-        124,
-        68
-      ],
-      "cancel_window": [
-        0,
-        0
-      ],
-      "cancels": [],
+      "vfx": "star_dive",
+      "cost": 1000,
       "level": "mid",
       "kind": "strike",
-      "travel": 300,
-      "cost": 2000,
-      "name": "蒙面巨星坠",
-      "flurry_repeats": 5,
-      "lock_close": true,
       "ground_only": true,
+      "cancels": [],
+      "cancel_window": [
+        0,
+        0
+      ],
+      "push": 1600,
+      "no_meter_gain": true,
+      "startup": 4,
+      "active": 22,
+      "recovery": 34,
+      "invuln": [
+        1,
+        12
+      ],
+      "self_lift": 1150,
+      "hitbox": [
+        10,
+        -240,
+        120,
+        240
+      ],
+      "hitstop": 4,
+      "final_hitstop": 16,
+      "launch": 1250,
+      "hits": [
+        [
+          1,
+          50
+        ],
+        [
+          5,
+          50
+        ],
+        [
+          9,
+          50
+        ],
+        [
+          14,
+          50
+        ],
+        [
+          19,
+          60
+        ]
+      ],
+      "damage": 50,
+      "hit_stun": [
+        12,
+        12,
+        13,
+        13
+      ],
+      "block_stun": [
+        10,
+        10,
+        11,
+        11
+      ],
+      "hitstun": 39,
+      "blockstun": 7,
+      "multi_push": 120
+    },
+    "climax": {
+      "name": "蒙面巨星坠",
       "vfx": "star_dive",
-      "self_lift": 440,
-      "knockdown": 36
+      "cost": 2000,
+      "level": "mid",
+      "kind": "strike",
+      "ground_only": true,
+      "cancels": [],
+      "cancel_window": [
+        0,
+        0
+      ],
+      "no_meter_gain": true,
+      "startup": 10,
+      "active": 6,
+      "recovery": 40,
+      "invuln": [
+        1,
+        10
+      ],
+      "damage": 60,
+      "push": 900,
+      "hitbox": [
+        10,
+        -180,
+        150,
+        170
+      ],
+      "hitstop": 12,
+      "cinematic": {
+        "stages": [
+          {
+            "frames": 12,
+            "damage": 60,
+            "atk_frame": 2,
+            "atk_dx": 0,
+            "atk_dy": 0,
+            "vic_dx": 70,
+            "vic_dy": -150,
+            "vic_rot": 120,
+            "vic_pose": "hit",
+            "hitstop": 4,
+            "shake": 9,
+            "vfx": "star_dive"
+          },
+          {
+            "frames": 14,
+            "damage": 80,
+            "atk_frame": 4,
+            "atk_dx": 0,
+            "atk_dy": 0,
+            "vic_dx": 110,
+            "vic_dy": -10,
+            "vic_rot": 180,
+            "vic_pose": "hit",
+            "hitstop": 6,
+            "shake": 14,
+            "vfx": "star_dive"
+          },
+          {
+            "frames": 12,
+            "damage": 60,
+            "atk_frame": 5,
+            "atk_dx": 0,
+            "atk_dy": 0,
+            "vic_dx": 60,
+            "vic_dy": -190,
+            "vic_rot": 300,
+            "vic_pose": "hit",
+            "hitstop": 4,
+            "shake": 9,
+            "vfx": "star_dive"
+          },
+          {
+            "frames": 18,
+            "damage": 140,
+            "atk_frame": 7,
+            "atk_dx": 0,
+            "atk_dy": 0,
+            "vic_dx": 140,
+            "vic_dy": -8,
+            "vic_rot": 190,
+            "vic_pose": "hit",
+            "hitstop": 10,
+            "shake": 18,
+            "vfx": "star_dive"
+          }
+        ],
+        "end_dx": 210,
+        "end_swap": false,
+        "knockdown": 40
+      },
+      "hitstun": 47,
+      "blockstun": 11
     },
     "throw": {
       "name": "骑肩连锤",
       "kind": "throw",
       "level": "throw",
       "ground_only": true,
-      "startup": 3,
+      "startup": 5,
       "active": 2,
-      "recovery": 27,
+      "recovery": 28,
       "damage": 0,
       "hitstun": 32,
       "blockstun": 0,
@@ -480,7 +591,7 @@
             "damage": 24,
             "atk_frame": 1,
             "atk_dx": 0,
-            "atk_dy": -92,
+            "atk_dy": -175,
             "vic_dx": 0,
             "vic_dy": 0,
             "vic_rot": 0,
@@ -494,7 +605,7 @@
             "damage": 24,
             "atk_frame": 3,
             "atk_dx": 0,
-            "atk_dy": -96,
+            "atk_dy": -182,
             "vic_dx": 0,
             "vic_dy": 0,
             "vic_rot": 0,
@@ -508,7 +619,7 @@
             "damage": 24,
             "atk_frame": 5,
             "atk_dx": 0,
-            "atk_dy": -96,
+            "atk_dy": -182,
             "vic_dx": 0,
             "vic_dy": 0,
             "vic_rot": 0,
@@ -522,7 +633,7 @@
             "damage": 26,
             "atk_frame": 6,
             "atk_dx": 0,
-            "atk_dy": -98,
+            "atk_dy": -186,
             "vic_dx": 0,
             "vic_dy": 0,
             "vic_rot": 0,
@@ -536,9 +647,9 @@
             "damage": 32,
             "atk_frame": 7,
             "atk_dx": 0,
-            "atk_dy": -40,
-            "vic_dx": 58,
-            "vic_dy": -20,
+            "atk_dy": -76,
+            "vic_dx": 93,
+            "vic_dy": -38,
             "vic_rot": 28,
             "vic_pose": "hit",
             "hitstop": 7,
@@ -546,15 +657,15 @@
             "vfx": "star_dive"
           }
         ],
-        "end_dx": 115,
+        "end_dx": 184,
         "end_swap": false,
         "knockdown": 38
       },
       "hitbox": [
         0,
-        -80,
-        59,
-        80
+        -152,
+        94,
+        152
       ]
     },
     "special_3": {
@@ -562,15 +673,15 @@
       "active": 8,
       "recovery": 23,
       "damage": 112,
-      "hitstun": 23,
-      "blockstun": 11,
-      "hitstop": 8,
-      "push": 1200,
+      "hitstun": 32,
+      "blockstun": 22,
+      "hitstop": 11,
+      "push": 1920,
       "hitbox": [
-        14,
-        -84,
-        92,
-        58
+        22,
+        -160,
+        147,
+        110
       ],
       "cancel_window": [
         10,
@@ -582,13 +693,71 @@
       ],
       "level": "mid",
       "kind": "strike",
-      "travel": 410,
+      "travel": 656,
       "cost": 0,
       "name": "绳边旋踢",
       "spin": true,
       "knockdown": 24,
       "ground_only": true,
       "vfx": "star_dive"
+    },
+    "air_b": {
+      "startup": 6,
+      "active": 4,
+      "recovery": 14,
+      "damage": 45,
+      "hitstun": 18,
+      "blockstun": 14,
+      "hitstop": 8,
+      "push": 1920,
+      "hitbox": [
+        13,
+        -76,
+        109,
+        84
+      ],
+      "cancel_window": [
+        0,
+        0
+      ],
+      "cancels": [],
+      "level": "overhead",
+      "kind": "strike",
+      "travel": 0,
+      "cost": 0,
+      "name": "空中·滑步低踢",
+      "stance": "air",
+      "landing": 5,
+      "ground_only": false
+    },
+    "air_d": {
+      "startup": 7,
+      "active": 5,
+      "recovery": 24,
+      "damage": 86,
+      "hitstun": 24,
+      "blockstun": 18,
+      "hitstop": 11,
+      "push": 1920,
+      "hitbox": [
+        16,
+        -99,
+        128,
+        114
+      ],
+      "cancel_window": [
+        0,
+        0
+      ],
+      "cancels": [],
+      "level": "overhead",
+      "kind": "strike",
+      "travel": 0,
+      "cost": 0,
+      "name": "空中·腾空落踵踢",
+      "stance": "air",
+      "landing": 9,
+      "ground_only": false
     }
   },
   "climax_name": "蒙面巨星坠",
@@ -599,5 +768,7 @@
     "辣椒之力！面具绝不摘，塔可双倍辣！",
     "别低头看，我正在你头顶上锤你呢！"
   ],
-  "ending": "MATEO 站在擂台绳顶狂秀双二头肌，顺手给全场观众派发了一人一瓶特辣魔鬼辣椒酱。"
+  "ending": "MATEO 站在擂台绳顶狂秀双二头肌，顺手给全场观众派发了一人一瓶特辣魔鬼辣椒酱。",
+  "back_speed": 386,
+  "jump_speed": 531
 }

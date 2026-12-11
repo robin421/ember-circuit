@@ -7,6 +7,8 @@ static func sample(f: Dictionary, raw: Dictionary, tick: int) -> void:
 	var pressed := buttons & ~int(f.previous_buttons)
 	var prev_relative: int = int(f.input.get("x", 0)) * int(f.facing)
 	f.pressed = pressed
+	# Presses that land during hitstop still count for tech / quick rise on the next live tick.
+	f.press_buffer = int(f.get("press_buffer", 0)) | pressed
 	f.jump_pressed = y < 0 and int(f.input.get("y", 0)) >= 0
 	f.previous_buttons = buttons
 	var relative := x * int(f.facing)
@@ -16,7 +18,7 @@ static func sample(f: Dictionary, raw: Dictionary, tick: int) -> void:
 		f.history.pop_front()
 	if pressed != 0:
 		var move := ""
-		if buttons & 3 == 3:
+		if _chord(f, pressed, tick):
 			move = "evade"
 		elif pressed & 8 and motion(f.history, [2,3,6,2,3,6], 34, tick):
 			move = "climax"
@@ -33,9 +35,27 @@ static func sample(f: Dictionary, raw: Dictionary, tick: int) -> void:
 		f.command = {"move":move,"expires":tick+8}
 		if move == "evade":
 			f.command.x = x
+		var ticks: Array = f.get("press_ticks", [-99, -99, -99, -99])
+		for bit in range(4):
+			if pressed & (1 << bit):
+				ticks[bit] = tick
+		f.press_ticks = ticks
 	elif y == 0 and relative == -1 and prev_relative != -1 and backdash_motion(f.history, tick):
 		f.command = {"move": "backdash", "expires": tick + 6}
 	f.input = {"x":x,"y":y,"buttons":buttons}
+
+# Roll = LP + LK pressed together or within CHORD_WINDOW ticks; holding one and pressing the other later is two normals.
+const CHORD_WINDOW = 3
+
+static func _chord(f: Dictionary, pressed: int, tick: int) -> bool:
+	if pressed & 3 == 3:
+		return true
+	var ticks: Array = f.get("press_ticks", [-99, -99, -99, -99])
+	if pressed & 1 and tick - int(ticks[1]) <= CHORD_WINDOW:
+		return true
+	if pressed & 2 and tick - int(ticks[0]) <= CHORD_WINDOW:
+		return true
+	return false
 
 static func motion(history: Array, sequence: Array, max_age: int = 26, tick: int = -1) -> bool:
 	var compressed: Array = []

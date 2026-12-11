@@ -83,7 +83,7 @@ BANNED = [
     # Legacy romanized ids
     *[rf"\b{re.escape(old)}\b" for old in IDENTIFIER_RENAMES],
     *[re.escape(old) for old in AUDIO_RENAMES],
-    r"KOF_POSE", r"kof-",
+    r"KOF_POSE", r"kof-", r"_kof_", r"yaotome", r"orochinagi", r"tatsumaki", r"genei", r"raijin",
 ]
 
 # Files deleted later in the v2 overhaul (legacy sprite baker); never add to this list.

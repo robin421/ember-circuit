@@ -46,7 +46,7 @@ func setup(game_host) -> void:
 func refresh() -> void:
 	var key := "%s/%d/%d/%d/%d/%d/%s/%s/%s/%s/%s/%s/%s/%s/%s/%d/%s/%d/%d/%s" % [
 		host.screen, host.menu_choice, host.selection, host.opponent_selection, host.selecting_player,
-		host.difficulty, host.paused, host.show_moves, host.show_bio, host.remapping, host.game.state.over, host.remap_index, host.dummy_mode,
+		host.difficulty, host.paused, host.show_moves, host.show_bio, host.remapping, host.match_over(), host.remap_index, host.dummy_mode,
 		host.game.state.fighters[0].id, host.game.state.fighters[1].id,
 		host.arcade_stage, host.arcade_cleared, host.session_wins[0], host.session_wins[1],
 		host.boss_unlocked,
@@ -117,6 +117,11 @@ func refresh() -> void:
 				slot.energy_hint.text = "能量 %d%%" % (meter / 10)
 				slot.energy_hint.add_theme_color_override("font_color", MUTED)
 			slot.combo.text = "%d 连击!" % fighter.combo if fighter.combo > 1 else ""
+			if host.flow != null:
+				var won: int = int(host.round_wins()[index])
+				slot.pips.text = "胜 " + "●".repeat(won) + "○".repeat(maxi(0, 2 - won))
+			else:
+				slot.pips.text = ""
 	queue_redraw()
 
 func _style(color: Color, border: Color = Color.TRANSPARENT, radius: int = 9, border_width: int = 1) -> StyleBoxFlat:
@@ -349,7 +354,8 @@ func _fight() -> void:
 			cells.append(_bar(Rect2(bar_origin + visual_slot * 107, meter_y + 8, 102, 16), cell_tint, reverse, 4))
 		var energy_hint := _label("", Rect2(x + 6, meter_y - 20, 377, 18), 12, MUTED, HORIZONTAL_ALIGNMENT_RIGHT if reverse else HORIZONTAL_ALIGNMENT_LEFT)
 		var combo := _label("", Rect2(x + 12, 79, 364, 34), 23, GOLD, HORIZONTAL_ALIGNMENT_RIGHT if reverse else HORIZONTAL_ALIGNMENT_LEFT)
-		fighters.append({"health": health, "cells": cells, "stock": stock_lbl, "energy_hint": energy_hint, "combo": combo})
+		var pips := _label("", Rect2(x + 61, 62, 315, 14), 12, GOLD, HORIZONTAL_ALIGNMENT_LEFT if reverse else HORIZONTAL_ALIGNMENT_RIGHT)
+		fighters.append({"health": health, "cells": cells, "stock": stock_lbl, "energy_hint": energy_hint, "combo": combo, "pips": pips})
 
 	if host.screen == "tutorial":
 		_panel(Rect2(141, 91, 678, 110), Color("0b141def"), Color("46606b"))
@@ -365,7 +371,7 @@ func _fight() -> void:
 		_panel(Rect2(236, 128, 488, 134), Color("0b141df0"), AMBER)
 		_label("已暂停", Rect2(252, 144, 456, 44), 31, WHITE, HORIZONTAL_ALIGNMENT_CENTER)
 		_label("Esc 继续    R 重赛    C 重新选角    Q 主菜单    F4 出招表", Rect2(246, 204, 468, 28), 14, AMBER, HORIZONTAL_ALIGNMENT_CENTER)
-	elif host.game.state.over:
+	elif host.match_over():
 		_result_panel()
 	elif host.mode == 2:
 		lab_panel = _panel(Rect2(150, 78, 660, 46), Color("0b141db8"), Color("314753"), 7)
@@ -387,9 +393,9 @@ func _result_panel() -> void:
 		_label(String(p1_def.get("ending", "")), Rect2(184, 228, 592, 72), 16, WHITE, HORIZONTAL_ALIGNMENT_LEFT, true)
 		_label("Enter 返回主菜单    C 重新选角（去试玩烬王！）    R 重新挑战", Rect2(156, 324, 648, 30), 15, AMBER, HORIZONTAL_ALIGNMENT_CENTER)
 		return
-	var show_review: bool = not host.loss_summary.is_empty() and ((host.mode == 0 and host.game.state.winner == 1) or (host.mode == 1 and host.game.state.winner in [0, 1]))
+	var show_review: bool = not host.loss_summary.is_empty() and ((host.mode == 0 and host.match_winner() == 1) or (host.mode == 1 and host.match_winner() in [0, 1]))
 	if show_review:
-		var win_i: int = int(host.game.state.winner)
+		var win_i: int = host.match_winner()
 		var win_def: Dictionary = host.game.data[win_i]
 		var st: Dictionary = host.loss_summary.stats
 		var tips: Array = host.loss_summary.tips
@@ -409,12 +415,12 @@ func _result_panel() -> void:
 		_label("Enter / R 再战    C 重新选角    Q 主菜单", Rect2(148, 392, 664, 28), 15, AMBER, HORIZONTAL_ALIGNMENT_CENTER)
 		return
 	_panel(Rect2(186, 114, 588, 174), Color("0b141df0"), AMBER, 10, 2)
-	var heading := "平局" if host.game.state.winner < 0 else "%dP 获胜" % (host.game.state.winner + 1)
+	var heading := "平局" if host.match_winner() < 0 else "%dP 获胜" % (host.match_winner() + 1)
 	_label(heading, Rect2(204, 126, 552, 42), 30, GOLD, HORIZONTAL_ALIGNMENT_CENTER)
 	if not String(host.win_quote_text).is_empty():
 		_label("「%s」" % host.win_quote_text, Rect2(204, 174, 552, 30), 15, CYAN, HORIZONTAL_ALIGNMENT_CENTER)
 	var action := "Enter / R 再战    C 重新选角    Q 主菜单"
-	if host.mode == 0 and host.game.state.winner == 0:
+	if host.mode == 0 and host.match_winner() == 0:
 		action = "Enter 下一位挑战者    C 重新选角    R 重赛"
 	_label(action, Rect2(204, 242, 552, 28), 15, AMBER, HORIZONTAL_ALIGNMENT_CENTER)
 

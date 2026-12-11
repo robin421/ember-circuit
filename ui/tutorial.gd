@@ -28,13 +28,13 @@ func restart(reset_task: bool = true):
 	light_connected = false
 	failed = false
 	under_throw = false
-	var spawn := [397, 449]
+	var spawn := [507, 590]
 	if lesson == 0 or target() == "fight":
-		spawn = [350, 610]
+		spawn = [432, 848]
 	if lesson == 3 or lesson == 4:
-		spawn = [374, 469]
+		spawn = [470, 622]
 	if lesson == 5:
-		spawn = [68, 120]
+		spawn = [560, 680]
 	moved_from = spawn[0] * 100
 	return Combat.new(["cinder", "atlas" if lesson == 5 else "vale"], {"training":target() != "fight", "spawn":spawn, "refill_meter":lesson != 4})
 
@@ -59,14 +59,18 @@ func opponent(state: Dictionary, definitions: Array) -> Dictionary:
 	var foe: Dictionary = state.fighters[1]
 	if foe.state in ["attack", "hit", "block", "down", "thrown"]:
 		return NEUTRAL
-	if absi(int(foe.x - state.fighters[0].x)) > 5200:
+	if absi(int(foe.x - state.fighters[0].x)) > 8300:
 		return {"x":foe.facing,"y":0,"buttons":0}
 	var rhythm := int(state.tick) - task_started
 	if rhythm % 74 != 32:
 		return NEUTRAL
 	if target() == "tech":
 		return {"x":foe.facing,"y":0,"buttons":4}
-	return {"x":0,"y":0,"buttons":8 if lesson == 5 else (2 if target() == "low" else 1)}
+	if target() == "low":
+		return {"x":0,"y":1,"buttons":2}
+	if lesson == 5:
+		return {"x":0,"y":1,"buttons":8}
+	return {"x":0,"y":0,"buttons":1}
 
 func observe(state: Dictionary, events: Array) -> void:
 	if passed() or done():
@@ -151,20 +155,20 @@ func prompt(controls, facing: int) -> Array:
 		"crouch": return ["落地后按 %s 蹲下" % down, "按住下方向即可蹲下。"]
 		"a": return ["靠近对手，按 %s 轻拳" % light, "轻拳起手快，进入近身距离才能命中。"]
 		"c": return ["松开方向键，按 %s 重拳" % heavy, "同时按前方向会变成近身投。"]
-		"b": return ["按 %s 轻腿，命中低段" % low_hand, "轻腿踢向低段，站防挡不住。"]
-		"d": return ["按 %s 重腿，命中上段" % high_hand, "重腿高抬下劈（上段），蹲防挡不住，出招更慢但威力大。"]
+		"b": return ["按 %s 轻腿" % low_hand, "轻腿出脚快、距离长；蹲下再按才是打低段的扫腿。"]
+		"d": return ["按 %s 重腿，命中中段" % high_hand, "重腿高抬下劈，蹲防挡不住，出招更慢但威力大。"]
 		"mid": return ["按住 %s（后方向）站防" % back, "等对手出拳，按住背离对手的方向。"]
 		"low": return ["按住 %s＋%s 蹲防" % [down, back], "等对手扫腿，继续按住两个方向。"]
 		"special": return [motion + " ＋ " + light + "  升炉碎石扣", directions + "同时按 " + light + "。"]
 		"special_alt": return [motion + " ＋ " + heavy + "  贴地熔岩冲", directions + "这次按 " + heavy + "。"]
 		"super": return [motion + "  " + motion + " ＋ " + heavy, "快速做两次下前方向，最后按重拳。超必杀消耗一格能量。"]
-		"block": return ["按住 %s，挡住重拳" % back, "重拳从头顶砸下，用站防挡住。"]
-		"punish": return ["靠近后按 %s 反击" % light, "对手还在收招时命中才算成功。等下一次重砸也可以。"]
+		"block": return ["按住 %s＋%s 蹲防，挡住扫腿" % [down, back], "扫腿打下段，必须蹲着防。"]
+		"punish": return ["防住后立刻按 %s 重拳反击" % heavy, "扫腿收招很长，对手还在收招时命中才算成功。"]
 		"confirm": return ["%s 轻拳 → %s ＋ %s" % [light,motion,light], "轻拳命中后立刻接升炉碎石扣，两招都命中才算通过。"]
 		"throw": return ["贴近对手，按 %s ＋ %s 投技" % [forward,heavy], "保持贴身，按前方向和重拳。"]
 		"tech": return ["现在按 %s 拆投！" % heavy, "被抓住后，重拳可以打断普通投。"] if under_throw else ["等对手抓住你，再按 %s" % heavy, "不要提前出重拳。看到拆投提示再按。"]
 		"crouch_a": return ["贴近后按 %s ＋ %s，命中蹲轻拳" % [down,light], "先按住下方向，再按轻拳。"]
-		"crouch_c": return ["按住 %s 再按 %s，命中蹲重拳" % [down,heavy], "蹲重拳打低段，站防挡不住。"]
+		"crouch_c": return ["按住 %s 再按 %s，命中蹲重拳" % [down,heavy], "蹲重拳出手低，适合接在蹲轻拳后面。"]
 		"air_a": return ["按 %s 跳起，再按 %s 命中跳轻拳" % [up,light], "靠近后轻点跳跃，在空中出拳。"]
 		"air_c": return ["按 %s 跳起，再按 %s 命中跳重拳" % [up,heavy], "跳重拳向下劈，落地后有一小段硬直。"]
 		"roll_cross": return ["按 %s ＋ %s 滚到对手背后" % [light,low_hand], "贴近并同时按轻拳和轻腿。不按方向默认朝对手翻滚。"]

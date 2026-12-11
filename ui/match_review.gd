@@ -27,7 +27,8 @@ func observe(state: Dictionary, events: Array) -> void:
 			stats[attacker].dmg_dealt = int(stats[attacker].dmg_dealt) + dmg
 			stats[attacker].hits = int(stats[attacker].hits) + 1
 			stats[target].dmg_taken = int(stats[target].dmg_taken) + dmg
-			var combo_now: int = int(state.fighters[target].combo)
+			# Hit events carry the combo count before knockdowns reset it.
+			var combo_now: int = int(event.get("combo", state.fighters[target].combo))
 			if combo_now > int(stats[attacker].max_combo):
 				stats[attacker].max_combo = combo_now
 			var lvl: String = String(event.get("level", "mid"))

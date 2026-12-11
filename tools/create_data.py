@@ -2,6 +2,7 @@
 import json
 import sys
 from pathlib import Path
+from frame_data import finalize, lint
 from roster_expansion import FIGHTERS, apply_signature_kit, boss_definition, definition
 from roster_lore import RIVAL_INTROS
 root=Path(__file__).resolve().parents[1]
@@ -64,6 +65,10 @@ styles = {
 }
 
 def save(ident, p):
+    p = finalize(p)
+    problems = lint(p)
+    if problems:
+        sys.exit("frame data lint failed:\n  " + "\n  ".join(problems))
     destination = root / "characters" / f"{ident}.json"
     if "--check" in sys.argv:
         if json.loads(destination.read_text()) != p:

@@ -246,21 +246,14 @@ def finish_throw(ident, reach):
 
 
 def apply_signature_kit(ident, profile_dict):
-    """Attach the scripted throw, third special, multi-hit super and 2-bar climax."""
+    """Attach the scripted throw, third special and the super / climax names."""
     climax_name, climax_vfx, climax_extra = CLIMAX[ident]
     moves = profile_dict["moves"]
 
-    sp = moves["super"]
-    sp.setdefault("vfx", climax_vfx)
-    if sp.get("kind", "strike") == "strike" and "wave" not in sp:
-        sp.update(flurry_repeats=4, lock_close=True, hitstun=32, hitstop=7, push=220, damage=62, knockdown=30)
-
-    moves["climax"] = move(
-        9, 7, 30, 82, [12, -94, 124, 68],
-        name=climax_name, hitstun=34, blockstun=14, hitstop=10, push=280, travel=300,
-        cost=2000, flurry_repeats=5, lock_close=True, ground_only=True, vfx=climax_vfx,
-        **climax_extra,
-    )
+    moves["super"].setdefault("vfx", climax_vfx)
+    # Frame data, multi-hit timing and the cinematic come from tools/supers.py in frame_data.finalize().
+    moves["climax"] = dict(name=climax_name, vfx=climax_vfx, cancels=[], cancel_window=[0, 0],
+                           startup=10, active=6, recovery=40, damage=60, hitbox=[12, -94, 124, 68], **climax_extra)
 
     moves["throw"] = finish_throw(ident, int(profile_dict["throw_range"]))
     sp3_data = dict(SIGNATURE_MOVES[ident]["special_3"])

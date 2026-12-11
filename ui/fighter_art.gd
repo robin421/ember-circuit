@@ -89,6 +89,8 @@ func combat_pose(fighter: Dictionary, moves: Dictionary, tick: int, landing_fram
 	var id: String = fighter.id
 	if landing_frame >= 0 and fighter.state in ["idle", "walk", "run"]:
 		return _pose(id, "land", clampi(landing_frame / 2, 0, 2))
+	if fighter.state == "land":
+		return _pose(id, "land", clampi(2 - int(fighter.action_timer) / 4, 0, 2))
 	match fighter.state:
 		"attack":
 			var move: Dictionary = moves[fighter.move]
@@ -129,17 +131,20 @@ func combat_pose(fighter: Dictionary, moves: Dictionary, tick: int, landing_fram
 		"hit":
 			var clip := "air_hit" if fighter.y < 0 else "hit"
 			return _pose(id, clip, 0 if fighter.stun > 12 else (1 if fighter.stun > 5 else 2))
+		"air_hit":
+			return _pose(id, "air_hit", 0 if fighter.vy < -300 else (1 if fighter.vy < 300 else 2))
 		"thrown":
 			if String(fighter.get("throw_mode", "")) == "script":
 				return _pose(id, "thrown", 1)
 			return _pose(id, "thrown", clampi((7 - int(fighter.action_timer)) / 2, 0, 2))
 		"throw_hold":
 			var hm: Dictionary = moves.get(String(fighter.move), {})
-			var sc: Dictionary = hm.get("throw_script", {})
+			var sc: Dictionary = hm.get("throw_script", hm.get("cinematic", {}))
 			var stages: Array = sc.get("stages", [])
 			var st_idx: int = clampi(int(fighter.get("throw_stage", 0)), 0, maxi(0, stages.size() - 1))
 			var af: int = int(stages[st_idx].get("atk_frame", st_idx)) if not stages.is_empty() else 0
-			return _pose(id, "sig_throw", clampi(af, 0, int(sheets[id].clips.sig_throw[1]) - 1))
+			var hold_clip := "climax" if String(fighter.move) == "climax" else "sig_throw"
+			return _pose(id, hold_clip, clampi(af, 0, int(sheets[id].clips[hold_clip][1]) - 1))
 		"backdash":
 			var bd_elapsed: int = Combat.BACKDASH_TICKS - int(fighter.action_timer)
 			var bd_count: int = int(sheets[id].clips.backdash[1])
@@ -147,7 +152,7 @@ func combat_pose(fighter: Dictionary, moves: Dictionary, tick: int, landing_fram
 		"down":
 			if fighter.action_timer <= 8:
 				return _pose(id, "rise", int(fighter.action_timer <= 4))
-			return _pose(id, "down", clampi((32 - int(fighter.action_timer)) / 2, 0, 3))
+			return _pose(id, "down", clampi((Combat.KNOCKDOWN_TICKS - int(fighter.action_timer)) / 3, 0, 3))
 		"evade":
 			var elapsed := Combat.ROLL_TICKS - int(fighter.action_timer)
 			var pose_count: int = sheets[id].clips.evade[1]
@@ -365,7 +370,7 @@ func draw_special(canvas: CanvasItem, fighter: Dictionary, move: Dictionary, _bo
 	var progress := clampf(float(mframe - startup) / maxf(1.0, float(active + 4)), 0.0, 1.0)
 
 	if vfx_type == "flame_wall":
-		_draw_orochinagi_wall(canvas, foot, box, facing, progress, fade, tick)
+		_draw_flame_wall(canvas, foot, box, facing, progress, fade, tick)
 		return
 	if vfx_type == "flame_wall_charge":
 		var palm_pt := foot + Vector2(22.0 * facing, -84.0)
@@ -378,24 +383,24 @@ func draw_special(canvas: CanvasItem, fighter: Dictionary, move: Dictionary, _bo
 		return
 
 	if vfx_type == "claw_dash":
-		_draw_yaotome_dash(canvas, foot, facing, fade, tick)
+		_draw_claw_dash(canvas, foot, facing, fade, tick)
 		return
 	if vfx_type == "claw_frenzy":
-		_draw_yaotome_slash(canvas, center, facing, progress, fade, tick)
+		_draw_claw_frenzy(canvas, center, facing, progress, fade, tick)
 		return
 	if vfx_type == "violet_pillar":
-		_draw_yaotome_pillar(canvas, Vector2(center.x, 420.0 + shake.y), facing, progress, fade, tick)
+		_draw_violet_pillar(canvas, Vector2(center.x, 420.0 + shake.y), facing, progress, fade, tick)
 		return
 
 	if vfx_type == "whirlwind_kick":
-		_draw_tatsumaki_vortex(canvas, foot, facing, colour, deep, bright, bloom, progress, fade, tick)
+		_draw_whirlwind_vortex(canvas, foot, facing, colour, deep, bright, bloom, progress, fade, tick)
 		return
 
 	if vfx_type == "flurry_kicks":
-		_draw_genei_kick(canvas, foot, box, facing, colour, deep, bright, bloom, fade, tick)
+		_draw_flurry_kicks(canvas, foot, box, facing, colour, deep, bright, bloom, fade, tick)
 		return
 
-	if _draw_kof_vfx(canvas, fighter, move, vfx_type, foot, box, center, near_x, far_x, facing, colour, deep, bright, bloom, progress, fade, tick, shake):
+	if _draw_signature_vfx(canvas, fighter, move, vfx_type, foot, box, center, near_x, far_x, facing, colour, deep, bright, bloom, progress, fade, tick, shake):
 		return
 
 	# 1. Spin / Tornado rings
@@ -487,7 +492,7 @@ func draw_special(canvas: CanvasItem, fighter: Dictionary, move: Dictionary, _bo
 	_draw_sparks(canvas, center, facing, colour, bright, 14 if is_climax else 8, tick, 82.0 * bloom, fade)
 	_draw_elemental_overlay(canvas, fighter.id, center, foot, facing, colour, bright, bloom, fade, tick)
 
-func _draw_orochinagi_wall(canvas: CanvasItem, foot: Vector2, box: Rect2, facing: int, progress: float, fade: float, tick: int) -> void:
+func _draw_flame_wall(canvas: CanvasItem, foot: Vector2, box: Rect2, facing: int, progress: float, fade: float, tick: int) -> void:
 	var reach := box.size.x * clampf(0.45 + progress * 0.85, 0.45, 1.15)
 	var base_x := foot.x + 12.0 * facing
 	var ground_y := 420.0 + (foot.y - 420.0) * 0.15
@@ -541,7 +546,7 @@ func _draw_orochinagi_wall(canvas: CanvasItem, foot: Vector2, box: Rect2, facing
 		]), Color("fff7cc", 0.88 * fade))
 	_draw_sparks(canvas, Vector2(base_x + reach * 0.62 * facing, ground_y - 98.0), facing, Color("ff5e18"), Color("fff8cc"), 20, tick, 145.0, fade)
 
-func _draw_yaotome_dash(canvas: CanvasItem, foot: Vector2, facing: int, fade: float, tick: int) -> void:
+func _draw_claw_dash(canvas: CanvasItem, foot: Vector2, facing: int, fade: float, tick: int) -> void:
 	var void_col := Color(0.05, 0.01, 0.11, 0.88 * fade)
 	var violet := Color("b42eff", 0.90 * fade)
 	var magenta := Color("ff48db", 0.95 * fade)
@@ -557,7 +562,7 @@ func _draw_yaotome_dash(canvas: CanvasItem, foot: Vector2, facing: int, fade: fl
 		Vector2(30.0 * facing, -26.0), magenta, 12.0)
 	_draw_sparks(canvas, body + Vector2(20.0 * facing, 0), -facing, Color("c43cff"), Color("ffb8ff"), 12, tick, 78.0, fade)
 
-func _draw_yaotome_slash(canvas: CanvasItem, center: Vector2, facing: int, progress: float, fade: float, tick: int) -> void:
+func _draw_claw_frenzy(canvas: CanvasItem, center: Vector2, facing: int, progress: float, fade: float, tick: int) -> void:
 	var void_col := Color(0.05, 0.01, 0.11, 0.90 * fade)
 	var violet := Color("b936ff", 0.92 * fade)
 	var magenta := Color("ff4ad8", 0.96 * fade)
@@ -581,7 +586,7 @@ func _draw_yaotome_slash(canvas: CanvasItem, center: Vector2, facing: int, progr
 	canvas.draw_arc(center, (44.0 + 36.0 * progress), 0.0, TAU, 26, magenta, 4.2)
 	_draw_sparks(canvas, center, facing, Color("d448ff"), Color("ffe8ff"), 18, tick, 108.0, fade)
 
-func _draw_yaotome_pillar(canvas: CanvasItem, ground_pt: Vector2, facing: int, progress: float, fade: float, tick: int) -> void:
+func _draw_violet_pillar(canvas: CanvasItem, ground_pt: Vector2, facing: int, progress: float, fade: float, tick: int) -> void:
 	var h := 335.0 * clampf(0.45 + progress * 0.72, 0.45, 1.05)
 	var w := 88.0 * (1.0 + (1.0 - fade) * 0.25)
 	# Expanding ground demonic shock rings
@@ -617,7 +622,7 @@ func _draw_yaotome_pillar(canvas: CanvasItem, ground_pt: Vector2, facing: int, p
 		_draw_lightning_bolt(canvas, Vector2(bx, ground_pt.y), Vector2(bx + (float(b_i % 2) * 2.0 - 1.0) * 32.0, ground_pt.y - h * 0.94), Color("c43cff"), Color("ffffff"), tick + b_i * 13, 18.0, fade)
 	_draw_sparks(canvas, ground_pt + Vector2(0, -h * 0.45), facing, Color("d448ff"), Color("ffe8ff"), 22, tick, 140.0, fade)
 
-func _draw_tatsumaki_vortex(canvas: CanvasItem, foot: Vector2, facing: int, colour: Color, deep: Color, bright: Color, bloom: float, progress: float, fade: float, tick: int) -> void:
+func _draw_whirlwind_vortex(canvas: CanvasItem, foot: Vector2, facing: int, colour: Color, deep: Color, bright: Color, bloom: float, progress: float, fade: float, tick: int) -> void:
 	var orbit := foot + Vector2(6.0 * facing, -88.0)
 	# 4 stacked tilted aerodynamic hurricane rings swirling around the spinning kick
 	for ring in range(4):
@@ -641,7 +646,7 @@ func _draw_tatsumaki_vortex(canvas: CanvasItem, foot: Vector2, facing: int, colo
 	canvas.draw_set_transform(Vector2.ZERO)
 	_draw_sparks(canvas, orbit, facing, colour, bright, 14, tick, 108.0, fade)
 
-func _draw_genei_kick(canvas: CanvasItem, foot: Vector2, box: Rect2, facing: int, colour: Color, deep: Color, bright: Color, bloom: float, fade: float, tick: int) -> void:
+func _draw_flurry_kicks(canvas: CanvasItem, foot: Vector2, box: Rect2, facing: int, colour: Color, deep: Color, bright: Color, bloom: float, fade: float, tick: int) -> void:
 	var hip := foot + Vector2(8.0 * facing, -84.0)
 	var reach := maxf(118.0, box.size.x * 1.05) * minf(1.22, bloom)
 	# 9 fanned high-speed Robert Garcia phantom kick shock cones
@@ -710,7 +715,7 @@ func _slash(canvas: CanvasItem, from: Vector2, to: Vector2, curve: Vector2, colo
 		var w := width * sin(t * PI) + 2.0
 		canvas.draw_line(path[index - 1], path[index], colour, w)
 
-func _draw_kof_vfx(canvas: CanvasItem, fighter: Dictionary, _move: Dictionary, vfx_type: String, foot: Vector2, box: Rect2, center: Vector2, near_x: float, far_x: float, facing: int, colour: Color, deep: Color, bright: Color, bloom: float, progress: float, fade: float, tick: int, shake: Vector2) -> bool:
+func _draw_signature_vfx(canvas: CanvasItem, fighter: Dictionary, _move: Dictionary, vfx_type: String, foot: Vector2, box: Rect2, center: Vector2, near_x: float, far_x: float, facing: int, colour: Color, deep: Color, bright: Color, bloom: float, progress: float, fade: float, tick: int, shake: Vector2) -> bool:
 	var ground_y := 420.0 + shake.y
 	match vfx_type:
 		"furnace_pillar":
@@ -943,7 +948,7 @@ func _draw_kof_vfx(canvas: CanvasItem, fighter: Dictionary, _move: Dictionary, v
 			return true
 		"sky_kicks":
 			# Kim Hou'ou Kyaku: blazing cyan-gold soaring Phoenix wings + fanned kick barrage!
-			_draw_genei_kick(canvas, foot, box, facing, Color("6ce0ff"), Color("184ea8"), Color("fff8c8"), bloom, fade, tick)
+			_draw_flurry_kicks(canvas, foot, box, facing, Color("6ce0ff"), Color("184ea8"), Color("fff8c8"), bloom, fade, tick)
 			var hub := foot + Vector2(0.0, -96.0)
 			for side_s: float in [-1.0, 1.0]:
 				var w_tip := hub + Vector2(side_s * 124.0, -92.0)
@@ -994,7 +999,7 @@ func _draw_kof_vfx(canvas: CanvasItem, fighter: Dictionary, _move: Dictionary, v
 				canvas.draw_circle(fp, 6.5 * fade, Color("fff8cc", 0.94 * fade))
 			return true
 		"flame_column":
-			_draw_orochinagi_wall(canvas, foot, box, facing, progress, fade, tick)
+			_draw_flame_wall(canvas, foot, box, facing, progress, fade, tick)
 			var hub := foot + Vector2(28.0 * facing, -96.0)
 			canvas.draw_arc(hub, 66.0 * bloom, 0.0, TAU, 28, Color("ffdc5c", 0.88 * fade), 5.0)
 			return true
@@ -1085,7 +1090,7 @@ func _draw_kof_vfx(canvas: CanvasItem, fighter: Dictionary, _move: Dictionary, v
 			return true
 		"rose_dance":
 			# King Illusion Dance: magenta-pink rose petal whirlwind + fanned savate kick slashes!
-			_draw_genei_kick(canvas, foot, box, facing, Color("ff66b2"), Color("8e1a58"), Color("fff0fa"), bloom, fade, tick)
+			_draw_flurry_kicks(canvas, foot, box, facing, Color("ff66b2"), Color("8e1a58"), Color("fff0fa"), bloom, fade, tick)
 			for p_i in range(14):
 				var ang := float(p_i) * TAU / 14.0 + float(tick) * 0.16
 				var rad := 48.0 + float((p_i * 23 + tick * 7) % 86)
@@ -1251,7 +1256,7 @@ func draw_wave(canvas: CanvasItem, wave: Dictionary, shake: Vector2, tick: int, 
 			canvas.draw_arc(center, 28.0, float(tick) * 0.3, float(tick) * 0.3 + PI * 1.4, 20, Color("70fff6", 0.92), 3.5)
 			_draw_lightning_bolt(canvas, center - Vector2(68.0 * facing, 0), center + Vector2(22.0 * facing, 0), Color("36f0ec"), Color("ffffff"), tick, 10.0, 0.95)
 			return
-		"raijin_bolt":
+		"volt_bolt":
 			canvas.draw_circle(center, 38.0 + pulse * 0.6, Color("3888ff", 0.46))
 			canvas.draw_circle(center, 22.0, Color("90d8ff", 0.90))
 			canvas.draw_circle(center, 11.0, Color("ffffff", 0.98))

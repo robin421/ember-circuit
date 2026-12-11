@@ -33,7 +33,7 @@ func _initialize() -> void:
 						require(JSON.stringify(g.snapshot()) == JSON.stringify(restored.snapshot()), "snapshot divergence " + first + " vs " + second)
 				for i in range(2):
 					var f: Dictionary = g.state.fighters[i]
-					require(f.x >= 5000 and f.x <= 91000, "boundary invariant")
+					require(f.x >= Combat.STAGE_LEFT and f.x <= Combat.STAGE_RIGHT, "boundary invariant")
 					require(f.hp >= 0 and f.hp <= g.data[i].health, "health invariant")
 					require(f.meter >= 0 and f.meter <= 3000, "meter invariant")
 					max_combo = maxi(max_combo, int(f.combo))

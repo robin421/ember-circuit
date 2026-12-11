@@ -3,6 +3,7 @@ extends SceneTree
 const Combat = preload("res://core/combat.gd")
 const Main = preload("res://scenes/main.tscn")
 const FighterArt = preload("res://ui/fighter_art.gd")
+const MatchFlow = preload("res://core/match_flow.gd")
 const ROSTER = Combat.ROSTER
 const FIRST_ACTIVE_POSE = {
 	"a": 2, "b": 2, "c": 2, "d": 2, "special": 3, "special_alt": 3, "special_3": 3,
@@ -206,12 +207,16 @@ func _check_selection() -> void:
 	for tick in range(6):
 		main._step_animation([neutral, neutral])
 	_require(main.landing_frames[0] == -1, "landing returns to normal poses")
+	main.flow.state.wins = [1, 0]
+	main.game.state.fighters[1].hp = 500
 	main.game.state.time = 1
 	main._physics_process(0.0)
 	var final_tick: int = main.game.state.tick
-	main._physics_process(0.0)
-	_require(main.game.state.over and main.round_animation == 1 and main.game.state.tick == final_tick,
-		"round result animation advances after the combat clock stops")
+	_require(main.game.state.over and main.round_animation == 1 and not main.match_over(), "time over ends the round; the match waits for the round-end phase")
+	for tick in range(MatchFlow.ROUND_END_TICKS + 2):
+		main._physics_process(0.0)
+	_require(main.match_over() and main.match_winner() == 0 and main.game.state.tick == final_tick and main.over_animation >= 1,
+		"best-of-three decided: the combat clock stays stopped and the result animation advances")
 	_press(main, KEY_C)
 	_require(main.screen == "select" and main.selecting_player == 0, "C key returns from round over to 20-fighter select")
 	main.free()

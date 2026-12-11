@@ -6,9 +6,14 @@
 | 角色数据 | `PYTHONDONTWRITEBYTECODE=1 python3 tools/create_data.py --check` | 退出码 0（21 份 JSON 与生成器一致） |
 | 原创性 | `PYTHONDONTWRITEBYTECODE=1 python3 tools/originality.py --check` | `ORIGINALITY_QA problems=0` |
 | Headless 全量 | `sh tools/test.sh` | 每组打印各自标记并以 `ALL_SUITES_OK` 结束；任何组非零退出、超时（默认 900 秒，`TEST_TIMEOUT` 可调）、`SCRIPT ERROR` 或缺少标记都会立即失败 |
-| 真窗口冒烟 | `sh tools/run.sh -- --smoke` | 打印 `TUTORIAL_WINDOW_OK`、`MENU_FLOW_OK`、`FOUR_ROSTER_FLOW_OK`、`REPLAY_FILE_OK inputs=240`、`WINDOW_SMOKE_OK tick=240`、`ROUND_ART_OK`、`SUPER_ART_OK`，截图写入 `builds/v7-*.png` |
+| 真窗口冒烟 | `sh tools/run.sh -- --smoke` | 打印 `TUTORIAL_WINDOW_OK`、`MENU_FLOW_OK`、`FOUR_ROSTER_FLOW_OK`、`REPLAY_FILE_OK inputs=240`、`WINDOW_SMOKE_OK tick=240`、`ROUND_ART_OK`、`SUPER_ART_OK`，截图写入 `builds/v8-*.png` |
 
-各组标记：`RESULT n/n passed`（test_combat）、`FIGHTER_ART_QA fighters=20 failures=0`、`WEAPON_TUTORIAL_QA failures=0`、`ROLL_STANCES_QA failures=0`、`STYLE_QA failures=0`、`BOSS_QA failures=0`、`ASSET_QA cues=N failures=0`、`ROSTER_QA matches=400 failures=0`。单组日志在 `builds/test-logs/`。
+各组标记：`RESULT n/n passed`（test_combat）、`FRAME_DATA_QA measured=N failures=0`、`MATCH_FLOW_QA failures=0`、`FIGHTER_ART_QA fighters=20 failures=0`、`WEAPON_TUTORIAL_QA failures=0`、`ROLL_STANCES_QA failures=0`、`STYLE_QA failures=0`、`BOSS_QA failures=0`、`ASSET_QA cues=N failures=0`、`ROSTER_QA matches=400 failures=0`。单组日志在 `builds/test-logs/`。
+
+## v2.0-dev M3 手感重做（2026-12-12）
+- `sh tools/test.sh` 全部通过：`RESULT 60/60`、`FRAME_DATA_QA measured=310 failures=0`、`MATCH_FLOW_QA failures=0`、`ROSTER_QA matches=400 failures=0 max_combo=13`。
+- 冒烟全部标记通过，截图改为 `builds/v8-*.png`；人工查看 `v8-fight-720.png`（镜头平移、雨在角色前）、`v8-climax-720.png`（满能奥义特写连段）。
+- AI 平衡基线（M4 处理）：400 场中 P1 胜 149、P2 胜 251，平均每回合 1130 tick；投技型角色胜率偏低（DAE 11%），牵制型偏高（NOX 92%）。
 
 ## v2.0-dev M2 原创化（2026-12-12）
 - 全部 126 个必杀 / 超必杀 / 奥义 / 投技名、21 份背景故事、6 组宿敌对白改为原创；内部特效 id 由 `tools/originality.py --migrate` 一次性改名。

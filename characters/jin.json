@@ -7,12 +7,12 @@
   "strength": "长腿拦截跳入",
   "weakness": "贴身起手偏慢",
   "health": 925,
-  "speed": 334,
-  "jump": -1170,
-  "width": 37,
-  "height": 88,
-  "throw_range": 59,
-  "ai_distance": 8200,
+  "speed": 451,
+  "jump": -1661,
+  "width": 61,
+  "height": 167,
+  "throw_range": 88,
+  "ai_distance": 13120,
   "ai_profile": "reach",
   "moves": {
     "a": {
@@ -20,21 +20,26 @@
       "active": 3,
       "recovery": 11,
       "damage": 29,
-      "hitstun": 23,
+      "hitstun": 15,
       "blockstun": 11,
       "hitstop": 8,
-      "push": 1200,
+      "push": 1920,
       "hitbox": [
-        9,
-        -78,
-        49,
-        55
+        14,
+        -148,
+        78,
+        104
       ],
       "cancel_window": [
         6,
-        15
+        16
       ],
       "cancels": [
+        "b",
+        "crouch_b",
+        "c",
+        "crouch_c",
+        "crouch_d",
         "special",
         "special_alt",
         "special_3",
@@ -52,28 +57,31 @@
       "active": 4,
       "recovery": 19,
       "damage": 42,
-      "hitstun": 23,
-      "blockstun": 11,
+      "hitstun": 24,
+      "blockstun": 20,
       "hitstop": 8,
-      "push": 1200,
+      "push": 1920,
       "hitbox": [
-        9,
-        -34,
-        83,
-        30
+        14,
+        -65,
+        133,
+        57
       ],
       "cancel_window": [
         8,
-        18
+        19
       ],
       "cancels": [
+        "c",
+        "crouch_c",
+        "crouch_d",
         "special",
         "special_alt",
         "special_3",
         "super",
         "climax"
       ],
-      "level": "low",
+      "level": "mid",
       "kind": "strike",
       "travel": 0,
       "cost": 0,
@@ -84,19 +92,19 @@
       "active": 4,
       "recovery": 25,
       "damage": 79,
-      "hitstun": 23,
-      "blockstun": 11,
-      "hitstop": 8,
-      "push": 1200,
+      "hitstun": 31,
+      "blockstun": 21,
+      "hitstop": 11,
+      "push": 1920,
       "hitbox": [
-        50,
-        -78,
-        109,
-        55
+        80,
+        -148,
+        174,
+        104
       ],
       "cancel_window": [
         11,
-        21
+        24
       ],
       "cancels": [
         "special",
@@ -116,15 +124,15 @@
       "active": 6,
       "recovery": 29,
       "damage": 87,
-      "hitstun": 23,
-      "blockstun": 11,
-      "hitstop": 8,
-      "push": 1200,
+      "hitstun": 36,
+      "blockstun": 29,
+      "hitstop": 11,
+      "push": 1920,
       "hitbox": [
-        9,
-        -95,
-        108,
-        62
+        14,
+        -180,
+        173,
+        118
       ],
       "cancel_window": [
         0,
@@ -142,21 +150,26 @@
       "active": 3,
       "recovery": 11,
       "damage": 24,
-      "hitstun": 23,
+      "hitstun": 15,
       "blockstun": 11,
       "hitstop": 8,
-      "push": 1200,
+      "push": 1920,
       "hitbox": [
-        8,
-        -52,
-        52,
-        29
+        13,
+        -99,
+        83,
+        55
       ],
       "cancel_window": [
         6,
-        15
+        16
       ],
       "cancels": [
+        "b",
+        "crouch_b",
+        "c",
+        "crouch_c",
+        "crouch_d",
         "special",
         "special_alt",
         "special_3",
@@ -176,21 +189,23 @@
       "active": 4,
       "recovery": 19,
       "damage": 38,
-      "hitstun": 23,
-      "blockstun": 11,
+      "hitstun": 24,
+      "blockstun": 20,
       "hitstop": 8,
-      "push": 1200,
+      "push": 1920,
       "hitbox": [
-        10,
-        -28,
-        87,
-        24
+        16,
+        -53,
+        139,
+        46
       ],
       "cancel_window": [
         8,
-        18
+        19
       ],
       "cancels": [
+        "c",
+        "crouch_c",
         "crouch_d",
         "special",
         "special_alt",
@@ -211,19 +226,19 @@
       "active": 4,
       "recovery": 29,
       "damage": 71,
-      "hitstun": 23,
-      "blockstun": 11,
-      "hitstop": 8,
-      "push": 1200,
+      "hitstun": 35,
+      "blockstun": 25,
+      "hitstop": 11,
+      "push": 1920,
       "hitbox": [
-        12,
-        -39,
-        114,
-        27
+        19,
+        -74,
+        182,
+        51
       ],
       "cancel_window": [
         13,
-        23
+        26
       ],
       "cancels": [
         "special",
@@ -232,7 +247,7 @@
         "super",
         "climax"
       ],
-      "level": "low",
+      "level": "mid",
       "kind": "strike",
       "travel": 0,
       "cost": 0,
@@ -245,27 +260,21 @@
       "active": 4,
       "recovery": 26,
       "damage": 81,
-      "hitstun": 23,
-      "blockstun": 11,
-      "hitstop": 8,
-      "push": 1200,
+      "hitstun": 31,
+      "blockstun": 17,
+      "hitstop": 11,
+      "push": 1920,
       "hitbox": [
-        12,
-        -30,
-        118,
-        26
+        19,
+        -57,
+        189,
+        49
       ],
       "cancel_window": [
-        12,
-        21
+        0,
+        0
       ],
-      "cancels": [
-        "special",
-        "special_alt",
-        "special_3",
-        "super",
-        "climax"
-      ],
+      "cancels": [],
       "level": "low",
       "kind": "strike",
       "travel": 0,
@@ -273,22 +282,22 @@
       "name": "扫堂重腿",
       "stance": "crouch",
       "ground_only": true,
-      "knockdown": 26
+      "knockdown": 40
     },
     "air_a": {
       "startup": 5,
       "active": 3,
       "recovery": 11,
       "damage": 29,
-      "hitstun": 23,
-      "blockstun": 11,
+      "hitstun": 18,
+      "blockstun": 14,
       "hitstop": 8,
-      "push": 1200,
+      "push": 1920,
       "hitbox": [
-        8,
-        -63,
-        53,
-        64
+        13,
+        -120,
+        85,
+        122
       ],
       "cancel_window": [
         0,
@@ -308,15 +317,15 @@
       "active": 4,
       "recovery": 25,
       "damage": 79,
-      "hitstun": 23,
-      "blockstun": 11,
-      "hitstop": 8,
-      "push": 1200,
+      "hitstun": 24,
+      "blockstun": 18,
+      "hitstop": 11,
+      "push": 1920,
       "hitbox": [
-        12,
-        -48,
-        114,
-        81
+        19,
+        -91,
+        182,
+        154
       ],
       "cancel_window": [
         0,
@@ -336,15 +345,15 @@
       "active": 5,
       "recovery": 26,
       "damage": 110,
-      "hitstun": 23,
-      "blockstun": 11,
-      "hitstop": 8,
-      "push": 1200,
+      "hitstun": 32,
+      "blockstun": 18,
+      "hitstop": 11,
+      "push": 1920,
       "hitbox": [
-        36,
-        -96,
-        92,
-        68
+        58,
+        -182,
+        147,
+        129
       ],
       "cancel_window": [
         12,
@@ -356,7 +365,7 @@
       ],
       "level": "mid",
       "kind": "strike",
-      "travel": 210,
+      "travel": 336,
       "cost": 0,
       "name": "刀刃侧踢",
       "ground_only": true,
@@ -367,102 +376,235 @@
       "active": 6,
       "recovery": 27,
       "damage": 124,
-      "hitstun": 23,
-      "blockstun": 11,
-      "hitstop": 8,
-      "push": 1200,
+      "hitstun": 34,
+      "blockstun": 14,
+      "hitstop": 11,
+      "push": 1920,
       "hitbox": [
-        16,
-        -134,
-        84,
-        92
+        26,
+        -255,
+        134,
+        175
       ],
       "cancel_window": [
-        0,
-        0
+        12,
+        23
       ],
-      "cancels": [],
+      "cancels": [
+        "super",
+        "climax"
+      ],
       "level": "mid",
       "kind": "strike",
       "travel": 0,
       "cost": 0,
       "name": "冲天后旋踢",
       "ground_only": true,
-      "launch": 720,
-      "self_lift": 440,
+      "launch": 994,
+      "self_lift": 594,
       "vfx": "crescent_launch"
     },
     "super": {
-      "startup": 9,
-      "active": 6,
-      "recovery": 30,
-      "damage": 62,
-      "hitstun": 32,
-      "blockstun": 11,
-      "hitstop": 7,
-      "push": 220,
-      "hitbox": [
-        18,
-        -118,
-        124,
-        82
-      ],
+      "name": "百连旋风踢",
+      "vfx": "sky_kicks",
+      "cost": 1000,
+      "level": "mid",
+      "kind": "strike",
+      "ground_only": true,
+      "cancels": [],
       "cancel_window": [
         0,
         0
       ],
-      "cancels": [],
-      "level": "mid",
-      "kind": "strike",
-      "travel": 220,
-      "cost": 1000,
-      "name": "百连旋风踢",
-      "ground_only": true,
-      "vfx": "sky_kicks",
-      "flurry_repeats": 4,
-      "lock_close": true,
-      "knockdown": 30
+      "push": 1600,
+      "no_meter_gain": true,
+      "startup": 8,
+      "active": 26,
+      "recovery": 30,
+      "travel": 760,
+      "invuln": [
+        1,
+        8
+      ],
+      "hitbox": [
+        20,
+        -170,
+        150,
+        150
+      ],
+      "hitstop": 4,
+      "final_hitstop": 16,
+      "knockdown": 40,
+      "hits": [
+        [
+          1,
+          48
+        ],
+        [
+          6,
+          48
+        ],
+        [
+          11,
+          48
+        ],
+        [
+          16,
+          48
+        ],
+        [
+          22,
+          70
+        ]
+      ],
+      "damage": 48,
+      "hit_stun": [
+        13,
+        13,
+        13,
+        14
+      ],
+      "block_stun": [
+        11,
+        11,
+        11,
+        12
+      ],
+      "hitstun": 36,
+      "blockstun": 6,
+      "multi_push": 120
     },
     "climax": {
-      "startup": 9,
-      "active": 7,
-      "recovery": 30,
-      "damage": 82,
-      "hitstun": 34,
-      "blockstun": 14,
-      "hitstop": 10,
-      "push": 280,
-      "hitbox": [
-        12,
-        -94,
-        124,
-        68
-      ],
+      "name": "天穹连环踢",
+      "vfx": "sky_kicks",
+      "cost": 2000,
+      "level": "mid",
+      "kind": "strike",
+      "ground_only": true,
+      "cancels": [],
       "cancel_window": [
         0,
         0
       ],
-      "cancels": [],
-      "level": "mid",
-      "kind": "strike",
-      "travel": 300,
-      "cost": 2000,
-      "name": "天穹连环踢",
-      "flurry_repeats": 5,
-      "lock_close": true,
-      "ground_only": true,
-      "vfx": "sky_kicks",
-      "launch": 800,
-      "spin": true
+      "no_meter_gain": true,
+      "startup": 10,
+      "active": 6,
+      "recovery": 40,
+      "invuln": [
+        1,
+        10
+      ],
+      "damage": 60,
+      "push": 900,
+      "hitbox": [
+        10,
+        -180,
+        150,
+        170
+      ],
+      "hitstop": 12,
+      "cinematic": {
+        "stages": [
+          {
+            "frames": 8,
+            "damage": 40,
+            "atk_frame": 1,
+            "atk_dx": 180,
+            "atk_dy": 0,
+            "vic_dx": 92,
+            "vic_dy": -10,
+            "vic_rot": 0,
+            "vic_pose": "hit",
+            "hitstop": 4,
+            "shake": 7,
+            "vfx": "sky_kicks"
+          },
+          {
+            "frames": 8,
+            "damage": 40,
+            "atk_frame": 2,
+            "atk_dx": 180,
+            "atk_dy": 0,
+            "vic_dx": 92,
+            "vic_dy": -10,
+            "vic_rot": 0,
+            "vic_pose": "hit",
+            "hitstop": 4,
+            "shake": 7,
+            "vfx": "sky_kicks"
+          },
+          {
+            "frames": 8,
+            "damage": 40,
+            "atk_frame": 3,
+            "atk_dx": 180,
+            "atk_dy": 0,
+            "vic_dx": 92,
+            "vic_dy": -10,
+            "vic_rot": 0,
+            "vic_pose": "hit",
+            "hitstop": 4,
+            "shake": 7,
+            "vfx": "sky_kicks"
+          },
+          {
+            "frames": 8,
+            "damage": 40,
+            "atk_frame": 4,
+            "atk_dx": 180,
+            "atk_dy": 0,
+            "vic_dx": 92,
+            "vic_dy": -10,
+            "vic_rot": 0,
+            "vic_pose": "hit",
+            "hitstop": 4,
+            "shake": 7,
+            "vfx": "sky_kicks"
+          },
+          {
+            "frames": 8,
+            "damage": 40,
+            "atk_frame": 1,
+            "atk_dx": 180,
+            "atk_dy": 0,
+            "vic_dx": 92,
+            "vic_dy": -10,
+            "vic_rot": 0,
+            "vic_pose": "hit",
+            "hitstop": 4,
+            "shake": 7,
+            "vfx": "sky_kicks"
+          },
+          {
+            "frames": 16,
+            "damage": 140,
+            "atk_frame": 7,
+            "atk_dx": 0,
+            "atk_dy": 0,
+            "vic_dx": 150,
+            "vic_dy": -170,
+            "vic_rot": 120,
+            "vic_pose": "hit",
+            "hitstop": 10,
+            "shake": 18,
+            "vfx": "sky_kicks"
+          }
+        ],
+        "end_dx": 230,
+        "end_swap": false,
+        "knockdown": 40
+      },
+      "hitstun": 47,
+      "blockstun": 11
     },
     "throw": {
       "name": "回旋踢摔",
       "kind": "throw",
       "level": "throw",
       "ground_only": true,
-      "startup": 3,
+      "startup": 5,
       "active": 2,
-      "recovery": 27,
+      "recovery": 28,
       "damage": 0,
       "hitstun": 32,
       "blockstun": 0,
@@ -483,8 +625,8 @@
             "atk_frame": 1,
             "atk_dx": 0,
             "atk_dy": 0,
-            "vic_dx": 34,
-            "vic_dy": -88,
+            "vic_dx": 54,
+            "vic_dy": -167,
             "vic_rot": 45,
             "vic_pose": "hit",
             "hitstop": 4,
@@ -496,9 +638,9 @@
             "damage": 30,
             "atk_frame": 3,
             "atk_dx": 0,
-            "atk_dy": -38,
-            "vic_dx": 42,
-            "vic_dy": -135,
+            "atk_dy": -72,
+            "vic_dx": 67,
+            "vic_dy": -256,
             "vic_rot": 130,
             "vic_pose": "hit",
             "hitstop": 4,
@@ -510,9 +652,9 @@
             "damage": 32,
             "atk_frame": 5,
             "atk_dx": 0,
-            "atk_dy": -56,
-            "vic_dx": 48,
-            "vic_dy": -155,
+            "atk_dy": -106,
+            "vic_dx": 77,
+            "vic_dy": -294,
             "vic_rot": 220,
             "vic_pose": "hit",
             "hitstop": 4,
@@ -525,8 +667,8 @@
             "atk_frame": 7,
             "atk_dx": 0,
             "atk_dy": 0,
-            "vic_dx": 86,
-            "vic_dy": -18,
+            "vic_dx": 138,
+            "vic_dy": -34,
             "vic_rot": 95,
             "vic_pose": "hit",
             "hitstop": 7,
@@ -534,15 +676,15 @@
             "vfx": "crescent_launch"
           }
         ],
-        "end_dx": 130,
+        "end_dx": 208,
         "end_swap": false,
         "knockdown": 38
       },
       "hitbox": [
         0,
-        -80,
-        59,
-        80
+        -152,
+        94,
+        152
       ]
     },
     "special_3": {
@@ -550,15 +692,15 @@
       "active": 8,
       "recovery": 24,
       "damage": 114,
-      "hitstun": 23,
-      "blockstun": 11,
-      "hitstop": 8,
-      "push": 1200,
+      "hitstun": 33,
+      "blockstun": 13,
+      "hitstop": 11,
+      "push": 1920,
       "hitbox": [
-        14,
-        -98,
-        92,
-        74
+        22,
+        -186,
+        147,
+        141
       ],
       "cancel_window": [
         10,
@@ -570,12 +712,70 @@
       ],
       "level": "overhead",
       "kind": "strike",
-      "travel": 320,
+      "travel": 512,
       "cost": 0,
       "name": "鹰扑下劈",
-      "self_lift": 340,
+      "self_lift": 459,
       "ground_only": true,
       "vfx": "sky_kicks"
+    },
+    "air_b": {
+      "startup": 7,
+      "active": 4,
+      "recovery": 19,
+      "damage": 42,
+      "hitstun": 18,
+      "blockstun": 14,
+      "hitstop": 8,
+      "push": 1920,
+      "hitbox": [
+        13,
+        -76,
+        139,
+        84
+      ],
+      "cancel_window": [
+        0,
+        0
+      ],
+      "cancels": [],
+      "level": "overhead",
+      "kind": "strike",
+      "travel": 0,
+      "cost": 0,
+      "name": "空中·横脚拦路",
+      "stance": "air",
+      "landing": 5,
+      "ground_only": false
+    },
+    "air_d": {
+      "startup": 8,
+      "active": 6,
+      "recovery": 29,
+      "damage": 87,
+      "hitstun": 24,
+      "blockstun": 18,
+      "hitstop": 11,
+      "push": 1920,
+      "hitbox": [
+        16,
+        -99,
+        182,
+        114
+      ],
+      "cancel_window": [
+        0,
+        0
+      ],
+      "cancels": [],
+      "level": "overhead",
+      "kind": "strike",
+      "travel": 0,
+      "cost": 0,
+      "name": "空中·高抬下劈腿",
+      "stance": "air",
+      "landing": 9,
+      "ground_only": false
     }
   },
   "climax_name": "天穹连环踢",
@@ -586,5 +786,7 @@
     "记住号码：屋顶道馆，前三课免费！",
     "腿法要像首尔地铁一样准点。"
   ],
-  "ending": "JIN 用奖金给屋顶道馆装上了遮雨棚，招生海报贴满了整条街——那只鸽子成了第一位黑带学员。"
+  "ending": "JIN 用奖金给屋顶道馆装上了遮雨棚，招生海报贴满了整条街——那只鸽子成了第一位黑带学员。",
+  "back_speed": 361,
+  "jump_speed": 496
 }

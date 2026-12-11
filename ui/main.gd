@@ -1,7 +1,11 @@
 extends Node2D
 const Combat = preload("res://core/combat.gd")
+const MatchFlow = preload("res://core/match_flow.gd")
 const AI = preload("res://characters/ai.gd")
 var game = Combat.new()
+# Best-of-three wrapper for arcade / versus; null in training and the tutorial.
+var flow = null
+var over_animation := 0
 var screen := "menu"
 var mode := 0
 const ROSTER = Combat.ROSTER
@@ -73,39 +77,45 @@ var flash := 0
 var super_freeze := 0
 var finisher_slowmo := 0
 var cam_zoom := 1.0
-var cam_focus := Vector2(480.0, 290.0)
+var cam_focus := Vector2(640.0, 290.0)
+var cam_left := 160.0
+const VIEW_W := 960.0
+const VIEW_H := 540.0
+const BG_PARALLAX := 0.5
+const SUPER_FREEZE := {"super": 12, "climax": 14}
+const KO_SLOWMO := 30
 var cam_target_side := -1
 var gui_ticks := 0
 var smoke := false
 var smoke_frames := 0
 var showcase_index := -1
 const SHOWCASES := [
-	["super", ["vale", "atlas"], [408, 562], true, 6],
-	["wave", ["nox", "cinder"], [365, 690], true, 17],
-	["spin", ["vale", "atlas"], [392, 542], false, 12],
-	["launcher", ["cinder", "vale"], [395, 444], false, 10],
-	["roll", ["vale", "atlas"], [398, 450], false, 14],
-	["crouch-punch", ["atlas", "cinder"], [397, 486], false, 15],
-	["air-punch", ["cinder", "atlas"], [397, 481], false, 9],
-	["style-cinder", ["cinder", "atlas"], [395, 470], false, 10],
-	["style-vale", ["vale", "cinder"], [395, 465], false, 8],
-	["style-atlas", ["atlas", "vale"], [395, 475], false, 13],
-	["style-nox", ["nox", "cinder"], [380, 525], false, 14],
-	["style-bianca", ["bianca", "cinder"], [385, 505], false, 14],
-	["tariq-wave", ["tariq", "atlas"], [365, 610], false, 17],
-	["climax", ["vale", "atlas"], [404, 462], false, 11],
-	["crouch-sweep", ["cinder", "vale"], [400, 466], false, 12],
-	["heavy-kick", ["cinder", "vale"], [400, 456], false, 18],
-	["super-geyser", ["cinder", "atlas"], [360, 520], true, 16],
-	["special-clone", ["bianca", "cinder"], [375, 515], false, 13],
-	["special-tornado", ["suri", "atlas"], [360, 610], false, 16],
-	["kofi-toss", ["kofi", "atlas"], [400, 452], false, 24],
-	["ren-roll", ["ren", "cinder"], [400, 456], false, 20],
-	["dae-swing", ["dae", "jin"], [440, 485], false, 20],
-	["mateo-ride", ["mateo", "atlas"], [400, 452], false, 20],
-	["backdash", ["vale", "atlas"], [440, 500], false, 10],
-	["boss-phase2", ["cinder", "ember"], [420, 468], false, 6],
-	["rival-intro", ["atlas", "ren"], [350, 610], false, 20],
+	["super", ["vale", "atlas"], [525, 771], true, 6],
+	["wave", ["nox", "cinder"], [456, 976], true, 17],
+	["spin", ["vale", "atlas"], [499, 739], false, 12],
+	["launcher", ["cinder", "vale"], [504, 582], false, 10],
+	["roll", ["vale", "atlas"], [509, 592], false, 14],
+	["crouch-punch", ["atlas", "cinder"], [507, 650], false, 15],
+	["air-punch", ["cinder", "atlas"], [507, 642], false, 9],
+	["style-cinder", ["cinder", "atlas"], [504, 624], false, 10],
+	["style-vale", ["vale", "cinder"], [504, 616], false, 8],
+	["style-atlas", ["atlas", "vale"], [504, 632], false, 13],
+	["style-nox", ["nox", "cinder"], [480, 712], false, 14],
+	["style-bianca", ["bianca", "cinder"], [488, 680], false, 14],
+	["tariq-wave", ["tariq", "atlas"], [456, 848], false, 17],
+	["climax", ["vale", "atlas"], [518, 611], false, 11],
+	["crouch-sweep", ["cinder", "vale"], [512, 618], false, 12],
+	["heavy-kick", ["cinder", "vale"], [512, 602], false, 18],
+	["super-pillar", ["cinder", "atlas"], [448, 704], true, 16],
+	["special-clone", ["bianca", "cinder"], [472, 696], false, 13],
+	["special-tornado", ["suri", "atlas"], [448, 848], false, 16],
+	["kofi-toss", ["kofi", "atlas"], [512, 595], false, 24],
+	["ren-roll", ["ren", "cinder"], [512, 602], false, 20],
+	["dae-swing", ["dae", "jin"], [576, 648], false, 20],
+	["mateo-ride", ["mateo", "atlas"], [512, 595], false, 20],
+	["backdash", ["vale", "atlas"], [576, 672], false, 10],
+	["boss-phase2", ["cinder", "ember"], [544, 621], false, 6],
+	["rival-intro", ["atlas", "ren"], [432, 848], false, 20],
 ]
 var smoke_started := false
 const Tutorial = preload("res://ui/tutorial.gd")
@@ -118,7 +128,8 @@ var world := Node2D.new()
 var stage_art: Texture2D
 var reduce_fx := false
 var infinite_meter := false
-const INTRO_TICKS := 90
+const INTRO_TICKS := 120
+const INTRO_SKIPPABLE_AFTER := 20
 var intro_ticks := 0
 var notice := ""
 var notice_until := 0
@@ -224,6 +235,41 @@ func _play_voice(fighter_idx: int, cue: String) -> void:
 func _voice_persona(fid: String) -> String:
 	return String(PERSONAS.get(fid, "mh"))
 
+func match_over() -> bool:
+	return bool(flow.state.over) if flow != null else bool(game.state.over)
+
+func match_winner() -> int:
+	return int(flow.state.winner) if flow != null else int(game.state.winner)
+
+func round_wins() -> Array:
+	return flow.state.wins if flow != null else [0, 0]
+
+func _sim_step(inputs: Array) -> void:
+	if flow == null:
+		game.step(inputs)
+		return
+	var before = flow.combat
+	flow.step(inputs)
+	if flow.combat != before:
+		game = flow.combat
+		_on_new_round()
+
+func _sim_snapshot() -> Dictionary:
+	return flow.snapshot() if flow != null else game.snapshot()
+
+func _on_new_round() -> void:
+	landing_frames = [-1, -1]
+	was_running = [false, false]
+	round_animation = 0
+	afterimages = [[], []]
+	finisher_slowmo = 0
+	super_freeze = 0
+	cam_target_side = -1
+	var round_no: int = int(flow.state.round)
+	var final_round: bool = flow.is_final_round()
+	fx.show_banner("FINAL ROUND" if final_round else "ROUND %d" % round_no, Color("ffe28a"), 0, MatchFlow.READY_TICKS)
+	_play_announcer("announcer-final" if final_round else "announcer-round2")
+
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
 		if screen in ["fight", "tutorial"] and not paused and not show_moves and not remapping:
@@ -303,6 +349,7 @@ func _confirm_fighter() -> void:
 		_start()
 
 func _start_lesson() -> void:
+	flow = null
 	game = tutorial.restart()
 	single_step = false
 	paused = false
@@ -427,7 +474,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			controls.clear_latches()
 		if key == KEY_F3:
 			single_step = true
-		if key == KEY_C and (paused or game.state.over or mode == 2):
+		if key == KEY_C and (paused or match_over() or mode == 2):
 			paused = false
 			arcade_cleared = false
 			selecting_player = 0
@@ -439,12 +486,12 @@ func _unhandled_key_input(event: InputEvent) -> void:
 				arcade_cleared = false
 				opponent_selection = arcade_ladder[0]
 			_start()
-		if key == KEY_ENTER and game.state.over:
+		if key == KEY_ENTER and match_over():
 			if mode == 0:
 				if arcade_cleared:
 					arcade_cleared = false
 					screen = "menu"
-				elif game.state.winner == 0:
+				elif match_winner() == 0:
 					arcade_stage += 1
 					if arcade_stage >= ARCADE_STAGES:
 						arcade_cleared = true
@@ -461,7 +508,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			_save_replay()
 		if key == KEY_F6:
 			_load_replay()
-		if key == KEY_Q and (paused or game.state.over):
+		if key == KEY_Q and (paused or match_over()):
 			paused = false
 			arcade_cleared = false
 			screen = "menu"
@@ -473,21 +520,26 @@ func _start() -> void:
 		options["initial_meter"] = 3000 if infinite_meter else 0
 	var id0 := fighter_id_at(selection)
 	var id1 := fighter_id_at(opponent_selection)
-	game = Combat.new([id0, id1], options)
-	initial = game.snapshot()
+	if mode in [0, 1]:
+		flow = MatchFlow.new([id0, id1], options)
+		game = flow.combat
+	else:
+		flow = null
+		game = Combat.new([id0, id1], options)
+	initial = _sim_snapshot()
 	recording.clear()
 	replay.clear()
 	replay_index = 0
 	paused = false
 	single_step = false
 	_reset_presentation()
+	over_animation = 0
 	intro_bubbles = MatchReview.rival_lines(id0, id1, rival_table)
 	screen = "fight"
 	if mode != 2 and not smoke and DisplayServer.get_name() != "headless":
 		intro_ticks = INTRO_TICKS
 	if mode != 2:
-		var is_first: bool = (mode == 0 and arcade_stage == 0) or (mode == 1 and session_wins[0] == 0 and session_wins[1] == 0)
-		_play_announcer("announcer-round1" if is_first else "announcer-fight")
+		_play_announcer("announcer-round1")
 
 func _reset_presentation() -> void:
 	controls.clear_latches()
@@ -507,7 +559,8 @@ func _reset_presentation() -> void:
 	last_counter_ann_tick = -999
 	last_hit_move = ""
 	cam_zoom = 1.0
-	cam_focus = Vector2(480.0, 290.0)
+	cam_focus = Vector2(640.0, 290.0)
+	cam_left = 160.0
 	cam_target_side = -1
 	world.scale = Vector2.ONE
 	world.position = Vector2.ZERO
@@ -518,37 +571,41 @@ func _reset_presentation() -> void:
 
 func _update_camera(instant: bool = false) -> void:
 	var target_zoom := 1.0
-	var target_focus := Vector2(480.0, 270.0)
-	if screen in ["fight", "tutorial"] and not reduce_fx and not game.state.fighters.is_empty():
+	var target_focus := Vector2(640.0, 290.0)
+	if screen in ["fight", "tutorial"] and not game.state.fighters.is_empty():
 		var f0: Dictionary = game.state.fighters[0]
 		var f1: Dictionary = game.state.fighters[1]
 		var x0: float = float(f0.x) / 100.0
 		var x1: float = float(f1.x) / 100.0
 		var mid_x := (x0 + x1) * 0.5
-		var mid_y := 326.0 + minf(float(f0.y), float(f1.y)) / 100.0 * 0.35
+		var air := minf(float(f0.y), float(f1.y)) / 100.0
 		var dist := absf(x0 - x1)
-		var stier := _super_tier_in_progress()
-		if super_freeze > 0 and cam_target_side in [0, 1]:
+		target_focus = Vector2(mid_x, 292.0 + air * 0.3)
+		if reduce_fx:
+			target_zoom = 1.0
+		elif super_freeze > 0 and cam_target_side in [0, 1]:
 			var caster: Dictionary = game.state.fighters[cam_target_side]
-			target_zoom = 1.24 if stier >= 2 else 1.18
-			target_focus = Vector2(float(caster.x) / 100.0, 320.0 + float(caster.y) / 100.0 * 0.4)
-		elif stier >= 2 or finisher_slowmo > 0:
-			target_zoom = 1.22 if finisher_slowmo > 0 else 1.18
-			target_focus = Vector2(mid_x, mid_y)
-		elif stier == 1 or f0.state in ["thrown", "throw_hold"] or f1.state in ["thrown", "throw_hold"]:
-			target_zoom = 1.13
-			target_focus = Vector2(mid_x, mid_y)
+			target_zoom = 1.15
+			target_focus = Vector2(float(caster.x) / 100.0, 300.0 + float(caster.y) / 100.0 * 0.4)
+		elif finisher_slowmo > 0:
+			target_zoom = 1.2
+		elif f0.state in ["thrown", "throw_hold"] or f1.state in ["thrown", "throw_hold"]:
+			target_zoom = 1.1
 		else:
-			target_zoom = clampf(1.06 - maxf(0.0, dist - 170.0) / 4800.0, 1.0, 1.06)
-			target_focus = Vector2(mid_x, 294.0)
-	var rate := 1.0 if instant else (0.28 if super_freeze > 0 else 0.16)
+			target_zoom = lerpf(1.08, 1.0, clampf((dist - 240.0) / 280.0, 0.0, 1.0))
+	var rate := 1.0 if instant else (0.3 if super_freeze > 0 else 0.14)
 	cam_zoom = lerpf(cam_zoom, target_zoom, rate)
 	cam_focus = cam_focus.lerp(target_focus, rate)
-	var half_w := 480.0 / cam_zoom
-	var half_h := 270.0 / cam_zoom
-	var clamped := Vector2(clampf(cam_focus.x, half_w, 960.0 - half_w), clampf(cam_focus.y, half_h, 540.0 - half_h))
+	var half_w := VIEW_W * 0.5 / cam_zoom
+	var half_h := VIEW_H * 0.5 / cam_zoom
+	var clamped := Vector2(clampf(cam_focus.x, half_w, float(Combat.WORLD_WIDTH) - half_w), clampf(cam_focus.y, half_h, VIEW_H - half_h))
+	cam_left = clamped.x - half_w
+	var shake: Vector2 = Vector2.ZERO if reduce_fx else fx.offset()
 	world.scale = Vector2(cam_zoom, cam_zoom)
-	world.position = Vector2(480.0, 270.0) - clamped * cam_zoom
+	world.position = Vector2(VIEW_W * 0.5, VIEW_H * 0.5) - clamped * cam_zoom + shake
+
+func view_rect() -> Rect2:
+	return Rect2(cam_left, 270.0 - VIEW_H * 0.5 / cam_zoom, VIEW_W / cam_zoom, VIEW_H / cam_zoom)
 
 func _poll(p: int) -> Dictionary:
 	return controls.sample(p)
@@ -578,6 +635,9 @@ func _physics_process(_delta: float) -> void:
 	if intro_ticks > 0 and screen == "fight" and not paused and not show_moves and not remapping:
 		intro_ticks -= 1
 		anim_frame += 1
+		var skip_pressed: bool = (controls.sample(0).buttons | controls.sample(1).buttons) != 0
+		if INTRO_TICKS - intro_ticks > INTRO_SKIPPABLE_AFTER and skip_pressed:
+			intro_ticks = 0
 		if intro_ticks == 0:
 			controls.clear_latches()
 		_update_camera()
@@ -585,7 +645,7 @@ func _physics_process(_delta: float) -> void:
 		return
 	if finisher_slowmo > 0 and not smoke and not paused and not show_moves and not remapping and DisplayServer.get_name() != "headless":
 		finisher_slowmo -= 1
-		if finisher_slowmo % 3 != 0:
+		if finisher_slowmo % 2 != 0:
 			_update_camera()
 			_refresh_view()
 			return
@@ -596,18 +656,20 @@ func _physics_process(_delta: float) -> void:
 			_step_lesson(_poll(0))
 	if screen == "fight" and not show_moves and not remapping and (not paused or single_step):
 		single_step = false
-		if game.state.over:
+		if match_over():
 			round_animation += 1
-			if round_animation == 1:
-				if mode == 1 and game.state.winner in [0, 1]:
-					session_wins[game.state.winner] += 1
-				if mode == 0 and game.state.winner == 0:
+			over_animation += 1
+			if over_animation == 1:
+				var winner: int = match_winner()
+				if mode == 1 and winner in [0, 1]:
+					session_wins[winner] += 1
+				if mode == 0 and winner == 0:
 					if arcade_stage + 1 >= ARCADE_STAGES:
 						arcade_cleared = true
 						boss_unlocked = true
 						_save_progress()
-				if game.state.winner in [0, 1]:
-					var win_i: int = int(game.state.winner)
+				if winner in [0, 1]:
+					var win_i: int = winner
 					var lose_i: int = 1 - win_i
 					var w_quotes: Array = game.data[win_i].get("win_quotes", [])
 					if not w_quotes.is_empty():
@@ -619,9 +681,9 @@ func _physics_process(_delta: float) -> void:
 						fx.show_banner("PERFECT!!", Color("ffe878"), win_i, 80)
 			_update_camera()
 			_refresh_view()
-			if smoke and round_animation == 48:
+			if smoke and over_animation == 48:
 				_capture_smoke("result")
-				print("ROUND_ART_OK winner=", game.state.winner)
+				print("ROUND_ART_OK winner=", match_winner(), " rounds=", flow.state.results if flow != null else [])
 				_smoke_showcase()
 			return
 		var inputs: Array
@@ -640,6 +702,8 @@ func _physics_process(_delta: float) -> void:
 			recording.append(inputs.duplicate(true))
 		_step_animation(inputs)
 		_play_events()
+		if game.state.over:
+			round_animation += 1
 	_update_camera()
 	_refresh_view()
 	if smoke:
@@ -661,7 +725,8 @@ func _step_lesson(input: Dictionary) -> void:
 func _play_events() -> void:
 	for event in game.events:
 		var target: int = clampi(int(event.get("target", 0)), 0, 1)
-		fx.emit(event, game.hurtbox(target).get_center())
+		var at: Vector2 = Vector2(float(event.x), float(event.y)) if event.has("x") and event.has("y") else game.hurtbox(target).get_center()
+		fx.emit(event, at)
 		var sound: String = event.type
 		var ev_move: String = String(event.get("move", ""))
 		var is_flurry: bool = bool(event.get("flurry", false))
@@ -688,9 +753,6 @@ func _play_events() -> void:
 				_play_announcer("announcer-counter")
 			if int(victim.hp) > 0 and (int(victim.combo) % 3 == 1):
 				_play_voice(target, "vo-%s-hit" % _voice_persona(String(victim.id)))
-			if ev_move in ["super", "climax"] and int(attacker.get("flurry_left", 1)) <= 1:
-				if not smoke and not reduce_fx:
-					finisher_slowmo = maxi(finisher_slowmo, 26)
 		if event.type == "round_end":
 			var mid_x := (float(game.state.fighters[0].x) + float(game.state.fighters[1].x)) * 0.005
 			fx.trigger_impact_flash(Vector2(mid_x, 330.0), 6)
@@ -698,9 +760,10 @@ func _play_events() -> void:
 				fx.show_banner("DOUBLE KO!!", Color("ff6688"), 0, 88)
 			var f0_end: Dictionary = game.state.fighters[0]
 			var f1_end: Dictionary = game.state.fighters[1]
+			var decisive: bool = flow == null or int(round_wins()[0]) >= MatchFlow.WINS_NEEDED or int(round_wins()[1]) >= MatchFlow.WINS_NEEDED
 			if int(f0_end.hp) <= 0 or int(f1_end.hp) <= 0:
-				if not smoke and not reduce_fx and DisplayServer.get_name() != "headless":
-					finisher_slowmo = maxi(finisher_slowmo, 26)
+				if decisive and not smoke and not reduce_fx and DisplayServer.get_name() != "headless":
+					finisher_slowmo = KO_SLOWMO
 				var loser_idx: int = 0 if int(f0_end.hp) <= 0 else 1
 				var winner_idx: int = 1 - loser_idx
 				_play_voice(loser_idx, "vo-%s-ko" % _voice_persona(String(game.state.fighters[loser_idx].id)))
@@ -732,7 +795,7 @@ func _play_events() -> void:
 					fx.trigger_super_flash(caster_chest, art.accent(fid), 2)
 					cam_target_side = target
 					if not smoke and not reduce_fx:
-						super_freeze = 28
+						super_freeze = SUPER_FREEZE.climax
 				fx.spawn_dust(Vector2(caster_chest.x, 420.0), -int(caster.facing), true)
 				flash = 10
 			elif ev_move == "super":
@@ -744,7 +807,7 @@ func _play_events() -> void:
 					fx.trigger_super_flash(caster_chest, art.accent(fid), 1)
 					cam_target_side = target
 					if not smoke and not reduce_fx:
-						super_freeze = 20
+						super_freeze = SUPER_FREEZE.super
 				fx.spawn_dust(Vector2(caster_chest.x, 420.0), -int(caster.facing), true)
 				flash = 7
 			elif ev_move in ["special", "special_alt", "special_3"]:
@@ -822,7 +885,8 @@ func _step_animation(inputs: Array) -> void:
 	var advances: bool = game.state.hitstop == 0
 	if mode == 2 and not inputs.is_empty():
 		_record_lab_input(inputs[0])
-	game.step(inputs)
+	_sim_step(inputs)
+	players = game.state.fighters
 	review.observe(game.state, game.events)
 	if mode == 2:
 		for event in game.events:
@@ -915,20 +979,21 @@ func _smoke_tick() -> void:
 	if game.state.tick == 180:
 		_capture_smoke("fight")
 	if game.state.tick == 240:
-		var expected: String = JSON.stringify(game.snapshot())
+		var expected: String = JSON.stringify(_sim_snapshot())
 		_save_replay()
 		_load_replay()
 		for pair in replay:
-			game.step(pair)
-		assert(replay.size() == 240 and JSON.stringify(game.snapshot()) == expected)
+			_sim_step(pair)
+		assert(replay.size() == 240 and JSON.stringify(_sim_snapshot()) == expected)
 		print("REPLAY_FILE_OK inputs=", replay.size())
 		print("WINDOW_SMOKE_OK tick=", game.state.tick)
 		review.reset()
-		for tick in range(9000):
-			if game.state.over:
+		replay.clear()
+		for tick in range(40000):
+			if match_over():
 				break
 			_step_animation([AI.input_for(game.state, 0), AI.input_for(game.state, 1)])
-		assert(game.state.over)
+		assert(match_over())
 
 func _capture_smoke(kind: String) -> void:
 	var height := DisplayServer.window_get_size().y
@@ -944,6 +1009,7 @@ func _smoke_showcase() -> void:
 	var shot: Array = SHOWCASES[showcase_index]
 	mode = 2
 	var sc_opts := {"training": true, "refill_meter": false, "spawn": shot[2]}
+	flow = null
 	game = Combat.new(shot[1], sc_opts)
 	_reset_presentation()
 	var neutral := {"x": 0, "y": 0, "buttons": 0}
@@ -1007,7 +1073,7 @@ func _smoke_showcase() -> void:
 			_play_events()
 			fx.tick()
 		match shot[0]:
-			"super", "super-geyser": assert(game.state.fighters[0].move == "super")
+			"super", "super-pillar": assert(game.state.fighters[0].move == "super")
 			"climax": assert(game.state.fighters[0].move == "climax")
 			"wave", "tariq-wave", "special-tornado": assert(game.state.waves.size() == 1)
 			"spin", "special-clone": assert(game.state.fighters[0].move == "special")
@@ -1031,26 +1097,27 @@ func _save_replay() -> void:
 	if file == null:
 		push_warning("Replay save failed: " + str(FileAccess.get_open_error()))
 		return
-	file.store_string(JSON.stringify({"version": Combat.REPLAY_VERSION, "initial": initial, "inputs": recording}))
+	file.store_string(JSON.stringify({"version": Combat.REPLAY_VERSION, "flow": flow != null, "initial": initial, "inputs": recording}))
 
 func _load_replay() -> void:
 	if not FileAccess.file_exists(replay_path):
-		var folder := replay_path.get_base_dir()
-		var has_legacy := false
-		for filename in ["replay-v4.json", "replay-v3.json", "replay.json"]:
-			if FileAccess.file_exists(folder.path_join(filename)):
-				has_legacy = true
-				break
-		_notified("旧版录像已保留，无法在本版播放" if has_legacy else "暂无本版录像")
+		_notified("暂无本版录像")
 		return
 	var value = JSON.parse_string(FileAccess.get_file_as_string(replay_path))
 	if not value is Dictionary or value.get("version") != Combat.REPLAY_VERSION or not value.get("initial") is Dictionary or not value.get("inputs") is Array:
-		_notified("无法读取录像")
+		_notified("无法读取录像（旧版录像不能在本版播放）")
 		return
-	game.restore(value.initial)
+	if bool(value.get("flow", false)):
+		flow = MatchFlow.new()
+		flow.restore(value.initial)
+		game = flow.combat
+	else:
+		flow = null
+		game.restore(value.initial)
 	replay = value.inputs
 	replay_index = 0
 	paused = false
+	over_animation = 0
 	_reset_presentation()
 
 func _throw_stage_visual(thrower_idx: int) -> Dictionary:
@@ -1097,18 +1164,19 @@ func _fighter_tint(index: int) -> Color:
 	return tint
 
 func _draw_world() -> void:
-	world.draw_texture_rect(stage_art, Rect2(0, 0, 960, 540), false)
+	_draw_stage()
 	var is_boss_fight: bool = screen == "fight" and (String(game.state.fighters[0].id) == BOSS_ID or String(game.state.fighters[1].id) == BOSS_ID)
 	if is_boss_fight:
-		world.draw_rect(Rect2(0, 0, 960, 540), Color(0.32, 0.03, 0.05, 0.36))
-	if not reduce_fx:
-		_draw_weather()
+		world.draw_rect(view_rect().grow(40.0), Color(0.32, 0.03, 0.05, 0.36))
 	if screen not in ["fight", "tutorial"]:
+		if not reduce_fx:
+			_draw_weather()
 		return
 	var super_tier := _super_tier_in_progress()
 	if super_tier > 0 or super_freeze > 0:
-		world.draw_rect(Rect2(0, 0, 960, 540), Color(0.01, 0.02, 0.08, 0.62 if (super_tier >= 2 or super_freeze > 12) else 0.44))
-	var shake: Vector2 = Vector2.ZERO if reduce_fx else fx.offset()
+		world.draw_rect(view_rect().grow(40.0), Color(0.01, 0.02, 0.08, 0.62 if (super_tier >= 2 or super_freeze > 12) else 0.44))
+	# Screen shake moves the whole camera (see _update_camera), so world draws need no extra offset.
+	var shake := Vector2.ZERO
 	var fighters: Array = game.state.fighters
 	var active_states := ["attack", "evade", "throw_hold"]
 	var order := [1, 0] if fighters[0].state in active_states and fighters[1].state not in active_states else [0, 1]
@@ -1192,9 +1260,11 @@ func _draw_world() -> void:
 	for wave in game.state.waves:
 		var owner_id: String = game.state.fighters[clampi(int(wave.i), 0, 1)].id
 		art.draw_wave(world, wave, shake, anim_frame, owner_id)
+	if not reduce_fx:
+		_draw_weather()
 	_draw_speech_bubbles(shake)
 	if not reduce_fx and flash > 0:
-		world.draw_rect(Rect2(0, 0, 960, 540), Color(1, 0.82, 0.64, 0.026 * float(flash)))
+		world.draw_rect(view_rect().grow(40.0), Color(1, 0.82, 0.64, 0.026 * float(flash)))
 
 func _draw_speech_bubbles(shake: Vector2) -> void:
 	var font: Font = interface.theme.default_font
@@ -1209,7 +1279,7 @@ func _draw_speech_bubbles(shake: Vector2) -> void:
 		if msg.is_empty():
 			continue
 		var f: Dictionary = game.state.fighters[i]
-		var bx := clampf(float(f.x) / 100.0 + shake.x, 120.0, 840.0)
+		var bx := clampf(float(f.x) / 100.0 + shake.x, cam_left + 120.0, cam_left + VIEW_W / cam_zoom - 120.0)
 		var by := clampf(420.0 + float(f.y) / 100.0 - 196.0 + shake.y, 92.0, 320.0)
 		var tw := clampf(font.get_string_size(msg, HORIZONTAL_ALIGNMENT_LEFT, -1, 13).x + 22.0, 74.0, 260.0)
 		var rect := Rect2(bx - tw * 0.5, by - 26.0, tw, 28.0)
@@ -1217,15 +1287,25 @@ func _draw_speech_bubbles(shake: Vector2) -> void:
 		world.draw_rect(rect, art.accent(String(f.id)), false, 1.8)
 		world.draw_string(font, Vector2(rect.position.x + 10.0, rect.position.y + 19.0), msg, HORIZONTAL_ALIGNMENT_LEFT, tw - 18.0, 13, Color("fff6e8"))
 
+# Background painting with parallax: it scrolls at BG_PARALLAX of the camera speed.
+func _draw_stage() -> void:
+	var bg_w := VIEW_W + (float(Combat.WORLD_WIDTH) - VIEW_W) * BG_PARALLAX
+	var bg_h := bg_w * float(stage_art.get_height()) / float(stage_art.get_width())
+	var floor_ratio := 0.78
+	var top := float(Combat.FLOOR_Y) - bg_h * floor_ratio
+	world.draw_texture_rect(stage_art, Rect2(cam_left * BG_PARALLAX, top, bg_w, bg_h), false)
+
+# Rain and drifting fog are drawn in front of the fighters, across the visible view.
 func _draw_weather() -> void:
+	var view := view_rect()
 	var fog := 0.032 + sin(gui_ticks * 0.023) * 0.014
-	world.draw_colored_polygon(PackedVector2Array([Vector2(0, 284), Vector2(960, 235), Vector2(960, 382), Vector2(0, 375)]), Color(0.15, 0.66, 0.71, fog))
-	var lamp_x := 865 + sin(gui_ticks * 0.016) * 19
-	world.draw_colored_polygon(PackedVector2Array([Vector2(lamp_x, 155), Vector2(942, 377), Vector2(740, 377)]), Color(0.95, 0.52, 0.14, 0.035))
-	for index in range(29):
-		var y: int = (index * 89 + gui_ticks * 5) % 540
-		var x: int = (index * 163 + 9700 - y / 4) % 960
-		world.draw_line(Vector2(x, y), Vector2(x - 6, y + 16), Color(0.56, 0.84, 0.91, 0.15), 1.5)
+	world.draw_colored_polygon(PackedVector2Array([
+		Vector2(view.position.x, 300), Vector2(view.end.x, 255), Vector2(view.end.x, 402), Vector2(view.position.x, 395),
+	]), Color(0.15, 0.66, 0.71, fog))
+	for index in range(36):
+		var y: float = fmod(float(index * 89 + gui_ticks * 5), view.size.y) + view.position.y
+		var x: float = fmod(float(index * 163 + 9700) - y / 4.0, view.size.x) + view.position.x
+		world.draw_line(Vector2(x, y), Vector2(x - 6, y + 16), Color(0.56, 0.84, 0.91, 0.18), 1.5)
 
 func _super_tier_in_progress() -> int:
 	if reduce_fx or game.state.over:

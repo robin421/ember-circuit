@@ -16,25 +16,29 @@ func _run() -> void:
 	_check_shield(1, true)
 	_check_shield(2, false)
 	_check_showcase_moves()
-	var game = Combat.new(["nox","cinder"],{"spawn":[400,443]})
+	var game = Combat.new(["nox","cinder"],{"spawn":[512,588]})
 	_motion(game,4)
 	_require(game.state.fighters[0].move=="special_alt","236+C has its own command")
 	var start: int = game.state.fighters[0].x
 	for tick in range(5): game.step([NEUTRAL,NEUTRAL])
 	_require(game.state.fighters[0].x < start,"Nox hook steps back")
-	game = Combat.new(["nox","cinder"],{"spawn":[400,443]})
+	game = Combat.new(["nox","cinder"],{"spawn":[512,588]})
 	_motion(game,1)
 	for tick in range(20): game.step([NEUTRAL,NEUTRAL])
 	_require(game.state.fighters[1].hp==1000,"Nox long sweep has a dead zone")
-	game = Combat.new(["vale","cinder"],{"spawn":[400,455]})
+	game = Combat.new(["vale","cinder"],{"spawn":[512,600]})
 	_motion(game,4)
 	var guarded := false
-	for tick in range(36):
+	var punishable := false
+	for tick in range(70):
 		game.step([NEUTRAL,{"x":1,"y":1}])
 		for event in game.events:
 			if event.type == "block": guarded = true
-	_require(guarded and game.state.fighters[0].state == "attack" and game.state.fighters[1].stun == 0,"Vale slide is punishable on block")
-	game = Combat.new(["atlas","vale"],{"spawn":[400,449]})
+		if guarded and game.state.fighters[1].stun == 0 and game.state.hitstop == 0:
+			punishable = game.state.fighters[0].state == "attack"
+			break
+	_require(guarded and punishable,"Vale slide is punishable on block")
+	game = Combat.new(["atlas","vale"],{"spawn":[512,590]})
 	_motion(game,1)
 	for tick in range(15): game.step([NEUTRAL,{"y":-1} if tick==0 else NEUTRAL])
 	_require(game.state.fighters[1].hp==920,"Atlas command throw can be jumped")
@@ -120,12 +124,12 @@ func _motion(game, button: int) -> void:
 		game.step([input,NEUTRAL])
 
 func _check_showcase_moves() -> void:
-	var game = Combat.new(["cinder","vale"],{"spawn":[400,450]})
+	var game = Combat.new(["cinder","vale"],{"spawn":[512,592]})
 	_motion(game,1)
 	for tick in range(12): game.step([NEUTRAL,NEUTRAL])
 	_require(game.state.fighters[1].vy < 0 and game.state.fighters[1].hp < 920,
 		"rising axe launches an opponent")
-	game = Combat.new(["vale","cinder"],{"spawn":[400,455]})
+	game = Combat.new(["vale","cinder"],{"spawn":[512,600]})
 	_motion(game,1)
 	var hits := 0
 	for tick in range(45):
@@ -148,15 +152,15 @@ func _check_showcase_moves() -> void:
 	_require(game.state.waves.is_empty() and game.state.fighters[1].hp==1000,"blade wave has a short maximum travel range")
 
 func _start_wave(opponent_x: int):
-	var game = Combat.new(["nox","cinder"],{"training":true,"spawn":[400,opponent_x]})
+	var game = Combat.new(["nox","cinder"],{"training":true,"spawn":[512,round(640 + (opponent_x - 480) * 1.6)]})
 	for input in [{"y":1},{"x":1,"y":1},{"x":1},{"y":1},{"x":1,"y":1},{"x":1,"buttons":4}]:
 		game.step([input,NEUTRAL])
 	for tick in range(13): game.step([NEUTRAL,NEUTRAL])
 	return game
 
 func _check_shield(button: int, should_defend: bool) -> void:
-	var game = Combat.new(["cinder","cinder"],{"spawn":[400,445]})
-	game.step([{"y":1},{"buttons":button}])
+	var game = Combat.new(["cinder","cinder"],{"spawn":[512,588]})
+	game.step([{"y":1},{"y":1 if button == 2 else 0,"buttons":button}])
 	game.step([{"x":1,"y":1},NEUTRAL])
 	game.step([{"x":1,"buttons":4},NEUTRAL])
 	var defended := false
