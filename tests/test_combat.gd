@@ -16,6 +16,9 @@ func check(value: bool, label: String) -> void:
 func neutral() -> Dictionary:
 	return {"x": 0, "y": 0, "buttons": 0}
 
+func full(g, i: int) -> int:
+	return int(g.state.fighters[i].max_hp)
+
 func close_game(gap: int = 80):
 	return H.game(["cinder", "cinder"], gap)
 
@@ -43,36 +46,36 @@ func _basics() -> void:
 	g = close_game()
 	g.step([{"buttons": 1}, neutral()])
 	for t in range(3): g.step([neutral(), neutral()])
-	check(g.state.fighters[1].hp == 1000, "startup has no hitbox")
+	check(g.state.fighters[1].hp == full(g, 1), "startup has no hitbox")
 	g.step([neutral(), neutral()])
-	check(g.state.fighters[1].hp == 965, "first active frame deals the configured 35 damage")
+	check(g.state.fighters[1].hp == full(g, 1) - 35, "first active frame deals the configured 35 damage")
 	var x = g.state.fighters[0].x
 	var frame = g.state.fighters[0].move_frame
 	g.step([{"x": 1}, neutral()])
 	check(g.state.fighters[0].x == x and g.state.fighters[0].move_frame == frame, "hitstop freezes movement and move frame")
 	H.run(g, 40)
-	check(g.state.fighters[1].hp == 965, "one hit per attack")
+	check(g.state.fighters[1].hp == full(g, 1) - 35, "one hit per attack")
 	g = close_game()
 	for t in range(6): g.step([{"buttons": 1 if t == 0 else 0}, {"x": 1}])
-	check(g.state.fighters[1].hp == 1000 and g.state.fighters[1].state == "block", "hold back blocks a mid")
+	check(g.state.fighters[1].hp == full(g, 1) and g.state.fighters[1].state == "block", "hold back blocks a mid")
 	g = close_game()
 	for t in range(10): g.step([{"y": 1, "buttons": 2 if t == 0 else 0}, {"x": 1}])
-	check(g.state.fighters[1].hp < 1000, "crouching light kick is a low that beats standing guard")
+	check(g.state.fighters[1].hp < full(g, 1), "crouching light kick is a low that beats standing guard")
 	g = close_game()
 	for t in range(10): g.step([{"y": 1, "buttons": 2 if t == 0 else 0}, {"x": 1, "y": 1}])
-	check(g.state.fighters[1].hp == 1000, "crouching guard blocks lows")
+	check(g.state.fighters[1].hp == full(g, 1), "crouching guard blocks lows")
 	g = close_game()
 	for t in range(10): g.step([{"buttons": 2 if t == 0 else 0}, {"x": 1, "y": 1}])
-	check(g.state.fighters[1].hp == 1000 and g.data[0].moves.b.level == "mid", "standing light kick is a mid blocked low")
+	check(g.state.fighters[1].hp == full(g, 1) and g.data[0].moves.b.level == "mid", "standing light kick is a mid blocked low")
 	g = close_game(100)
 	for t in range(24): g.step([{"buttons": 8 if t == 0 else 0}, {"x": 1, "y": 1}])
-	check(g.state.fighters[1].hp < 1000, "standing heavy kick is an overhead that beats crouching guard")
+	check(g.state.fighters[1].hp < full(g, 1), "standing heavy kick is an overhead that beats crouching guard")
 	g = close_game(100)
 	for t in range(24): g.step([{"buttons": 8 if t == 0 else 0}, {"x": 1}])
-	check(g.state.fighters[1].hp == 1000, "standing guard blocks the overhead")
+	check(g.state.fighters[1].hp == full(g, 1), "standing guard blocks the overhead")
 	g = close_game()
 	for t in range(5): g.step([{"buttons": 1 if t == 0 else 0}, {"buttons": 1 if t == 0 else 0}])
-	check(g.state.fighters[0].hp < 1000 and g.state.fighters[1].hp < 1000, "simultaneous attacks trade")
+	check(g.state.fighters[0].hp < full(g, 0) and g.state.fighters[1].hp < full(g, 1), "simultaneous attacks trade")
 	g = Combat.new()
 	H.qcf(g, 1)
 	check(g.state.fighters[0].move == "special", "236+LP motion")
@@ -160,7 +163,7 @@ func _throws() -> void:
 	check(g.state.fighters[1].state == "thrown" and g.state.fighters[0].state == "throw_hold", "forward HP starts the scripted close throw")
 	check(int(g.state.fighters[1].throw_tech_window) <= Combat.TECH_WINDOW and Combat.TECH_WINDOW == 12, "throw tech window is 12 ticks")
 	g.step([neutral(), {"buttons": 4}])
-	check(g.state.fighters[1].state == "block" and g.state.fighters[1].hp == 1000, "HP breaks the close throw inside the window")
+	check(g.state.fighters[1].state == "block" and g.state.fighters[1].hp == full(g, 1), "HP breaks the close throw inside the window")
 	g = close_game()
 	var throw_total := 0
 	for stage in g.data[0].moves.throw.throw_script.stages: throw_total += int(stage.damage)
@@ -169,7 +172,7 @@ func _throws() -> void:
 		g.step([{"x": 1, "buttons": 4 if t == 0 else 0}, {"buttons": 4} if grabbed >= 0 and t == grabbed + 30 else neutral()])
 		if grabbed < 0 and g.state.fighters[1].state == "thrown": grabbed = t
 		if g.state.fighters[1].state == "down": break
-	check(g.state.fighters[1].state == "down" and g.state.fighters[1].hp == 1000 - throw_total and throw_total == 130, "late tech fails; the throw deals 130 and knocks down")
+	check(g.state.fighters[1].state == "down" and g.state.fighters[1].hp == full(g, 1) - throw_total and throw_total == 130, "late tech fails; the throw deals 130 and knocks down")
 	g = close_game()
 	var p1_x: int = g.state.fighters[0].x
 	for t in range(160):
@@ -190,10 +193,10 @@ func _throws() -> void:
 	g = H.game(["atlas", "nox"], 90)
 	H.qcf(g, 1, {"x": 1})
 	H.run(g, 8, neutral(), {"x": 1})
-	check(g.state.fighters[1].hp < 950, "command throw defeats guard")
+	check(g.state.fighters[1].hp < full(g, 1), "command throw defeats guard")
 	g = close_game()
 	for t in range(7): g.step([{"x": 1, "buttons": 4 if t == 0 else 0}, {"x": -1, "buttons": 4 if t == 0 else 0}])
-	check(g.state.fighters[0].hp == 1000 and g.state.fighters[1].hp == 1000 and g.state.fighters[0].throw_immune > 0, "simultaneous throws tech without side advantage")
+	check(g.state.fighters[0].hp == full(g, 0) and g.state.fighters[1].hp == full(g, 1) and g.state.fighters[0].throw_immune > 0, "simultaneous throws tech without side advantage")
 
 func _knockdown_length(press: bool) -> int:
 	var g = close_game(110)
@@ -235,7 +238,7 @@ func _juggles_and_knockdowns() -> void:
 	victim.air_knockdown = true
 	g.state.fighters[0].x = int(victim.x) - 8000
 	g.step([{"buttons": 4}, neutral()])
-	var juggle_hp: int = victim.hp
+	var juggle_hp: int = int(victim.hp)
 	H.run(g, 12)
 	check(g.state.fighters[1].hp == juggle_hp, "juggle limit: a 4th juggle hit whiffs")
 	# Air-to-air: a jumping victim hit by a light lands on its feet (air reset), not in knockdown.
@@ -293,7 +296,7 @@ func _v2_rules() -> void:
 	g = H.game(["cinder", "vale"], 110)
 	H.qcf(g, 4, {"x": 1})
 	H.run(g, 30, neutral(), {"x": 1})
-	var chip: int = 920 - int(g.state.fighters[1].hp)
+	var chip: int = full(g, 1) - int(g.state.fighters[1].hp)
 	check(chip == int(g.data[0].moves.special_alt.damage) / 8, "special chip is 1/8 damage (%d)" % chip)
 	g = H.game(["vale", "cinder"], 100)
 	g.state.fighters[0].meter = 1000
@@ -308,7 +311,7 @@ func _v2_rules() -> void:
 	g.state.fighters[1].stun = 30
 	g.step([{"buttons": 1}, neutral()])
 	H.run(g, 4)
-	check(g.state.fighters[1].hp == 1000 - 35 * 80 / 100, "third combo hit is scaled to 80%")
+	check(g.state.fighters[1].hp == full(g, 1) - 35 * 80 / 100, "third combo hit is scaled to 80%")
 	# Counter hit: +10% damage and extra hitstun against a move in startup.
 	g = close_game(100)
 	var normal = close_game(100)
@@ -319,7 +322,7 @@ func _v2_rules() -> void:
 	normal.step([{"buttons": 1}, neutral()])
 	H.run(g, 4)
 	H.run(normal, 4)
-	check(g.state.fighters[1].hp == 1000 - 35 * 110 / 100 and int(g.state.fighters[1].stun) == int(normal.state.fighters[1].stun) + Combat.COUNTER_STUN.light, "counter hit adds 10% damage and 2 hitstun")
+	check(g.state.fighters[1].hp == full(g, 1) - 35 * 110 / 100 and int(g.state.fighters[1].stun) == int(normal.state.fighters[1].stun) + Combat.COUNTER_STUN.light, "counter hit adds 10% damage and 2 hitstun")
 	# Hit events carry a contact point inside the hurtbox for effects.
 	g = close_game()
 	var point := Vector2.ZERO
@@ -350,7 +353,7 @@ func _determinism() -> void:
 	g = Combat.new(["atlas", "vale"], {"training": true})
 	g.state.fighters[1].hp = 100
 	for t in range(100): g.step([neutral(), neutral()])
-	check(g.state.time == 5940 and g.state.fighters[1].hp == 920 and g.state.fighters[0].meter == 3000, "training infinite timer, resources and idle healing")
+	check(g.state.time == 5940 and g.state.fighters[1].hp == full(g, 1) and g.state.fighters[0].meter == 3000, "training infinite timer, resources and idle healing")
 	var training_restore = Combat.new()
 	training_restore.restore(JSON.parse_string(JSON.stringify(g.snapshot())))
 	training_restore.step([neutral(), neutral()])

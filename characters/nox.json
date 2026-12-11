@@ -1,6 +1,6 @@
 {
   "role": "ZONER",
-  "health": 950,
+  "health": 1090,
   "speed": 378,
   "jump": -1420,
   "width": 59,
@@ -722,5 +722,35 @@
   ],
   "ending": "NOX 举着奖杯赶在日出前回到古堡，拉上第七层遮光窗帘，心满意足地睡了个白天。",
   "back_speed": 302,
-  "jump_speed": 416
+  "jump_speed": 416,
+  "ai": {
+    "anti_air": "c",
+    "poke": "crouch_b",
+    "punish": [
+      "special",
+      "special_3",
+      "c",
+      "a"
+    ],
+    "zoning": "",
+    "command_throw": "",
+    "bnb": [
+      "crouch_a",
+      "crouch_c",
+      "special"
+    ],
+    "reach": {
+      "a": 113,
+      "b": 180,
+      "c": 256,
+      "d": 187,
+      "crouch_a": 114,
+      "crouch_b": 157,
+      "crouch_c": 202,
+      "crouch_d": 203,
+      "special": 323,
+      "special_alt": 232,
+      "special_3": 160
+    }
+  }
 }

@@ -52,7 +52,7 @@ F8 修改 1P 键位（Shift+F8 改 2P，旧版配置自动迁移），F4 出招�
 | 第二排 | SURI（泰拳）· JIN（跆拳道）· MEI（散打）· AKIRA（冲绳空手道）· REN（柔道） |
 | 第三排 | AYU（朋卡克席拉）· RAFA（菲律宾电掣拳法）· DAE（朝鲜族摔跤）· CELINE（萨瓦特）· BIANCA（意大利镜影掌法） |
 | 第四排 | LUANA（卡波耶拉）· AMADOU（拉姆摔跤）· TARIQ（埃及火轮拳）· OLGA（桑搏）· MATEO（墨西哥自由摔角） |
-| 最终 Boss | 烬王 EMBER（1400 HP，半血进入二阶段并获得一次霸体） |
+| 最终 Boss | 烬王 EMBER（1820 HP，半血进入二阶段并获得一次霸体） |
 
 ## 验证
 - `PYTHONDONTWRITEBYTECODE=1 python3 tools/create_data.py --check`：21 份角色 JSON 与生成器一致（禁止手改 JSON）。

@@ -6,7 +6,7 @@
   "weapon": "白丝手套",
   "strength": "长掌截击和弓步进身",
   "weakness": "贴身长掌有空档",
-  "health": 900,
+  "health": 1210,
   "speed": 433,
   "jump": -1427,
   "width": 61,
@@ -19,7 +19,7 @@
       "startup": 4,
       "active": 3,
       "recovery": 12,
-      "damage": 30,
+      "damage": 33,
       "hitstun": 16,
       "blockstun": 12,
       "hitstop": 8,
@@ -56,7 +56,7 @@
       "startup": 8,
       "active": 3,
       "recovery": 21,
-      "damage": 44,
+      "damage": 48,
       "hitstun": 25,
       "blockstun": 21,
       "hitstop": 8,
@@ -91,7 +91,7 @@
       "startup": 11,
       "active": 3,
       "recovery": 27,
-      "damage": 80,
+      "damage": 88,
       "hitstun": 32,
       "blockstun": 22,
       "hitstop": 11,
@@ -123,7 +123,7 @@
       "startup": 19,
       "active": 4,
       "recovery": 28,
-      "damage": 91,
+      "damage": 100,
       "hitstun": 33,
       "blockstun": 26,
       "hitstop": 11,
@@ -149,7 +149,7 @@
       "startup": 4,
       "active": 3,
       "recovery": 12,
-      "damage": 25,
+      "damage": 27,
       "hitstun": 16,
       "blockstun": 12,
       "hitstop": 8,
@@ -188,7 +188,7 @@
       "startup": 8,
       "active": 3,
       "recovery": 21,
-      "damage": 40,
+      "damage": 44,
       "hitstun": 25,
       "blockstun": 21,
       "hitstop": 8,
@@ -225,7 +225,7 @@
       "startup": 13,
       "active": 3,
       "recovery": 31,
-      "damage": 72,
+      "damage": 79,
       "hitstun": 36,
       "blockstun": 26,
       "hitstop": 11,
@@ -259,7 +259,7 @@
       "startup": 14,
       "active": 4,
       "recovery": 26,
-      "damage": 85,
+      "damage": 93,
       "hitstun": 31,
       "blockstun": 17,
       "hitstop": 11,
@@ -288,7 +288,7 @@
       "startup": 4,
       "active": 3,
       "recovery": 12,
-      "damage": 30,
+      "damage": 33,
       "hitstun": 18,
       "blockstun": 14,
       "hitstop": 8,
@@ -316,7 +316,7 @@
       "startup": 11,
       "active": 3,
       "recovery": 27,
-      "damage": 80,
+      "damage": 88,
       "hitstun": 24,
       "blockstun": 18,
       "hitstop": 11,
@@ -344,7 +344,7 @@
       "startup": 10,
       "active": 5,
       "recovery": 26,
-      "damage": 108,
+      "damage": 118,
       "hitstun": 32,
       "blockstun": 18,
       "hitstop": 11,
@@ -375,7 +375,7 @@
       "startup": 11,
       "active": 4,
       "recovery": 27,
-      "damage": 114,
+      "damage": 125,
       "hitstun": 32,
       "blockstun": 18,
       "hitstop": 11,
@@ -440,26 +440,26 @@
       "hits": [
         [
           1,
-          48
+          52
         ],
         [
           6,
-          48
+          52
         ],
         [
           11,
-          48
+          52
         ],
         [
           16,
-          48
+          52
         ],
         [
           22,
-          70
+          77
         ]
       ],
-      "damage": 48,
+      "damage": 52,
       "hit_stun": [
         13,
         13,
@@ -496,7 +496,7 @@
         1,
         10
       ],
-      "damage": 60,
+      "damage": 66,
       "push": 900,
       "hitbox": [
         10,
@@ -509,7 +509,7 @@
         "stages": [
           {
             "frames": 8,
-            "damage": 40,
+            "damage": 44,
             "atk_frame": 1,
             "atk_dx": 180,
             "atk_dy": 0,
@@ -523,7 +523,7 @@
           },
           {
             "frames": 8,
-            "damage": 40,
+            "damage": 44,
             "atk_frame": 2,
             "atk_dx": 180,
             "atk_dy": 0,
@@ -537,7 +537,7 @@
           },
           {
             "frames": 8,
-            "damage": 40,
+            "damage": 44,
             "atk_frame": 3,
             "atk_dx": 180,
             "atk_dy": 0,
@@ -551,7 +551,7 @@
           },
           {
             "frames": 8,
-            "damage": 40,
+            "damage": 44,
             "atk_frame": 4,
             "atk_dx": 180,
             "atk_dy": 0,
@@ -565,7 +565,7 @@
           },
           {
             "frames": 8,
-            "damage": 40,
+            "damage": 44,
             "atk_frame": 1,
             "atk_dx": 180,
             "atk_dy": 0,
@@ -579,7 +579,7 @@
           },
           {
             "frames": 16,
-            "damage": 140,
+            "damage": 154,
             "atk_frame": 7,
             "atk_dx": 0,
             "atk_dy": 0,
@@ -623,7 +623,7 @@
         "stages": [
           {
             "frames": 13,
-            "damage": 33,
+            "damage": 36,
             "atk_frame": 1,
             "atk_dx": 0,
             "atk_dy": 0,
@@ -637,7 +637,7 @@
           },
           {
             "frames": 15,
-            "damage": 42,
+            "damage": 46,
             "atk_frame": 4,
             "atk_dx": 0,
             "atk_dy": 0,
@@ -651,7 +651,7 @@
           },
           {
             "frames": 15,
-            "damage": 55,
+            "damage": 60,
             "atk_frame": 7,
             "atk_dx": 0,
             "atk_dy": 0,
@@ -679,7 +679,7 @@
       "startup": 17,
       "active": 3,
       "recovery": 18,
-      "damage": 72,
+      "damage": 79,
       "hitstun": 22,
       "blockstun": 8,
       "hitstop": 11,
@@ -716,7 +716,7 @@
       "startup": 8,
       "active": 3,
       "recovery": 21,
-      "damage": 44,
+      "damage": 48,
       "hitstun": 18,
       "blockstun": 14,
       "hitstop": 8,
@@ -745,7 +745,7 @@
       "startup": 9,
       "active": 4,
       "recovery": 28,
-      "damage": 91,
+      "damage": 100,
       "hitstun": 24,
       "blockstun": 18,
       "hitstop": 11,
@@ -781,5 +781,35 @@
   ],
   "ending": "BIANCA 优雅欠身致意，随后在赛后晚宴上亲手没收了厨房里所有的菠萝罐头。",
   "back_speed": 346,
-  "jump_speed": 476
+  "jump_speed": 476,
+  "ai": {
+    "anti_air": "c",
+    "poke": "c",
+    "punish": [
+      "special",
+      "c",
+      "special_3",
+      "a"
+    ],
+    "zoning": "",
+    "command_throw": "",
+    "bnb": [
+      "crouch_a",
+      "crouch_c",
+      "special"
+    ],
+    "reach": {
+      "a": 96,
+      "b": 145,
+      "c": 238,
+      "d": 155,
+      "crouch_a": 99,
+      "crouch_b": 154,
+      "crouch_c": 185,
+      "crouch_d": 176,
+      "special": 299,
+      "special_alt": 172,
+      "special_3": 167
+    }
+  }
 }

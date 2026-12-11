@@ -1,6 +1,6 @@
 {
   "role": "GRAPPLER",
-  "health": 1150,
+  "health": 1050,
   "speed": 317,
   "jump": -1377,
   "width": 79,
@@ -709,5 +709,34 @@
   ],
   "ending": "ATLAS 扛着奖金回到山顶道场，顺手一脚把塌了半年的院墙又震塌了一次。",
   "back_speed": 254,
-  "jump_speed": 349
+  "jump_speed": 349,
+  "ai": {
+    "anti_air": "c",
+    "poke": "crouch_b",
+    "punish": [
+      "special_alt",
+      "c",
+      "a"
+    ],
+    "zoning": "",
+    "command_throw": "special",
+    "bnb": [
+      "crouch_a",
+      "crouch_c",
+      "special_alt"
+    ],
+    "reach": {
+      "a": 105,
+      "b": 126,
+      "c": 149,
+      "d": 166,
+      "crouch_a": 106,
+      "crouch_b": 130,
+      "crouch_c": 155,
+      "crouch_d": 182,
+      "special": 147,
+      "special_alt": 320,
+      "special_3": 131
+    }
+  }
 }

@@ -6,7 +6,7 @@
   "weapon": "柔道衣",
   "strength": "短距离抓投威胁",
   "weakness": "远处招式较短",
-  "health": 1080,
+  "health": 1250,
   "speed": 369,
   "jump": -1392,
   "width": 73,
@@ -709,5 +709,34 @@
   ],
   "ending": "REN 拿完奖杯连合影都没拍，一路狂奔滑铲进末班电车，刚好赶上打卡。",
   "back_speed": 295,
-  "jump_speed": 406
+  "jump_speed": 406,
+  "ai": {
+    "anti_air": "c",
+    "poke": "crouch_b",
+    "punish": [
+      "special_alt",
+      "c",
+      "a"
+    ],
+    "zoning": "",
+    "command_throw": "special",
+    "bnb": [
+      "crouch_a",
+      "crouch_c",
+      "special_alt"
+    ],
+    "reach": {
+      "a": 76,
+      "b": 96,
+      "c": 108,
+      "d": 107,
+      "crouch_a": 80,
+      "crouch_b": 104,
+      "crouch_c": 121,
+      "crouch_d": 128,
+      "special": 109,
+      "special_alt": 170,
+      "special_3": 128
+    }
+  }
 }

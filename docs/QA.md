@@ -8,7 +8,13 @@
 | Headless 全量 | `sh tools/test.sh` | 每组打印各自标记并以 `ALL_SUITES_OK` 结束；任何组非零退出、超时（默认 900 秒，`TEST_TIMEOUT` 可调）、`SCRIPT ERROR` 或缺少标记都会立即失败 |
 | 真窗口冒烟 | `sh tools/run.sh -- --smoke` | 打印 `TUTORIAL_WINDOW_OK`、`MENU_FLOW_OK`、`FOUR_ROSTER_FLOW_OK`、`REPLAY_FILE_OK inputs=240`、`WINDOW_SMOKE_OK tick=240`、`ROUND_ART_OK`、`SUPER_ART_OK`，截图写入 `builds/v8-*.png` |
 
-各组标记：`RESULT n/n passed`（test_combat）、`FRAME_DATA_QA measured=N failures=0`、`MATCH_FLOW_QA failures=0`、`FIGHTER_ART_QA fighters=20 failures=0`、`WEAPON_TUTORIAL_QA failures=0`、`ROLL_STANCES_QA failures=0`、`STYLE_QA failures=0`、`BOSS_QA failures=0`、`ASSET_QA cues=N failures=0`、`ROSTER_QA matches=400 failures=0`。单组日志在 `builds/test-logs/`。
+各组标记：`RESULT n/n passed`（test_combat）、`FRAME_DATA_QA measured=N failures=0`、`MATCH_FLOW_QA failures=0`、`FIGHTER_ART_QA fighters=20 failures=0`、`WEAPON_TUTORIAL_QA failures=0`、`ROLL_STANCES_QA failures=0`、`STYLE_QA failures=0`、`BOSS_QA failures=0`、`ASSET_QA cues=N failures=0`、`AI_QA failures=0`、`ROSTER_QA matches=800 failures=0`。单组日志在 `builds/test-logs/`。
+
+## v2.0-dev M4 AI 与平衡（2026-12-12）
+- `sh tools/test.sh` 全部 12 组通过；`ROSTER_QA matches=800 failures=0 p1=48% mean_ticks=3226 max_combo=11`。
+- 平衡验收（普通对普通、两条决策流）：P1 胜率 45–55%、每人胜率 35–65%（实测 37–61%）、平均每回合 1800–3600 tick（实测约 54 秒）、最长连段 ≤12 击且 ≤55% 生命、超必杀 0.6–1.5 次 / 回合；结果写入 `builds/roster_report.json`。
+- `AI_QA failures=0`：普通难度挡下 68% 中段、对空率 易 0 / 普通 50 / 难 70、困难难度惩罚空扫 14/20、轻攻击命中后接续 43/43、困难对简单 40/40 胜、乱按轻拳对普通仅 1/30 胜。
+- 冒烟全部标记通过。
 
 ## v2.0-dev M3 手感重做（2026-12-12）
 - `sh tools/test.sh` 全部通过：`RESULT 60/60`、`FRAME_DATA_QA measured=310 failures=0`、`MATCH_FLOW_QA failures=0`、`ROSTER_QA matches=400 failures=0 max_combo=13`。

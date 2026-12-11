@@ -6,7 +6,7 @@
   "weapon": "缠手",
   "strength": "肘膝抢近身",
   "weakness": "手短，进身风险高",
-  "health": 1010,
+  "health": 1380,
   "speed": 421,
   "jump": -1406,
   "width": 61,
@@ -816,5 +816,35 @@
   ],
   "ending": "SURI 举起拳头宣布今晚曼谷夜市烧烤全部半价，结果一记旋风膝把摊主的烤串吹上了天。",
   "back_speed": 337,
-  "jump_speed": 463
+  "jump_speed": 463,
+  "ai": {
+    "anti_air": "c",
+    "poke": "crouch_b",
+    "punish": [
+      "special_alt",
+      "c",
+      "special_3",
+      "a"
+    ],
+    "zoning": "special",
+    "command_throw": "",
+    "bnb": [
+      "crouch_a",
+      "crouch_c",
+      "special_3"
+    ],
+    "reach": {
+      "a": 89,
+      "b": 112,
+      "c": 108,
+      "d": 105,
+      "crouch_a": 93,
+      "crouch_b": 120,
+      "crouch_c": 121,
+      "crouch_d": 133,
+      "special": 173,
+      "special_alt": 172,
+      "special_3": 174
+    }
+  }
 }

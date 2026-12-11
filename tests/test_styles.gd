@@ -84,7 +84,7 @@ func _check_chains() -> void:
 		for event in game.events:
 			if event.type == "move_start" and int(event.target) == 0:
 				moves_seen.append(event.move)
-	_require(moves_seen == ["crouch_b", "crouch_c"] and game.state.fighters[1].hp < 920,
+	_require(moves_seen == ["crouch_b", "crouch_c"] and game.state.fighters[1].hp < int(game.state.fighters[1].max_hp),
 		"crouch LP -> crouch LK -> crouch HP chains with one press per hit (%s, hp %d, combo %d)" % [str(moves_seen), game.state.fighters[1].hp, game.state.fighters[1].combo])
 	game = H.game(["cinder", "vale"], 90)
 	game.step([{"buttons": 1}, NEUTRAL])
@@ -104,13 +104,13 @@ func _check_crouch_kicks() -> void:
 		_require(game.state.fighters[0].move == "crouch_b" and game.hurtbox(0).size.y == float(Combat.CROUCH_HEIGHT), id + " S+J triggers low crouch_b")
 		for tick in range(16):
 			game.step([{"y": 1}, {"x": 1} if tick >= int(probe.data[0].moves.crouch_b.startup) - 2 else NEUTRAL])
-		_require(game.state.fighters[1].hp < 1000, id + " crouch_b beats standing guard")
+		_require(game.state.fighters[1].hp < int(game.state.fighters[1].max_hp), id + " crouch_b beats standing guard")
 		game = H.game([id, "cinder"], H.reach_gap(probe, "crouch_d"))
 		game.step([{"y": 1, "buttons": 8}, NEUTRAL])
 		_require(game.state.fighters[0].move == "crouch_d", id + " S+K triggers low crouch_d sweep")
 		for tick in range(24):
 			game.step([{"y": 1}, {"x": 1} if tick >= int(probe.data[0].moves.crouch_d.startup) - 2 else NEUTRAL])
-		_require(game.state.fighters[1].hp < 1000 and game.state.fighters[1].state == "down", id + " crouch_d sweep beats standing guard and knocks down")
+		_require(game.state.fighters[1].hp < int(game.state.fighters[1].max_hp) and game.state.fighters[1].state == "down", id + " crouch_d sweep beats standing guard and knocks down")
 
 func _check_supers() -> void:
 	# 1. 236236+HP with one bar fires the multi-hit super and spends exactly 1000 meter.
@@ -158,7 +158,7 @@ func _check_supers() -> void:
 		game.step([input, NEUTRAL])
 	game.step([{"x": 1, "buttons": 8}, {"buttons": 1}])
 	H.run(game, 4)
-	_require(game.state.fighters[0].hp == 1000, "climax startup is invulnerable")
+	_require(game.state.fighters[0].hp == int(game.state.fighters[0].max_hp), "climax startup is invulnerable")
 
 func _check_motion_shortcuts() -> void:
 	var game = H.game(["cinder", "vale"], 120)
@@ -188,11 +188,11 @@ func _check_cinder() -> void:
 	for tick in range(20):
 		game.step([{"buttons": 4 if tick == 0 else 0}, {"buttons": 1 if tick == 2 else 0}])
 		shield = shield or H.saw_event(game, "shield")
-	_require(shield and game.state.fighters[0].hp == 1000, "Cinder shoulder braces against an incoming mid")
+	_require(shield and game.state.fighters[0].hp == int(game.state.fighters[0].max_hp), "Cinder shoulder braces against an incoming mid")
 	game = H.game(["cinder", "vale"], 85)
 	for tick in range(16):
 		game.step([{"buttons": 4 if tick == 0 else 0}, {"y": 1, "buttons": 2 if tick == 1 else 0}])
-	_require(game.state.fighters[0].hp < 1000, "a low attack bypasses the shoulder guard")
+	_require(game.state.fighters[0].hp < int(game.state.fighters[0].max_hp), "a low attack bypasses the shoulder guard")
 
 func _check_vale() -> void:
 	var game = H.game(["vale", "cinder"], 85)
@@ -210,19 +210,19 @@ func _check_atlas() -> void:
 	var game = H.game(["atlas", "vale"], 112)
 	game.step([{"buttons": 4}, NEUTRAL])
 	H.run(game, 14)
-	_require(game.state.fighters[1].state == "down" and game.state.fighters[1].hp < 920, "Atlas heavy knocks a grounded opponent down")
+	_require(game.state.fighters[1].state == "down" and game.state.fighters[1].hp < int(game.state.fighters[1].max_hp), "Atlas heavy knocks a grounded opponent down")
 	game = H.game(["atlas", "vale"], 112)
 	game.step([{"buttons": 4}, NEUTRAL])
 	for tick in range(14):
 		game.step([NEUTRAL, {"x": 1} if tick > 8 else NEUTRAL])
-	_require(game.state.fighters[1].state != "down" and game.state.fighters[1].hp == 920, "a blocked Atlas heavy cannot knock down and deals no chip")
+	_require(game.state.fighters[1].state != "down" and game.state.fighters[1].hp == int(game.state.fighters[1].max_hp), "a blocked Atlas heavy cannot knock down and deals no chip")
 
 func _check_nox() -> void:
 	for gap in [72, 232]:
 		var game = H.game(["nox", "cinder"], gap)
 		game.step([{"buttons": 4}, NEUTRAL])
 		H.run(game, 24)
-		_require((game.state.fighters[1].hp < 1000) == (gap > 150), "Nox point thrust rewards range and has a close blind spot (gap %d)" % gap)
+		_require((game.state.fighters[1].hp < int(game.state.fighters[1].max_hp)) == (gap > 150), "Nox point thrust rewards range and has a close blind spot (gap %d)" % gap)
 
 func _check_waves() -> void:
 	for id in ["akira", "tariq"]:
@@ -233,7 +233,7 @@ func _check_waves() -> void:
 			game.step([NEUTRAL, NEUTRAL])
 			if game.state.waves.size() == 1:
 				spawned = true
-		_require(spawned and game.state.fighters[1].hp < 1000, id + " special wave travels and hits at range")
+		_require(spawned and game.state.fighters[1].hp < int(game.state.fighters[1].max_hp), id + " special wave travels and hits at range")
 
 func _check_kofi_guard() -> void:
 	var game = H.game(["kofi", "cinder"], 80)
@@ -251,11 +251,11 @@ func _check_olga_hybrid() -> void:
 	H.qcf(game, 1)
 	for tick in range(20):
 		game.step([NEUTRAL, {"x": 1} if tick > 4 else NEUTRAL])
-	_require(game.state.fighters[1].state == "down" and game.state.fighters[1].hp < 1000, "Olga low ankle-pick beats standing guard and knocks down")
+	_require(game.state.fighters[1].state == "down" and game.state.fighters[1].hp < int(game.state.fighters[1].max_hp), "Olga low ankle-pick beats standing guard and knocks down")
 	game = H.game(["olga", "cinder"], 80)
 	H.qcf(game, 4, {"x": 1})
 	H.run(game, 12, NEUTRAL, {"x": 1})
-	_require(game.state.fighters[1].hp < 1000, "Olga command throw defeats standing guard")
+	_require(game.state.fighters[1].hp < int(game.state.fighters[1].max_hp), "Olga command throw defeats standing guard")
 
 func _check_mateo_flyer() -> void:
 	var game = H.game(["mateo", "cinder"], 120)
@@ -265,13 +265,13 @@ func _check_mateo_flyer() -> void:
 		game.step([NEUTRAL, {"x": 1, "y": 1}])
 		if game.state.fighters[0].y < 0:
 			lifted = true
-	_require(lifted and game.state.fighters[1].hp < 1000, "Mateo flying overhead lifts off and beats crouch guard")
+	_require(lifted and game.state.fighters[1].hp < int(game.state.fighters[1].max_hp), "Mateo flying overhead lifts off and beats crouch guard")
 
 func _check_bianca_reach() -> void:
 	var game = H.game(["bianca", "cinder"], 192)
 	game.step([{"buttons": 4}, NEUTRAL])
 	H.run(game, 18)
-	_require(game.state.fighters[1].hp < 1000, "Bianca long palm connects at long range")
+	_require(game.state.fighters[1].hp < int(game.state.fighters[1].max_hp), "Bianca long palm connects at long range")
 
 func _check_scripted_throws() -> void:
 	for id in Combat.ROSTER:
@@ -356,7 +356,7 @@ func _check_special3_and_traits() -> void:
 	for t in range(18):
 		bia_g.step([NEUTRAL, {"buttons": 1} if t == 1 else NEUTRAL])
 		countered = countered or H.saw_event(bia_g, "mirror_counter")
-	_require(countered and bia_g.state.fighters[0].hp == bia_g.data[0].health and bia_g.state.fighters[1].hp < 1000,
+	_require(countered and bia_g.state.fighters[0].hp == bia_g.data[0].health and bia_g.state.fighters[1].hp < int(bia_g.state.fighters[1].max_hp),
 		"Bianca mirror counter punishes an incoming mid strike")
 
 func _check_spacing() -> void:

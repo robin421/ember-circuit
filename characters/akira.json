@@ -6,7 +6,7 @@
   "weapon": "护腕",
   "strength": "劲拳气浪与止步反击",
   "weakness": "气浪收招长，怕强攻贴身",
-  "health": 975,
+  "health": 1270,
   "speed": 410,
   "jump": -1448,
   "width": 61,
@@ -19,7 +19,7 @@
       "startup": 4,
       "active": 3,
       "recovery": 10,
-      "damage": 36,
+      "damage": 38,
       "hitstun": 15,
       "blockstun": 11,
       "hitstop": 8,
@@ -56,7 +56,7 @@
       "startup": 8,
       "active": 3,
       "recovery": 17,
-      "damage": 51,
+      "damage": 54,
       "hitstun": 22,
       "blockstun": 18,
       "hitstop": 8,
@@ -91,7 +91,7 @@
       "startup": 10,
       "active": 4,
       "recovery": 23,
-      "damage": 95,
+      "damage": 101,
       "hitstun": 30,
       "blockstun": 20,
       "hitstop": 11,
@@ -123,7 +123,7 @@
       "startup": 18,
       "active": 4,
       "recovery": 28,
-      "damage": 98,
+      "damage": 104,
       "hitstun": 33,
       "blockstun": 26,
       "hitstop": 11,
@@ -149,7 +149,7 @@
       "startup": 4,
       "active": 3,
       "recovery": 10,
-      "damage": 31,
+      "damage": 33,
       "hitstun": 15,
       "blockstun": 11,
       "hitstop": 8,
@@ -188,7 +188,7 @@
       "startup": 8,
       "active": 3,
       "recovery": 17,
-      "damage": 47,
+      "damage": 50,
       "hitstun": 22,
       "blockstun": 18,
       "hitstop": 8,
@@ -225,7 +225,7 @@
       "startup": 12,
       "active": 4,
       "recovery": 27,
-      "damage": 87,
+      "damage": 93,
       "hitstun": 34,
       "blockstun": 24,
       "hitstop": 11,
@@ -259,7 +259,7 @@
       "startup": 13,
       "active": 4,
       "recovery": 26,
-      "damage": 92,
+      "damage": 98,
       "hitstun": 31,
       "blockstun": 17,
       "hitstop": 11,
@@ -288,7 +288,7 @@
       "startup": 4,
       "active": 3,
       "recovery": 10,
-      "damage": 36,
+      "damage": 38,
       "hitstun": 18,
       "blockstun": 14,
       "hitstop": 8,
@@ -316,7 +316,7 @@
       "startup": 10,
       "active": 4,
       "recovery": 23,
-      "damage": 95,
+      "damage": 101,
       "hitstun": 24,
       "blockstun": 18,
       "hitstop": 11,
@@ -344,7 +344,7 @@
       "startup": 11,
       "active": 4,
       "recovery": 27,
-      "damage": 96,
+      "damage": 102,
       "hitstun": 32,
       "blockstun": 22,
       "hitstop": 11,
@@ -377,7 +377,7 @@
       "startup": 9,
       "active": 5,
       "recovery": 26,
-      "damage": 124,
+      "damage": 132,
       "hitstun": 32,
       "blockstun": 12,
       "hitstop": 11,
@@ -427,7 +427,7 @@
       "startup": 10,
       "active": 4,
       "recovery": 34,
-      "damage": 240,
+      "damage": 256,
       "hitstun": 40,
       "blockstun": 22,
       "hitbox": [
@@ -465,7 +465,7 @@
         1,
         10
       ],
-      "damage": 60,
+      "damage": 64,
       "push": 900,
       "hitbox": [
         10,
@@ -478,7 +478,7 @@
         "stages": [
           {
             "frames": 8,
-            "damage": 40,
+            "damage": 42,
             "atk_frame": 1,
             "atk_dx": 0,
             "atk_dy": 0,
@@ -492,7 +492,7 @@
           },
           {
             "frames": 8,
-            "damage": 40,
+            "damage": 42,
             "atk_frame": 2,
             "atk_dx": 0,
             "atk_dy": 0,
@@ -506,7 +506,7 @@
           },
           {
             "frames": 8,
-            "damage": 40,
+            "damage": 42,
             "atk_frame": 3,
             "atk_dx": 0,
             "atk_dy": 0,
@@ -520,7 +520,7 @@
           },
           {
             "frames": 8,
-            "damage": 40,
+            "damage": 42,
             "atk_frame": 1,
             "atk_dx": 0,
             "atk_dy": 0,
@@ -534,7 +534,7 @@
           },
           {
             "frames": 20,
-            "damage": 180,
+            "damage": 192,
             "atk_frame": 6,
             "atk_dx": 0,
             "atk_dy": 0,
@@ -578,7 +578,7 @@
         "stages": [
           {
             "frames": 13,
-            "damage": 34,
+            "damage": 36,
             "atk_frame": 1,
             "atk_dx": 0,
             "atk_dy": 0,
@@ -592,7 +592,7 @@
           },
           {
             "frames": 14,
-            "damage": 43,
+            "damage": 46,
             "atk_frame": 4,
             "atk_dx": 0,
             "atk_dy": 0,
@@ -606,7 +606,7 @@
           },
           {
             "frames": 15,
-            "damage": 53,
+            "damage": 56,
             "atk_frame": 7,
             "atk_dx": 0,
             "atk_dy": 0,
@@ -634,7 +634,7 @@
       "startup": 8,
       "active": 8,
       "recovery": 22,
-      "damage": 48,
+      "damage": 50,
       "hitstun": 27,
       "blockstun": 7,
       "hitstop": 11,
@@ -664,11 +664,11 @@
       "hits": [
         [
           1,
-          48
+          50
         ],
         [
           5,
-          48
+          50
         ]
       ],
       "hit_stun": [
@@ -683,7 +683,7 @@
       "startup": 8,
       "active": 3,
       "recovery": 17,
-      "damage": 51,
+      "damage": 54,
       "hitstun": 18,
       "blockstun": 14,
       "hitstop": 8,
@@ -712,7 +712,7 @@
       "startup": 9,
       "active": 4,
       "recovery": 28,
-      "damage": 98,
+      "damage": 104,
       "hitstun": 24,
       "blockstun": 18,
       "hitstop": 11,
@@ -748,5 +748,35 @@
   ],
   "ending": "AKIRA 捧着奖杯回到冲绳海边，又对着太平洋打了三千记正拳——这一次，浪花真的停了。",
   "back_speed": 328,
-  "jump_speed": 451
+  "jump_speed": 451,
+  "ai": {
+    "anti_air": "special_alt",
+    "poke": "c",
+    "punish": [
+      "special_alt",
+      "c",
+      "special_3",
+      "a"
+    ],
+    "zoning": "special",
+    "command_throw": "",
+    "bnb": [
+      "crouch_a",
+      "crouch_c",
+      "special_3"
+    ],
+    "reach": {
+      "a": 99,
+      "b": 118,
+      "c": 150,
+      "d": 128,
+      "crouch_a": 103,
+      "crouch_b": 126,
+      "crouch_c": 163,
+      "crouch_d": 149,
+      "special": 168,
+      "special_alt": 153,
+      "special_3": 189
+    }
+  }
 }

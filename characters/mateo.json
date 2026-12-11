@@ -6,7 +6,7 @@
   "weapon": "飞身护面",
   "strength": "高跳飞扑与剪腿翻摔",
   "weakness": "血量偏低，落空易受罚",
-  "health": 930,
+  "health": 1100,
   "speed": 483,
   "jump": -1683,
   "width": 61,
@@ -770,5 +770,35 @@
   ],
   "ending": "MATEO 站在擂台绳顶狂秀双二头肌，顺手给全场观众派发了一人一瓶特辣魔鬼辣椒酱。",
   "back_speed": 386,
-  "jump_speed": 531
+  "jump_speed": 531,
+  "ai": {
+    "anti_air": "c",
+    "poke": "crouch_b",
+    "punish": [
+      "special",
+      "special_3",
+      "c",
+      "a"
+    ],
+    "zoning": "",
+    "command_throw": "special_alt",
+    "bnb": [
+      "crouch_a",
+      "crouch_c",
+      "special_3"
+    ],
+    "reach": {
+      "a": 94,
+      "b": 116,
+      "c": 129,
+      "d": 132,
+      "crouch_a": 98,
+      "crouch_b": 125,
+      "crouch_c": 142,
+      "crouch_d": 153,
+      "special": 196,
+      "special_alt": 112,
+      "special_3": 228
+    }
+  }
 }

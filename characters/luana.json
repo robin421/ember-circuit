@@ -6,7 +6,7 @@
   "weapon": "护腕",
   "strength": "回旋与后撤扫腿",
   "weakness": "站直时血量偏低",
-  "health": 900,
+  "health": 1330,
   "speed": 473,
   "jump": -1619,
   "width": 61,
@@ -793,5 +793,36 @@
   ],
   "ending": "LUANA 一个后空翻跃上领奖台，把严肃的颁奖典礼硬生生办成了狂欢节花车巡游。",
   "back_speed": 378,
-  "jump_speed": 520
+  "jump_speed": 520,
+  "ai": {
+    "anti_air": "c",
+    "poke": "crouch_b",
+    "punish": [
+      "special_alt",
+      "special_3",
+      "c",
+      "special",
+      "a"
+    ],
+    "zoning": "",
+    "command_throw": "",
+    "bnb": [
+      "crouch_a",
+      "crouch_c",
+      "special"
+    ],
+    "reach": {
+      "a": 102,
+      "b": 131,
+      "c": 150,
+      "d": 140,
+      "crouch_a": 106,
+      "crouch_b": 139,
+      "crouch_c": 163,
+      "crouch_d": 161,
+      "special": 210,
+      "special_alt": 222,
+      "special_3": 239
+    }
+  }
 }

@@ -25,7 +25,7 @@ func _run() -> void:
 	game = Combat.new(["nox","cinder"],{"spawn":[512,588]})
 	_motion(game,1)
 	for tick in range(20): game.step([NEUTRAL,NEUTRAL])
-	_require(game.state.fighters[1].hp==1000,"Nox long sweep has a dead zone")
+	_require(game.state.fighters[1].hp == int(game.state.fighters[1].max_hp),"Nox long sweep has a dead zone")
 	game = Combat.new(["vale","cinder"],{"spawn":[512,600]})
 	_motion(game,4)
 	var guarded := false
@@ -41,7 +41,7 @@ func _run() -> void:
 	game = Combat.new(["atlas","vale"],{"spawn":[512,590]})
 	_motion(game,1)
 	for tick in range(15): game.step([NEUTRAL,{"y":-1} if tick==0 else NEUTRAL])
-	_require(game.state.fighters[1].hp==920,"Atlas command throw can be jumped")
+	_require(game.state.fighters[1].hp == int(game.state.fighters[1].max_hp),"Atlas command throw can be jumped")
 	_check_tutorial()
 	print("WEAPON_TUTORIAL_QA failures=",failures)
 	quit(1 if failures else 0)
@@ -127,7 +127,7 @@ func _check_showcase_moves() -> void:
 	var game = Combat.new(["cinder","vale"],{"spawn":[512,592]})
 	_motion(game,1)
 	for tick in range(12): game.step([NEUTRAL,NEUTRAL])
-	_require(game.state.fighters[1].vy < 0 and game.state.fighters[1].hp < 920,
+	_require(game.state.fighters[1].vy < 0 and game.state.fighters[1].hp < int(game.state.fighters[1].max_hp),
 		"rising axe launches an opponent")
 	game = Combat.new(["vale","cinder"],{"spawn":[512,600]})
 	_motion(game,1)
@@ -139,17 +139,17 @@ func _check_showcase_moves() -> void:
 				hits += 1
 	_require(hits == 1,"advancing spin hits only once per activation")
 	game = _start_wave(650)
-	_require(game.state.waves.size()==1 and game.state.fighters[1].hp==1000,"blade wave travels before reaching target")
+	_require(game.state.waves.size()==1 and game.state.fighters[1].hp == int(game.state.fighters[1].max_hp),"blade wave travels before reaching target")
 	var copy = Combat.new()
 	copy.restore(JSON.parse_string(JSON.stringify(game.snapshot())))
 	for tick in range(22):
 		game.step([NEUTRAL,NEUTRAL])
 		copy.step([NEUTRAL,NEUTRAL])
-	_require(game.state.waves.is_empty() and game.state.fighters[1].hp < 1000,"blade wave hits and expires once")
+	_require(game.state.waves.is_empty() and game.state.fighters[1].hp < int(game.state.fighters[1].max_hp),"blade wave hits and expires once")
 	_require(game.snapshot()==copy.snapshot(),"in-flight blade wave survives snapshot restore")
 	game = _start_wave(780)
 	for tick in range(22): game.step([NEUTRAL,NEUTRAL])
-	_require(game.state.waves.is_empty() and game.state.fighters[1].hp==1000,"blade wave has a short maximum travel range")
+	_require(game.state.waves.is_empty() and game.state.fighters[1].hp == int(game.state.fighters[1].max_hp),"blade wave has a short maximum travel range")
 
 func _start_wave(opponent_x: int):
 	var game = Combat.new(["nox","cinder"],{"training":true,"spawn":[512,round(640 + (opponent_x - 480) * 1.6)]})
@@ -168,7 +168,7 @@ func _check_shield(button: int, should_defend: bool) -> void:
 		game.step([NEUTRAL,NEUTRAL])
 		for event in game.events:
 			if event.type == "shield": defended = true
-	_require(defended == should_defend and (game.state.fighters[0].hp==1000) == should_defend,"shield timing and low bypass")
+	_require(defended == should_defend and (game.state.fighters[0].hp == int(game.state.fighters[0].max_hp)) == should_defend,"shield timing and low bypass")
 
 func _check_tutorial() -> void:
 	var main = Main.instantiate()

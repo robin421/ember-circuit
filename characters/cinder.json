@@ -1,6 +1,6 @@
 {
   "role": "BALANCED",
-  "health": 1000,
+  "health": 1250,
   "speed": 418,
   "jump": -1491,
   "width": 63,
@@ -768,5 +768,36 @@
   ],
   "ending": "CINDER 把冠军奖金全换成了新叉车，第二天一早又准时出现在船坞，工友们说他的拳头比柴油还提神。",
   "back_speed": 334,
-  "jump_speed": 460
+  "jump_speed": 460,
+  "ai": {
+    "anti_air": "special",
+    "poke": "crouch_b",
+    "punish": [
+      "special_3",
+      "special",
+      "special_alt",
+      "c",
+      "a"
+    ],
+    "zoning": "",
+    "command_throw": "",
+    "bnb": [
+      "crouch_a",
+      "crouch_c",
+      "special_3"
+    ],
+    "reach": {
+      "a": 96,
+      "b": 121,
+      "c": 127,
+      "d": 152,
+      "crouch_a": 96,
+      "crouch_b": 125,
+      "crouch_c": 143,
+      "crouch_d": 168,
+      "special": 128,
+      "special_alt": 144,
+      "special_3": 250
+    }
+  }
 }

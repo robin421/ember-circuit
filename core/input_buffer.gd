@@ -20,9 +20,9 @@ static func sample(f: Dictionary, raw: Dictionary, tick: int) -> void:
 		var move := ""
 		if _chord(f, pressed, tick):
 			move = "evade"
-		elif pressed & 8 and motion(f.history, [2,3,6,2,3,6], 34, tick):
+		elif pressed & 8 and int(f.get("meter", 0)) >= 2000 and motion(f.history, [2,3,6,2,3,6], DOUBLE_MOTION_WINDOW, tick):
 			move = "climax"
-		elif pressed & 4 and motion(f.history, [2,3,6,2,3,6], 34, tick):
+		elif pressed & 4 and int(f.get("meter", 0)) >= 1000 and motion(f.history, [2,3,6,2,3,6], DOUBLE_MOTION_WINDOW, tick):
 			move = "super"
 		elif pressed & 5 and qcf_motion(f.history, tick):
 			move = "special_alt" if pressed & 4 else "special"
@@ -46,6 +46,9 @@ static func sample(f: Dictionary, raw: Dictionary, tick: int) -> void:
 
 # Roll = LP + LK pressed together or within CHORD_WINDOW ticks; holding one and pressing the other later is two normals.
 const CHORD_WINDOW = 3
+# Two separate quarter-circle specials must not merge into a super: the double motion has to fit in 24 ticks,
+# and supers are only read when affordable (otherwise the same input stays a special).
+const DOUBLE_MOTION_WINDOW = 24
 
 static func _chord(f: Dictionary, pressed: int, tick: int) -> bool:
 	if pressed & 3 == 3:

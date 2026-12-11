@@ -14,7 +14,7 @@ func _initialize() -> void:
 
 func _check_boss_phase2_and_armor() -> void:
 	var game = Combat.new(["cinder", "ember"], {"spawn": [420, 466]})
-	_require(int(game.data[1].health) == 1400 and bool(game.data[1].get("is_boss", false)), "Boss ember has 1400 HP and is_boss=true")
+	_require(int(game.data[1].health) == 1820 and bool(game.data[1].get("is_boss", false)), "Boss ember has 1820 HP and is_boss=true")
 	game.state.fighters[1].hp = 710
 	game.step([{"buttons": 4}, NEUTRAL])
 	var saw_p2 := false

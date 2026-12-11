@@ -51,5 +51,6 @@ suite test_roll_stances 'ROLL_STANCES_QA failures=0'
 suite test_styles 'STYLE_QA failures=0'
 suite test_boss 'BOSS_QA failures=0'
 suite test_assets 'ASSET_QA cues=[0-9]* failures=0'
-suite test_roster 'ROSTER_QA matches=400 failures=0'
+suite test_ai 'AI_QA failures=0'
+suite test_roster 'ROSTER_QA matches=800 failures=0'
 echo "ALL_SUITES_OK"

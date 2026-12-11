@@ -6,7 +6,7 @@
   "weapon": "重缠手",
   "strength": "摇闪迎击与上勾挑空",
   "weakness": "腿法距离偏短",
-  "health": 1005,
+  "health": 1440,
   "speed": 443,
   "jump": -1477,
   "width": 61,
@@ -814,5 +814,35 @@
   ],
   "ending": "KOFI 夺冠后把奖杯扛在肩上领跳海岸抬棺舞，整个灰烬港口的观众跟着抖了一整晚的腿。",
   "back_speed": 354,
-  "jump_speed": 487
+  "jump_speed": 487,
+  "ai": {
+    "anti_air": "c",
+    "poke": "crouch_b",
+    "punish": [
+      "special_3",
+      "c",
+      "special",
+      "a"
+    ],
+    "zoning": "",
+    "command_throw": "",
+    "bnb": [
+      "crouch_a",
+      "crouch_c",
+      "special"
+    ],
+    "reach": {
+      "a": 100,
+      "b": 104,
+      "c": 123,
+      "d": 116,
+      "crouch_a": 104,
+      "crouch_b": 112,
+      "crouch_c": 136,
+      "crouch_d": 137,
+      "special": 172,
+      "special_alt": 122,
+      "special_3": 247
+    }
+  }
 }

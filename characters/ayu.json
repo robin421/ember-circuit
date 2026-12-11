@@ -6,7 +6,7 @@
   "weapon": "护臂",
   "strength": "低身变线和扫腿",
   "weakness": "攻击距离短",
-  "health": 920,
+  "health": 1480,
   "speed": 468,
   "jump": -1470,
   "width": 61,
@@ -784,5 +784,35 @@
   ],
   "ending": "AYU 把奖金换成了一台全新的烤炉，夜市从此多了一道招牌菜：「紫焰沙爹」。",
   "back_speed": 374,
-  "jump_speed": 515
+  "jump_speed": 515,
+  "ai": {
+    "anti_air": "c",
+    "poke": "crouch_b",
+    "punish": [
+      "special_3",
+      "c",
+      "special_alt",
+      "a"
+    ],
+    "zoning": "special",
+    "command_throw": "",
+    "bnb": [
+      "crouch_a",
+      "crouch_c",
+      "special_3"
+    ],
+    "reach": {
+      "a": 84,
+      "b": 107,
+      "c": 116,
+      "d": 121,
+      "crouch_a": 88,
+      "crouch_b": 115,
+      "crouch_c": 129,
+      "crouch_d": 142,
+      "special": 154,
+      "special_alt": 161,
+      "special_3": 225
+    }
+  }
 }

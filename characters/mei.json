@@ -6,7 +6,7 @@
   "weapon": "拳套",
   "strength": "接腿摔和挑空",
   "weakness": "落空后容易被追",
-  "health": 990,
+  "health": 1440,
   "speed": 446,
   "jump": -1491,
   "width": 61,
@@ -777,5 +777,35 @@
   ],
   "ending": "MEI 把灰烬擂台的冠军大音响搬回了小区广场，当晚方圆两公里都响起了最炫格斗风。",
   "back_speed": 357,
-  "jump_speed": 491
+  "jump_speed": 491,
+  "ai": {
+    "anti_air": "special_alt",
+    "poke": "crouch_b",
+    "punish": [
+      "special_3",
+      "special_alt",
+      "c",
+      "a"
+    ],
+    "zoning": "special",
+    "command_throw": "",
+    "bnb": [
+      "crouch_a",
+      "crouch_c",
+      "special_3"
+    ],
+    "reach": {
+      "a": 96,
+      "b": 118,
+      "c": 128,
+      "d": 137,
+      "crouch_a": 99,
+      "crouch_b": 126,
+      "crouch_c": 141,
+      "crouch_d": 158,
+      "special": 166,
+      "special_alt": 147,
+      "special_3": 243
+    }
+  }
 }

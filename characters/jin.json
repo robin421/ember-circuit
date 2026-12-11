@@ -6,7 +6,7 @@
   "weapon": "护脚",
   "strength": "长腿拦截跳入",
   "weakness": "贴身起手偏慢",
-  "health": 925,
+  "health": 1530,
   "speed": 451,
   "jump": -1661,
   "width": 61,
@@ -788,5 +788,36 @@
   ],
   "ending": "JIN 用奖金给屋顶道馆装上了遮雨棚，招生海报贴满了整条街——那只鸽子成了第一位黑带学员。",
   "back_speed": 361,
-  "jump_speed": 496
+  "jump_speed": 496,
+  "ai": {
+    "anti_air": "special_alt",
+    "poke": "c",
+    "punish": [
+      "special_alt",
+      "special_3",
+      "special",
+      "c",
+      "a"
+    ],
+    "zoning": "",
+    "command_throw": "",
+    "bnb": [
+      "crouch_a",
+      "crouch_c",
+      "special"
+    ],
+    "reach": {
+      "a": 92,
+      "b": 147,
+      "c": 254,
+      "d": 187,
+      "crouch_a": 96,
+      "crouch_b": 155,
+      "crouch_c": 201,
+      "crouch_d": 208,
+      "special": 241,
+      "special_alt": 160,
+      "special_3": 215
+    }
+  }
 }

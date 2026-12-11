@@ -6,7 +6,7 @@
   "weapon": "护腕",
   "strength": "重压击倒与擒摔",
   "weakness": "挥空回架慢",
-  "health": 1130,
+  "health": 1100,
   "speed": 351,
   "jump": -1377,
   "width": 73,
@@ -19,7 +19,7 @@
       "startup": 6,
       "active": 3,
       "recovery": 14,
-      "damage": 49,
+      "damage": 41,
       "hitstun": 18,
       "blockstun": 14,
       "hitstop": 8,
@@ -56,7 +56,7 @@
       "startup": 9,
       "active": 4,
       "recovery": 19,
-      "damage": 60,
+      "damage": 50,
       "hitstun": 24,
       "blockstun": 20,
       "hitstop": 8,
@@ -91,7 +91,7 @@
       "startup": 12,
       "active": 4,
       "recovery": 31,
-      "damage": 109,
+      "damage": 91,
       "hitstun": 37,
       "blockstun": 27,
       "hitstop": 11,
@@ -124,7 +124,7 @@
       "startup": 21,
       "active": 5,
       "recovery": 31,
-      "damage": 118,
+      "damage": 99,
       "hitstun": 37,
       "blockstun": 30,
       "hitstop": 11,
@@ -150,7 +150,7 @@
       "startup": 6,
       "active": 3,
       "recovery": 14,
-      "damage": 44,
+      "damage": 36,
       "hitstun": 18,
       "blockstun": 14,
       "hitstop": 8,
@@ -189,7 +189,7 @@
       "startup": 9,
       "active": 4,
       "recovery": 19,
-      "damage": 56,
+      "damage": 47,
       "hitstun": 24,
       "blockstun": 20,
       "hitstop": 8,
@@ -226,7 +226,7 @@
       "startup": 14,
       "active": 4,
       "recovery": 35,
-      "damage": 101,
+      "damage": 84,
       "hitstun": 41,
       "blockstun": 31,
       "hitstop": 11,
@@ -260,7 +260,7 @@
       "startup": 16,
       "active": 4,
       "recovery": 26,
-      "damage": 112,
+      "damage": 94,
       "hitstun": 31,
       "blockstun": 17,
       "hitstop": 11,
@@ -289,7 +289,7 @@
       "startup": 6,
       "active": 3,
       "recovery": 14,
-      "damage": 49,
+      "damage": 41,
       "hitstun": 18,
       "blockstun": 14,
       "hitstop": 8,
@@ -317,7 +317,7 @@
       "startup": 12,
       "active": 4,
       "recovery": 31,
-      "damage": 109,
+      "damage": 91,
       "hitstun": 24,
       "blockstun": 18,
       "hitstop": 11,
@@ -345,7 +345,7 @@
       "startup": 11,
       "active": 5,
       "recovery": 28,
-      "damage": 136,
+      "damage": 114,
       "hitstun": 34,
       "blockstun": 22,
       "hitstop": 11,
@@ -377,7 +377,7 @@
       "startup": 8,
       "active": 2,
       "recovery": 38,
-      "damage": 172,
+      "damage": 144,
       "hitstun": 23,
       "blockstun": 11,
       "hitstop": 8,
@@ -434,26 +434,26 @@
       "hits": [
         [
           1,
-          48
+          40
         ],
         [
           6,
-          48
+          40
         ],
         [
           11,
-          48
+          40
         ],
         [
           16,
-          48
+          40
         ],
         [
           22,
-          70
+          58
         ]
       ],
-      "damage": 48,
+      "damage": 40,
       "hit_stun": [
         13,
         13,
@@ -490,7 +490,7 @@
         1,
         10
       ],
-      "damage": 60,
+      "damage": 50,
       "push": 900,
       "hitbox": [
         10,
@@ -503,7 +503,7 @@
         "stages": [
           {
             "frames": 12,
-            "damage": 60,
+            "damage": 50,
             "atk_frame": 2,
             "atk_dx": 0,
             "atk_dy": 0,
@@ -517,7 +517,7 @@
           },
           {
             "frames": 14,
-            "damage": 80,
+            "damage": 67,
             "atk_frame": 4,
             "atk_dx": 0,
             "atk_dy": 0,
@@ -531,7 +531,7 @@
           },
           {
             "frames": 12,
-            "damage": 60,
+            "damage": 50,
             "atk_frame": 5,
             "atk_dx": 0,
             "atk_dy": 0,
@@ -545,7 +545,7 @@
           },
           {
             "frames": 18,
-            "damage": 140,
+            "damage": 117,
             "atk_frame": 7,
             "atk_dx": 0,
             "atk_dy": 0,
@@ -589,7 +589,7 @@
         "stages": [
           {
             "frames": 13,
-            "damage": 36,
+            "damage": 30,
             "atk_frame": 1,
             "atk_dx": 0,
             "atk_dy": 0,
@@ -603,7 +603,7 @@
           },
           {
             "frames": 13,
-            "damage": 38,
+            "damage": 31,
             "atk_frame": 3,
             "atk_dx": 0,
             "atk_dy": 0,
@@ -617,7 +617,7 @@
           },
           {
             "frames": 13,
-            "damage": 40,
+            "damage": 33,
             "atk_frame": 5,
             "atk_dx": 0,
             "atk_dy": 0,
@@ -631,7 +631,7 @@
           },
           {
             "frames": 15,
-            "damage": 51,
+            "damage": 42,
             "atk_frame": 7,
             "atk_dx": 0,
             "atk_dy": 0,
@@ -691,7 +691,7 @@
       "startup": 9,
       "active": 4,
       "recovery": 19,
-      "damage": 60,
+      "damage": 50,
       "hitstun": 18,
       "blockstun": 14,
       "hitstop": 8,
@@ -720,7 +720,7 @@
       "startup": 10,
       "active": 5,
       "recovery": 31,
-      "damage": 118,
+      "damage": 99,
       "hitstun": 24,
       "blockstun": 18,
       "hitstop": 11,
@@ -756,5 +756,34 @@
   ],
   "ending": "AMADOU 扛着奖杯跳上港口集装箱，跟着全场观众的鼓点跳了一整晚的胜利舞。",
   "back_speed": 281,
-  "jump_speed": 386
+  "jump_speed": 386,
+  "ai": {
+    "anti_air": "c",
+    "poke": "crouch_b",
+    "punish": [
+      "special",
+      "c",
+      "a"
+    ],
+    "zoning": "",
+    "command_throw": "special_alt",
+    "bnb": [
+      "crouch_a",
+      "crouch_c",
+      "special"
+    ],
+    "reach": {
+      "a": 102,
+      "b": 113,
+      "c": 136,
+      "d": 139,
+      "crouch_a": 106,
+      "crouch_b": 122,
+      "crouch_c": 149,
+      "crouch_d": 160,
+      "special": 220,
+      "special_alt": 122,
+      "special_3": 41
+    }
+  }
 }

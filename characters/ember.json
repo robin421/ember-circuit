@@ -7,7 +7,7 @@
   "weapon": "不灭炎冠",
   "strength": "全屏低段震地波、瞬移换边与半血二阶段霸体",
   "weakness": "震地波需蹲防反击，王座抓投近身起跳可反打",
-  "health": 1400,
+  "health": 1820,
   "damage_mult": 110,
   "speed": 425,
   "jump": -1477,
@@ -776,5 +776,33 @@
   ],
   "ending": "烬王坐回烈焰王座，望着海面微微笑道：「不错，下一届灰烬擂台，我会准备更疯狂的规则。」",
   "back_speed": 340,
-  "jump_speed": 468
+  "jump_speed": 468,
+  "ai": {
+    "anti_air": "c",
+    "poke": "crouch_b",
+    "punish": [
+      "c",
+      "a"
+    ],
+    "zoning": "special",
+    "command_throw": "special_alt",
+    "bnb": [
+      "crouch_a",
+      "crouch_c",
+      ""
+    ],
+    "reach": {
+      "a": 115,
+      "b": 131,
+      "c": 157,
+      "d": 163,
+      "crouch_a": 117,
+      "crouch_b": 138,
+      "crouch_c": 166,
+      "crouch_d": 182,
+      "special": 188,
+      "special_alt": 131,
+      "special_3": 35
+    }
+  }
 }

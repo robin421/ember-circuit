@@ -1,6 +1,6 @@
 {
   "role": "RUSHDOWN",
-  "health": 920,
+  "health": 1320,
   "speed": 493,
   "jump": -1590,
   "width": 56,
@@ -15,7 +15,7 @@
       "startup": 3,
       "active": 2,
       "recovery": 9,
-      "damage": 28,
+      "damage": 29,
       "hitstun": 14,
       "blockstun": 10,
       "hitstop": 8,
@@ -52,7 +52,7 @@
       "startup": 5,
       "active": 3,
       "recovery": 12,
-      "damage": 39,
+      "damage": 41,
       "hitstun": 18,
       "blockstun": 14,
       "hitstop": 8,
@@ -87,7 +87,7 @@
       "startup": 7,
       "active": 3,
       "recovery": 18,
-      "damage": 64,
+      "damage": 68,
       "hitstun": 24,
       "blockstun": 15,
       "hitstop": 11,
@@ -119,7 +119,7 @@
       "startup": 15,
       "active": 4,
       "recovery": 21,
-      "damage": 76,
+      "damage": 81,
       "hitstun": 26,
       "blockstun": 19,
       "hitstop": 11,
@@ -145,7 +145,7 @@
       "startup": 9,
       "active": 10,
       "recovery": 25,
-      "damage": 98,
+      "damage": 104,
       "hitstun": 36,
       "blockstun": 26,
       "hitstop": 11,
@@ -206,26 +206,26 @@
       "hits": [
         [
           1,
-          48
+          51
         ],
         [
           6,
-          48
+          51
         ],
         [
           11,
-          48
+          51
         ],
         [
           16,
-          48
+          51
         ],
         [
           22,
-          70
+          74
         ]
       ],
-      "damage": 48,
+      "damage": 51,
       "hit_stun": [
         13,
         13,
@@ -246,7 +246,7 @@
       "startup": 12,
       "active": 4,
       "recovery": 30,
-      "damage": 72,
+      "damage": 77,
       "hitstun": 35,
       "blockstun": 25,
       "hitstop": 11,
@@ -277,7 +277,7 @@
       "startup": 3,
       "active": 2,
       "recovery": 11,
-      "damage": 23,
+      "damage": 24,
       "hitstun": 16,
       "blockstun": 12,
       "hitstop": 8,
@@ -316,7 +316,7 @@
       "startup": 5,
       "active": 3,
       "recovery": 12,
-      "damage": 35,
+      "damage": 37,
       "hitstun": 18,
       "blockstun": 14,
       "hitstop": 8,
@@ -353,7 +353,7 @@
       "startup": 8,
       "active": 3,
       "recovery": 22,
-      "damage": 56,
+      "damage": 59,
       "hitstun": 28,
       "blockstun": 19,
       "hitstop": 11,
@@ -387,7 +387,7 @@
       "startup": 10,
       "active": 4,
       "recovery": 26,
-      "damage": 70,
+      "damage": 74,
       "hitstun": 31,
       "blockstun": 17,
       "hitstop": 11,
@@ -416,7 +416,7 @@
       "startup": 4,
       "active": 2,
       "recovery": 9,
-      "damage": 28,
+      "damage": 29,
       "hitstun": 18,
       "blockstun": 14,
       "hitstop": 8,
@@ -444,7 +444,7 @@
       "startup": 7,
       "active": 4,
       "recovery": 18,
-      "damage": 64,
+      "damage": 68,
       "hitstun": 24,
       "blockstun": 18,
       "hitstop": 11,
@@ -488,7 +488,7 @@
         1,
         10
       ],
-      "damage": 60,
+      "damage": 64,
       "push": 900,
       "hitbox": [
         10,
@@ -501,7 +501,7 @@
         "stages": [
           {
             "frames": 8,
-            "damage": 40,
+            "damage": 42,
             "atk_frame": 1,
             "atk_dx": 180,
             "atk_dy": 0,
@@ -515,7 +515,7 @@
           },
           {
             "frames": 8,
-            "damage": 40,
+            "damage": 42,
             "atk_frame": 2,
             "atk_dx": 180,
             "atk_dy": 0,
@@ -529,7 +529,7 @@
           },
           {
             "frames": 8,
-            "damage": 40,
+            "damage": 42,
             "atk_frame": 3,
             "atk_dx": 180,
             "atk_dy": 0,
@@ -543,7 +543,7 @@
           },
           {
             "frames": 8,
-            "damage": 40,
+            "damage": 42,
             "atk_frame": 4,
             "atk_dx": 180,
             "atk_dy": 0,
@@ -557,7 +557,7 @@
           },
           {
             "frames": 8,
-            "damage": 40,
+            "damage": 42,
             "atk_frame": 1,
             "atk_dx": 180,
             "atk_dy": 0,
@@ -571,7 +571,7 @@
           },
           {
             "frames": 16,
-            "damage": 140,
+            "damage": 149,
             "atk_frame": 7,
             "atk_dx": 0,
             "atk_dy": 0,
@@ -615,7 +615,7 @@
         "stages": [
           {
             "frames": 14,
-            "damage": 32,
+            "damage": 34,
             "atk_frame": 1,
             "atk_dx": 0,
             "atk_dy": -87,
@@ -629,7 +629,7 @@
           },
           {
             "frames": 16,
-            "damage": 42,
+            "damage": 44,
             "atk_frame": 4,
             "atk_dx": 0,
             "atk_dy": -57,
@@ -643,7 +643,7 @@
           },
           {
             "frames": 14,
-            "damage": 56,
+            "damage": 59,
             "atk_frame": 7,
             "atk_dx": 0,
             "atk_dy": 0,
@@ -671,7 +671,7 @@
       "startup": 8,
       "active": 7,
       "recovery": 26,
-      "damage": 118,
+      "damage": 126,
       "hitstun": 34,
       "blockstun": 14,
       "hitstop": 11,
@@ -704,7 +704,7 @@
       "startup": 5,
       "active": 3,
       "recovery": 12,
-      "damage": 39,
+      "damage": 41,
       "hitstun": 18,
       "blockstun": 14,
       "hitstop": 8,
@@ -733,7 +733,7 @@
       "startup": 7,
       "active": 4,
       "recovery": 21,
-      "damage": 76,
+      "damage": 81,
       "hitstun": 24,
       "blockstun": 18,
       "hitstop": 11,
@@ -773,5 +773,36 @@
   ],
   "ending": "VALE 在任务日志上冷冷写下「灰烬擂台：已清场」，把奖杯塞进背包，转身奔赴下一场极地演习。",
   "back_speed": 394,
-  "jump_speed": 542
+  "jump_speed": 542,
+  "ai": {
+    "anti_air": "special_3",
+    "poke": "crouch_b",
+    "punish": [
+      "special_3",
+      "special",
+      "special_alt",
+      "c",
+      "a"
+    ],
+    "zoning": "",
+    "command_throw": "",
+    "bnb": [
+      "crouch_a",
+      "crouch_c",
+      "special"
+    ],
+    "reach": {
+      "a": 86,
+      "b": 109,
+      "c": 118,
+      "d": 137,
+      "crouch_a": 87,
+      "crouch_b": 112,
+      "crouch_c": 120,
+      "crouch_d": 153,
+      "special": 237,
+      "special_alt": 190,
+      "special_3": 157
+    }
+  }
 }

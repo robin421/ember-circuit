@@ -6,7 +6,7 @@
   "weapon": "踢击靴",
   "strength": "长踢拦路，收脚可退",
   "weakness": "贴身轻拳收益低",
-  "health": 945,
+  "health": 1600,
   "speed": 441,
   "jump": -1548,
   "width": 61,
@@ -776,5 +776,34 @@
   ],
   "ending": "CELINE 把奖杯留在领奖台并贴上纸条：「本人即日起带薪休假两周。」",
   "back_speed": 353,
-  "jump_speed": 485
+  "jump_speed": 485,
+  "ai": {
+    "anti_air": "special_3",
+    "poke": "c",
+    "punish": [
+      "special_3",
+      "c",
+      "a"
+    ],
+    "zoning": "special",
+    "command_throw": "",
+    "bnb": [
+      "crouch_a",
+      "crouch_c",
+      "special_3"
+    ],
+    "reach": {
+      "a": 89,
+      "b": 150,
+      "c": 246,
+      "d": 160,
+      "crouch_a": 93,
+      "crouch_b": 158,
+      "crouch_c": 193,
+      "crouch_d": 181,
+      "special": 180,
+      "special_alt": 155,
+      "special_3": 170
+    }
+  }
 }

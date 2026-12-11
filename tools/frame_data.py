@@ -59,6 +59,12 @@ ROLE_TARGETS = {
     "BOSS": ((3, -1), (5, -5), -9),
 }
 TOTAL_LIMIT = {"super": 100, "climax": 100}
+# Rounds should last 30-60 s: v2 health is the authored v1 value x HEALTH_SCALE, then BALANCE (percent) per fighter.
+HEALTH_SCALE = 1.3
+# Balance levers tuned against tests/test_roster.gd (Normal vs Normal, both seeds):
+# DAMAGE_BALANCE scales every hit, multi-hit slot and throw stage (percent); BALANCE scales health (percent).
+DAMAGE_BALANCE = {'akira': 7, 'amadou': -16, 'bianca': 10, 'dae': -11, 'olga': -12, 'tariq': -1, 'vale': 7}
+BALANCE = {'amadou': -25, 'atlas': -30, 'ayu': 24, 'bianca': 3, 'celine': 30, 'cinder': -4, 'dae': -13, 'jin': 27, 'kofi': 10, 'luana': 14, 'mateo': -9, 'mei': 12, 'nox': -12, 'olga': -30, 'rafa': 16, 'ren': -11, 'suri': 5, 'tariq': -20, 'vale': 10}
 
 
 def _scale_box(box):
@@ -140,6 +146,7 @@ def finalize(defn):
     ident = d["id"]
     role = d.get("role", "BALANCED")
     light_t, heavy_t, special_block = ROLE_TARGETS.get(role, ROLE_TARGETS["BALANCED"])
+    d["health"] = round(d["health"] * HEALTH_SCALE * (100 + BALANCE.get(ident, 0)) / 100 / 10) * 10
     d["speed"] = round(d["speed"] * WALK)
     d["back_speed"] = round(d["speed"] * 0.8)
     d["jump"] = round(d["jump"] * JUMP)
@@ -192,6 +199,16 @@ def finalize(defn):
             m["startup"] = 5
             m["recovery"] = 28
     supers.apply(ident, d)
+    pct = 100 + DAMAGE_BALANCE.get(ident, 0)
+    if pct != 100:
+        for m in moves.values():
+            if "damage" in m:
+                m["damage"] = max(1, m["damage"] * pct // 100) if m["damage"] else 0
+            for hit in m.get("hits", []):
+                hit[1] = max(1, hit[1] * pct // 100)
+            for script_key in ("throw_script", "cinematic"):
+                for stage in m.get(script_key, {}).get("stages", []):
+                    stage["damage"] = stage["damage"] * pct // 100
     for key, m in moves.items():
         cls = move_class(key, m)
         a, r = int(m["active"]), int(m["recovery"])
@@ -233,8 +250,40 @@ def finalize(defn):
             m["cancels"] = []
         if not m["cancels"]:
             m["cancel_window"] = [0, 0]
-    d.pop("damage_mult_note", None)
+    d["ai"] = ai_block(moves)
     return d
+
+
+def _reach(move):
+    box = move.get("hitbox", [0, 0, 0, 0])
+    return int(box[0]) + int(box[2]) + int(move.get("travel", 0)) * int(move.get("startup", 0)) // 100
+
+
+def ai_block(moves):
+    """Per-character hints for characters/ai.gd, derived from the finished move list."""
+    strike_specials = [k for k in SPECIALS if moves[k].get("kind", "strike") == "strike" and "wave" not in moves[k]
+                       and not moves[k].get("crossup_dash") and moves[k].get("damage", 0) > 0]
+    # Anti-airs must rise in place: forward-flying specials pass under a jumper.
+    risers = [k for k in strike_specials if "launch" in moves[k] and int(moves[k].get("travel", 0)) <= 200
+              and moves[k].get("level", "mid") != "overhead" and int(moves[k]["startup"]) <= 11]
+    anti_air = min(risers, key=lambda k: int(moves[k]["startup"])) if risers else "c"
+    pokes = [k for k in ("b", "crouch_b", "c", "d") if int(moves[k]["startup"]) <= 12]
+    best = max(pokes, key=lambda k: _reach(moves[k]))
+    poke = "crouch_b" if _reach(moves["crouch_b"]) * 100 >= _reach(moves[best]) * 85 else best
+    # Punishers must move forward (or stay put): backward-travelling specials whiff.
+    punish = sorted([k for k in strike_specials if int(moves[k].get("travel", 0)) >= 0] + ["c", "a"], key=lambda k: -int(moves[k]["damage"]))
+    waves = [k for k in SPECIALS if "wave" in moves[k]]
+    throws = [k for k in SPECIALS if moves[k].get("kind") == "command_throw"]
+    # Combo enders: forward or in place, preferably grounded (self-lifting / overhead dives whiff on a stunned foe).
+    forward = [k for k in strike_specials if int(moves[k].get("travel", 0)) >= 0]
+    grounded = [k for k in forward if "self_lift" not in moves[k] and moves[k].get("level", "mid") != "overhead"]
+    pool = grounded or forward
+    ender = max(pool, key=lambda k: int(moves[k]["damage"])) if pool else ""
+    return dict(
+        anti_air=anti_air, poke=poke, punish=punish, zoning=waves[0] if waves else "",
+        command_throw=throws[0] if throws else "", bnb=["crouch_a", "crouch_c", ender],
+        reach={k: _reach(moves[k]) for k in ("a", "b", "c", "d", "crouch_a", "crouch_b", "crouch_c", "crouch_d") + tuple(SPECIALS) if "hitbox" in moves[k]},
+    )
 
 
 def lint(defn):

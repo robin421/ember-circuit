@@ -6,7 +6,7 @@
   "weapon": "绝缘拳套",
   "strength": "电光快拳与贴身连段",
   "weakness": "单击轻，够不到远处",
-  "health": 940,
+  "health": 1420,
   "speed": 467,
   "jump": -1505,
   "width": 61,
@@ -810,5 +810,36 @@
   ],
   "ending": "RAFA 用奖金给吉普尼加装了第二百根霓虹灯管，马尼拉的夜里从此多了一颗会移动的星星。",
   "back_speed": 374,
-  "jump_speed": 514
+  "jump_speed": 514,
+  "ai": {
+    "anti_air": "c",
+    "poke": "crouch_b",
+    "punish": [
+      "special_3",
+      "special",
+      "c",
+      "special_alt",
+      "a"
+    ],
+    "zoning": "",
+    "command_throw": "",
+    "bnb": [
+      "crouch_a",
+      "crouch_c",
+      "special"
+    ],
+    "reach": {
+      "a": 89,
+      "b": 105,
+      "c": 121,
+      "d": 136,
+      "crouch_a": 93,
+      "crouch_b": 114,
+      "crouch_c": 134,
+      "crouch_d": 157,
+      "special": 184,
+      "special_alt": 147,
+      "special_3": 216
+    }
+  }
 }
