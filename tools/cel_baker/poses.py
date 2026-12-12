@@ -698,7 +698,7 @@ def build_clips(ch):
     put("fall", fall_c)
     put("land", [interpolate(duck, guard, w) for w in (0.17, 0.52, 0.84)])
     put("block", [block_c[0], block_c[1], interpolate(block_c[1], guard, 0.35)])
-    low = [p | {"lean": 34, "crouch": 80, "arms": {"front": (-46, 114, 0), "back": (-56, 124, 0)}, "legs": duck["legs"]}
+    low = [p | {"lean": 36, "crouch": 84, "arms": {"front": (-46, 114, 0), "back": (-56, 124, 0)}, "legs": duck["legs"]}
            for p in block_c]
     put("low_block", [low[0], low[1], interpolate(low[1], duck, 0.35)])
     raw_hit = [

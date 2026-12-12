@@ -1,0 +1,258 @@
+{
+ "spark_light": {
+  "frames": 8,
+  "size": [
+   192,
+   192
+  ],
+  "cols": 8,
+  "pivot": [
+   96.0,
+   96.0
+  ],
+  "blend": "add",
+  "tint": false,
+  "loop": false,
+  "fps": 30
+ },
+ "spark_heavy": {
+  "frames": 10,
+  "size": [
+   256,
+   256
+  ],
+  "cols": 10,
+  "pivot": [
+   128.0,
+   128.0
+  ],
+  "blend": "add",
+  "tint": false,
+  "loop": false,
+  "fps": 30
+ },
+ "spark_counter": {
+  "frames": 10,
+  "size": [
+   288,
+   288
+  ],
+  "cols": 10,
+  "pivot": [
+   144.0,
+   144.0
+  ],
+  "blend": "add",
+  "tint": false,
+  "loop": false,
+  "fps": 30
+ },
+ "guard": {
+  "frames": 8,
+  "size": [
+   224,
+   224
+  ],
+  "cols": 8,
+  "pivot": [
+   112.0,
+   112.0
+  ],
+  "blend": "add",
+  "tint": true,
+  "loop": false,
+  "fps": 30
+ },
+ "slash": {
+  "frames": 7,
+  "size": [
+   256,
+   256
+  ],
+  "cols": 7,
+  "pivot": [
+   107.5,
+   128.0
+  ],
+  "blend": "add",
+  "tint": true,
+  "loop": false,
+  "fps": 30
+ },
+ "ring": {
+  "frames": 8,
+  "size": [
+   256,
+   256
+  ],
+  "cols": 8,
+  "pivot": [
+   128.0,
+   128.0
+  ],
+  "blend": "add",
+  "tint": true,
+  "loop": false,
+  "fps": 30
+ },
+ "dust": {
+  "frames": 10,
+  "size": [
+   192,
+   192
+  ],
+  "cols": 10,
+  "pivot": [
+   96.0,
+   149.8
+  ],
+  "blend": "mix",
+  "tint": false,
+  "loop": false,
+  "fps": 30
+ },
+ "flame": {
+  "frames": 8,
+  "size": [
+   192,
+   256
+  ],
+  "cols": 8,
+  "pivot": [
+   96.0,
+   243.2
+  ],
+  "blend": "add",
+  "tint": false,
+  "loop": true,
+  "fps": 20
+ },
+ "bolt": {
+  "frames": 6,
+  "size": [
+   256,
+   256
+  ],
+  "cols": 6,
+  "pivot": [
+   128.0,
+   128.0
+  ],
+  "blend": "add",
+  "tint": true,
+  "loop": true,
+  "fps": 20
+ },
+ "gale": {
+  "frames": 8,
+  "size": [
+   256,
+   256
+  ],
+  "cols": 8,
+  "pivot": [
+   128.0,
+   128.0
+  ],
+  "blend": "add",
+  "tint": true,
+  "loop": true,
+  "fps": 24
+ },
+ "shade": {
+  "frames": 8,
+  "size": [
+   256,
+   256
+  ],
+  "cols": 8,
+  "pivot": [
+   128.0,
+   128.0
+  ],
+  "blend": "mix",
+  "tint": false,
+  "loop": true,
+  "fps": 16
+ },
+ "quake": {
+  "frames": 8,
+  "size": [
+   320,
+   160
+  ],
+  "cols": 8,
+  "pivot": [
+   160.0,
+   131.2
+  ],
+  "blend": "mix",
+  "tint": false,
+  "loop": false,
+  "fps": 24
+ },
+ "orb": {
+  "frames": 6,
+  "size": [
+   192,
+   192
+  ],
+  "cols": 6,
+  "pivot": [
+   96.0,
+   96.0
+  ],
+  "blend": "add",
+  "tint": true,
+  "loop": true,
+  "fps": 24
+ },
+ "aura": {
+  "frames": 8,
+  "size": [
+   256,
+   320
+  ],
+  "cols": 8,
+  "pivot": [
+   128.0,
+   297.6
+  ],
+  "blend": "add",
+  "tint": true,
+  "loop": true,
+  "fps": 20
+ },
+ "ko": {
+  "frames": 12,
+  "size": [
+   384,
+   384
+  ],
+  "cols": 10,
+  "pivot": [
+   192.0,
+   192.0
+  ],
+  "blend": "add",
+  "tint": false,
+  "loop": false,
+  "fps": 30
+ },
+ "pillar": {
+  "frames": 8,
+  "size": [
+   192,
+   384
+  ],
+  "cols": 8,
+  "pivot": [
+   96.0,
+   384.0
+  ],
+  "blend": "add",
+  "tint": true,
+  "loop": true,
+  "fps": 24
+ }
+}

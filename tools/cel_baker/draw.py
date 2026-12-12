@@ -898,7 +898,7 @@ def render(ch, pose, scale=2, ss=3, look=None, window=None):
     painter = Painter(ch, pose, scale, ss, look, window)
     cv = painter.draw()
     k = scale / 2.0
-    rgba, mask = cv.finish(outline=1.25 * k, inner=0.62 * k, detail=0.42 * k, rim=1.6 * k)
+    rgba, mask = cv.finish(outline=3.0 * k, inner=1.0 * k, detail=0.5 * k, rim=1.8 * k)
     ax, ay0 = cv.to_output(painter.xoff, 0.0)
     strikes = {}
     for key, pt in painter.strike.items():

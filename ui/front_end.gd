@@ -20,8 +20,6 @@ const ROLE_LABELS := {
 var host
 var layout_key := ""
 var status: Label
-var timer: Label
-var fighters: Array[Dictionary] = []
 var tutorial_title: Label
 var tutorial_hint: Label
 var notice: Label
@@ -44,12 +42,12 @@ func setup(game_host) -> void:
 	theme.default_font = font
 
 func refresh() -> void:
-	var key := "%s/%d/%d/%d/%d/%d/%s/%s/%s/%s/%s/%s/%s/%s/%s/%d/%s/%d/%d/%s" % [
+	var key := "%s/%d/%d/%d/%d/%d/%s/%s/%s/%s/%s/%s/%s/%s/%s/%d/%s/%d/%d/%s/%s" % [
 		host.screen, host.menu_choice, host.selection, host.opponent_selection, host.selecting_player,
 		host.difficulty, host.paused, host.show_moves, host.show_bio, host.remapping, host.match_over(), host.remap_index, host.dummy_mode,
 		host.game.state.fighters[0].id, host.game.state.fighters[1].id,
 		host.arcade_stage, host.arcade_cleared, host.session_wins[0], host.session_wins[1],
-		host.boss_unlocked,
+		host.boss_unlocked, host.show_lab,
 	]
 	if key != layout_key:
 		layout_key = key
@@ -75,53 +73,21 @@ func refresh() -> void:
 		lab_label.visible = not in_super
 		var info: Dictionary = host.lab_info
 		if String(info.move).is_empty():
-			lab_label.text = "出招后这里显示帧数与伤害  ·  ↓↘→+拳 必杀  ·  ↓↘→↓↘→+重拳/重腿 超必杀"
+			lab_label.text = "出招后这里显示帧数、帧差与伤害"
 		else:
-			lab_label.text = "%s  |  %s  |  单次 %d  ·  连段 %d" % [info.move, info.frames, int(info.damage), int(info.combo_damage)]
+			lab_label.text = "%s\n%s\n帧差：%s\n单次 %d  ·  连段 %d" % [info.move, info.frames, String(info.get("advantage", "")) if not String(info.get("advantage", "")).is_empty() else "—", int(info.damage), int(info.combo_damage)]
 	if is_instance_valid(lab_input_label):
 		lab_input_label.visible = not in_super
-		lab_input_label.text = "输入：" + "  ".join(host.lab_inputs) if not host.lab_inputs.is_empty() else ""
+		lab_input_label.text = "输入记录\n" + "  ".join(host.lab_inputs.slice(-12)) if not host.lab_inputs.is_empty() else "输入记录"
 	if is_instance_valid(round_hint):
 		round_hint.visible = not in_super and int(host.game.state.tick) < 240 and not host.game.state.over and not host.paused
-	if is_instance_valid(timer):
-		timer.text = "∞" if host.game.state.training else "%02d" % ceili(float(host.game.state.time) / 60.0)
-		if host.screen == "tutorial":
-			var content: Array = host.tutorial.prompt(host.controls, host.game.state.fighters[0].facing)
-			tutorial_title.text = content[0]
-			tutorial_hint.text = content[1] if host.tutorial.feedback.is_empty() else host.tutorial.feedback
-			status.text = "训练结束" if host.tutorial.done() else "%02d / %02d    %s" % [
-				host.tutorial.lesson + 1, host.tutorial.TITLES.size(), host.tutorial.TITLES[host.tutorial.lesson]]
-			_update_tutorial_keys()
-		for index in range(2):
-			var fighter: Dictionary = host.game.state.fighters[index]
-			var slot: Dictionary = fighters[index]
-			var max_hp: float = maxf(1.0, float(fighter.get("max_hp", host.game.data[index].health)))
-			slot.health.value = float(fighter.hp) / max_hp
-			var meter: int = int(fighter.meter)
-			var stocks: int = meter / 1000
-			var cells: Array = slot.cells
-			for c in range(3):
-				cells[c].value = clampf(float(meter - c * 1000) / 1000.0, 0.0, 1.0)
-			slot.stock.text = "MAX" if stocks >= 3 else str(stocks)
-			slot.stock.add_theme_color_override("font_color", GOLD if stocks >= 2 else (AMBER if stocks == 1 else MUTED))
-			if bool(host.game.data[index].get("is_boss", false)) and int(fighter.get("phase", 1)) >= 2:
-				slot.energy_hint.text = "🔥 烬王二阶段 · 霸体觉醒 (+10%伤)"
-				slot.energy_hint.add_theme_color_override("font_color", Color("ff6a38"))
-			elif stocks >= 2:
-				slot.energy_hint.text = "★★ 满能奥义就绪"
-				slot.energy_hint.add_theme_color_override("font_color", GOLD if (host.gui_ticks / 12) % 2 == 0 else CYAN)
-			elif stocks == 1:
-				slot.energy_hint.text = "★ 超必杀就绪"
-				slot.energy_hint.add_theme_color_override("font_color", CYAN)
-			else:
-				slot.energy_hint.text = "能量 %d%%" % (meter / 10)
-				slot.energy_hint.add_theme_color_override("font_color", MUTED)
-			slot.combo.text = "%d 连击!" % fighter.combo if fighter.combo > 1 else ""
-			if host.flow != null:
-				var won: int = int(host.round_wins()[index])
-				slot.pips.text = "胜 " + "●".repeat(won) + "○".repeat(maxi(0, 2 - won))
-			else:
-				slot.pips.text = ""
+	if host.screen == "tutorial" and is_instance_valid(status):
+		var content: Array = host.tutorial.prompt(host.controls, host.game.state.fighters[0].facing)
+		tutorial_title.text = content[0]
+		tutorial_hint.text = content[1] if host.tutorial.feedback.is_empty() else host.tutorial.feedback
+		status.text = "训练结束" if host.tutorial.done() else "%02d / %02d    %s" % [
+			host.tutorial.lesson + 1, host.tutorial.TITLES.size(), host.tutorial.TITLES[host.tutorial.lesson]]
+		_update_tutorial_keys()
 	queue_redraw()
 
 func _style(color: Color, border: Color = Color.TRANSPARENT, radius: int = 9, border_width: int = 1) -> StyleBoxFlat:
@@ -143,6 +109,13 @@ func _panel(rect: Rect2, color: Color, border: Color = Color.TRANSPARENT, radius
 	panel.add_theme_stylebox_override("panel", _style(color, border, radius, border_width))
 	_place(panel, rect)
 	return panel
+
+func _title(value: String, rect: Rect2, font_size: int, color: Color = WHITE, align: int = HORIZONTAL_ALIGNMENT_LEFT, numeric := false) -> Label:
+	var label := _label(value, rect, font_size, color, align)
+	var font: Font = host.number_font if numeric else host.display_font
+	if font != null:
+		label.add_theme_font_override("font", font)
+	return label
 
 func _label(value: String, rect: Rect2, font_size: int, color: Color = WHITE, align: int = HORIZONTAL_ALIGNMENT_LEFT, wrap: bool = false) -> Label:
 	var label := Label.new()
@@ -190,10 +163,9 @@ func _rebuild() -> void:
 	for child in get_children():
 		remove_child(child)
 		child.queue_free()
-	fighters.clear()
 	tutorial_keys.clear()
 	technique = null
-	timer = null
+	status = null
 	lab_panel = null
 	lab_header = null
 	lab_label = null
@@ -217,7 +189,7 @@ func _rebuild() -> void:
 
 func _menu() -> void:
 	_panel(Rect2(31, 35, 438, 467), Color("0b141de9"), Color("3c4d57"))
-	_label("灰烬擂台", Rect2(63, 60, 374, 62), 49)
+	_title("灰烬擂台", Rect2(63, 52, 374, 70), 62)
 	_label("EMBER CIRCUIT  /  二十名斗士 · 最终Boss", Rect2(67, 122, 384, 30), 14, AMBER)
 	for index in range(MODES.size()):
 		var y := 172 + 64 * index
@@ -239,14 +211,14 @@ func _select() -> void:
 	var accent: Color = host.art.accent(data.id)
 	var role_cn: String = ROLE_LABELS.get(String(data.get("role", "BALANCED")), "均衡")
 	var heading := "选择训练木桩" if host.mode == 2 and host.selecting_player == 1 else "选择 %dP 斗士" % (host.selecting_player + 1)
-	_label(heading, Rect2(32, 8, 340, 34), 26)
+	_title(heading, Rect2(32, 4, 340, 40), 32)
 	var badge := "%02d / %02d   [%s]" % [selection + 1, host.selectable_count(), role_cn]
 	if host.selecting_player == 1:
 		badge = "1P 已选：%s    ·    %s" % [host.fighter_id_at(host.selection).to_upper(), badge]
 	_label(badge, Rect2(360, 10, 568, 30), 15, CYAN if host.selecting_player == 1 else MUTED, HORIZONTAL_ALIGNMENT_RIGHT)
 
 	_panel(Rect2(32, 46, 448, 250), Color("0b141de0"), Color("314753"))
-	_label(data.name, Rect2(52, 50, 240, 36), 30)
+	_title(data.name, Rect2(52, 44, 240, 46), 46, WHITE, HORIZONTAL_ALIGNMENT_LEFT, true)
 	_label(String(data.get("country", "")) + " · " + role_cn, Rect2(246, 56, 214, 24), 13, accent, HORIZONTAL_ALIGNMENT_RIGHT)
 	_label("「%s」" % String(data.get("tagline", data.style)), Rect2(52, 88, 410, 24), 13, GOLD)
 	_label(data.style + "  |  生命 %d  移速 %.2f" % [data.health, float(data.speed) / 100.0], Rect2(52, 114, 410, 22), 13, accent)
@@ -258,7 +230,7 @@ func _select() -> void:
 	_label("按 F2 查看完整背景故事 · F4 完整出招表", Rect2(52, 272, 410, 18), 11, MUTED)
 
 	preview_started_at = host.gui_ticks
-	technique = _label("", Rect2(500, 48, 420, 26), 16, accent, HORIZONTAL_ALIGNMENT_CENTER)
+	technique = _title("", Rect2(500, 46, 420, 30), 22, accent, HORIZONTAL_ALIGNMENT_CENTER)
 
 	var cols: int = host.SELECT_COLS
 	var cell_w := 174
@@ -318,7 +290,7 @@ func _bio_overlay() -> void:
 	_label("F2 / Esc 返回选角界面", Rect2(142, 418, 676, 28), 14, MUTED, HORIZONTAL_ALIGNMENT_CENTER)
 
 func _fight() -> void:
-	timer = _label("", Rect2(433, 16, 94, 42), 32, WHITE, HORIZONTAL_ALIGNMENT_CENTER)
+	# Health, meter, timer and combo are drawn by ui/hud.gd.
 	if host.screen == "fight":
 		if host.mode == 0:
 			var st_text := "第 %d / %d 战" % [host.arcade_stage + 1, host.ARCADE_STAGES]
@@ -326,37 +298,9 @@ func _fight() -> void:
 			if host.arcade_stage + 1 >= host.ARCADE_STAGES:
 				st_text = "最终战 · 烬王"
 				st_col = Color("ff6444")
-			_label(st_text, Rect2(406, 56, 148, 20), 12, st_col, HORIZONTAL_ALIGNMENT_CENTER)
+			_label(st_text, Rect2(406, 72, 148, 20), 12, st_col, HORIZONTAL_ALIGNMENT_CENTER)
 		elif host.mode == 1:
-			_label("%d  :  %d" % [host.session_wins[0], host.session_wins[1]], Rect2(420, 56, 120, 20), 13, CYAN, HORIZONTAL_ALIGNMENT_CENTER)
-	for index in range(2):
-		var reverse := index == 1
-		var x := 538 if reverse else 33
-		var id: String = host.game.state.fighters[index].id
-		var color: Color = host.art.accent(id)
-		_panel(Rect2(x, 16, 389, 60), Color("0b141deb"), Color("ff5c38") if id == host.BOSS_ID else Color("354651"))
-		_portrait(host.fighter_index_of(id), Rect2(x + 7, 20, 47, 49))
-		var title_name: String = String(host.game.data[index].name)
-		_label(title_name + "   " + String(host.game.data[index].style), Rect2(x + 61, 20, 318, 22), 15, color)
-		var health := _bar(Rect2(x + 61, 46, 315, 17), color, reverse)
-
-		# Prominent 3-stock segmented energy gauge at bottom
-		var meter_y := 496
-		_panel(Rect2(x, meter_y, 389, 32), Color("0b141de6"), Color("385060"), 7)
-		var badge_x := x + 334 if reverse else x + 5
-		_panel(Rect2(badge_x, meter_y + 4, 50, 24), Color("162430"), color, 5)
-		var stock_lbl := _label("0", Rect2(badge_x, meter_y + 4, 50, 24), 14, MUTED, HORIZONTAL_ALIGNMENT_CENTER)
-		var cells: Array = []
-		var bar_origin := x + 8 if reverse else x + 62
-		for c in range(3):
-			var visual_slot := (2 - c) if reverse else c
-			var cell_tint := color.lightened(0.18 * float(c))
-			cells.append(_bar(Rect2(bar_origin + visual_slot * 107, meter_y + 8, 102, 16), cell_tint, reverse, 4))
-		var energy_hint := _label("", Rect2(x + 6, meter_y - 20, 377, 18), 12, MUTED, HORIZONTAL_ALIGNMENT_RIGHT if reverse else HORIZONTAL_ALIGNMENT_LEFT)
-		var combo := _label("", Rect2(x + 12, 79, 364, 34), 23, GOLD, HORIZONTAL_ALIGNMENT_RIGHT if reverse else HORIZONTAL_ALIGNMENT_LEFT)
-		var pips := _label("", Rect2(x + 61, 62, 315, 14), 12, GOLD, HORIZONTAL_ALIGNMENT_LEFT if reverse else HORIZONTAL_ALIGNMENT_RIGHT)
-		fighters.append({"health": health, "cells": cells, "stock": stock_lbl, "energy_hint": energy_hint, "combo": combo, "pips": pips})
-
+			_label("%d  :  %d" % [host.session_wins[0], host.session_wins[1]], Rect2(420, 72, 120, 20), 13, CYAN, HORIZONTAL_ALIGNMENT_CENTER)
 	if host.screen == "tutorial":
 		_panel(Rect2(141, 91, 678, 110), Color("0b141def"), Color("46606b"))
 		status = _label("", Rect2(161, 96, 638, 22), 13, AMBER, HORIZONTAL_ALIGNMENT_CENTER)
@@ -373,11 +317,13 @@ func _fight() -> void:
 		_label("Esc 继续    R 重赛    C 重新选角    Q 主菜单    F4 出招表", Rect2(246, 204, 468, 28), 14, AMBER, HORIZONTAL_ALIGNMENT_CENTER)
 	elif host.match_over():
 		_result_panel()
+	elif host.mode == 2 and host.show_lab:
+		lab_panel = _panel(Rect2(12, 116, 200, 300), Color("0b141dd0"), Color("314753"), 7)
+		lab_header = _label("训练面板 · Tab 隐藏\nF9 木桩 " + ["静止", "站防", "蹲防", "电脑"][host.dummy_mode] + " · F11 无限气 " + ("开" if host.infinite_meter else "关"), Rect2(22, 120, 184, 40), 11, GOLD, HORIZONTAL_ALIGNMENT_LEFT, true)
+		lab_label = _label("", Rect2(22, 164, 184, 96), 12, CYAN, HORIZONTAL_ALIGNMENT_LEFT, true)
+		lab_input_label = _label("", Rect2(22, 264, 184, 148), 12, AMBER, HORIZONTAL_ALIGNMENT_LEFT, true)
 	elif host.mode == 2:
-		lab_panel = _panel(Rect2(150, 78, 660, 46), Color("0b141db8"), Color("314753"), 7)
-		lab_header = _label("F9 木桩 " + ["静止", "站防", "蹲防", "电脑"][host.dummy_mode] + "  ·  F11 无限气 " + ("开" if host.infinite_meter else "关") + "  ·  →+重拳 近身投 · ←← 后撤", Rect2(158, 80, 644, 20), 11, GOLD, HORIZONTAL_ALIGNMENT_CENTER)
-		lab_label = _label("", Rect2(158, 100, 644, 20), 12, CYAN, HORIZONTAL_ALIGNMENT_CENTER)
-		lab_input_label = _label("", Rect2(36, 452, 520, 22), 13, AMBER)
+		_label("Tab 显示训练面板", Rect2(12, 452, 220, 20), 12, MUTED)
 	elif host.screen == "fight":
 		var control_strip := "↓↘→+拳 必杀 · ↓↙←+拳 第三必杀 · 近身→+重拳 投 · 轻拳+轻腿 翻滚 · ←← 后撤"
 		round_hint = _label(control_strip, Rect2(140, 474, 680, 18), 11, GOLD, HORIZONTAL_ALIGNMENT_CENTER)

@@ -21,6 +21,25 @@
   - 判定与画面一致：每个打击技首个有效帧的拳、脚或膝落在判定框内，容差 12px。
 - 运行时（`ui/fighter_art.gd`）：按需加载，对局只常驻双方，菜单里外加最近浏览的 2 人；以 0.5 倍、线性过滤绘制。
 
+## 特效：精灵图库（`tools/vfx_baker.py`）
+- 用 numpy 程序化绘制 16 种精灵特效（固定随机种子，可复现），输出 `assets/vfx/<名>.png` 与 `assets/vfx/vfx.json`（帧数、尺寸、轴心、混合方式、能否染色、是否循环、帧率）：
+  - 命中与防御：轻 / 重 / Counter 火花、防御闪光、冲击环、斩击弧；
+  - 环境：尘土、地裂；
+  - 元素：火焰（热度场映射到火焰色带）、电光、旋风、暗影；
+  - 其他：飞行道具光球、聚气光环、能量柱、KO 爆发。
+- 运行时 `ui/vfx_library.gd` 按“年龄（帧）”无状态取帧；`ui/fight_view.gd` 把每招的 `vfx` 键映射到配方（例如上冲火焰、电光、暗影斩、地裂冲击），旧的约 1100 行矢量特效代码已删除。命中火花出现在接触点，被打方受击闪白 3 帧，Counter 闪金。
+
+## 运行时画面层（`ui/fight_view.gd`）
+- 世界层自下而上：擂台背景与暗场 → 影子 → 聚气光环（加色）→ 两名斗士（各自残影层 + 带 `shaders/fighter.gdshader` 的本体层，出招方在上）→ 普通混合特效 → 加色特效 → 前景雨雾与对白。
+- 斗士着色器：擂台环境光相乘；按烘焙的边缘光遮罩打双侧边缘光（左侧暖色码头灯、右侧冷色海面）；受击闪光。纹理按 S3TC 压缩并生成 mipmap，以三线性过滤绘制。
+- 后期（`shaders/post.gdshader`，独立画布层）：饱和度 / 对比度调色与暗角；超必杀暗转时去饱和，决胜 KO 慢动作时色差。
+- HUD（`ui/hud.gd`，后期之上）：
+  - 斜切血条：受伤后先停顿 28 帧，再拖尾追平；低于 25% 时闪烁；
+  - 头像框、计时牌、胜局菱形和三段能量；
+  - 大号连击数与连段伤害。
+  - 超必杀切入改为斜向全宽横幅，同样在后期之上，暗转时颜色不被去饱和。
+- 字体：标题用得意黑（Smiley Sans），数字与英文用 Teko，均为 SIL OFL 1.1，原文件与许可证在 `assets/fonts/`；正文仍用系统中文字体。
+
 ## 背景与头像
 - 背景：`assets/harbor-night.png`，提示词见 `assets/source/harbor-night.md`（M7 起改为多层擂台）。
 - 头像：由烘焙器渲染每人的待机胸像，与对战图集同源。
@@ -29,6 +48,7 @@
 ```sh
 PYTHONDONTWRITEBYTECODE=1 python3 tools/cel_baker/bake.py          # 全部角色 + 头像（约 6 分钟，有缓存时只重画改动）
 PYTHONDONTWRITEBYTECODE=1 python3 tools/cel_baker/bake.py --only cinder --check   # 只自检不写文件
+PYTHONDONTWRITEBYTECODE=1 python3 tools/vfx_baker.py               # 精灵特效（约 10 秒）
 PYTHONDONTWRITEBYTECODE=1 python3 tools/weapon_audio.py            # 音效（确定性）
 PYTHONDONTWRITEBYTECODE=1 python3 tools/arcade_voice_sfx.py announcer   # 播音员口令（macOS say）
 PYTHONDONTWRITEBYTECODE=1 python3 tools/arcade_voice_sfx.py --tighten vo-   # 战吼压缩到时长预算

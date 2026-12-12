@@ -10,7 +10,12 @@
 | Headless 全量 | `sh tools/test.sh` | 每组打印各自标记并以 `ALL_SUITES_OK` 结束；任何组非零退出、超时（默认 900 秒，`TEST_TIMEOUT` 可调）、`SCRIPT ERROR` 或缺少标记都会立即失败 |
 | 真窗口冒烟 | `sh tools/run.sh -- --smoke` | 打印 `TUTORIAL_WINDOW_OK`、`MENU_FLOW_OK`、`FOUR_ROSTER_FLOW_OK`、`REPLAY_FILE_OK inputs=240`、`TEXTURE_MEM_OK mb=N`（≤ 400）、`WINDOW_SMOKE_OK tick=240`、`ROUND_ART_OK`、`SUPER_ART_OK`，截图写入 `builds/v8-*.png` |
 
-各组标记：`RESULT n/n passed`（test_combat）、`FRAME_DATA_QA measured=N failures=0`、`MATCH_FLOW_QA failures=0`、`FIGHTER_ART_QA fighters=21 worst_match_mb=N failures=0`、`WEAPON_TUTORIAL_QA failures=0`、`ROLL_STANCES_QA failures=0`、`STYLE_QA failures=0`、`BOSS_QA failures=0`、`ASSET_QA cues=N failures=0`、`AI_QA failures=0`、`ROSTER_QA matches=800 failures=0`。单组日志在 `builds/test-logs/`。
+各组标记：`RESULT n/n passed`（test_combat）、`FRAME_DATA_QA measured=N failures=0`、`MATCH_FLOW_QA failures=0`、`FIGHTER_ART_QA fighters=21 worst_match_mb=N failures=0`、`WEAPON_TUTORIAL_QA failures=0`、`PRESENTATION_QA failures=0`、`ROLL_STANCES_QA failures=0`、`STYLE_QA failures=0`、`BOSS_QA failures=0`、`ASSET_QA cues=N failures=0`、`AI_QA failures=0`、`ROSTER_QA matches=800 failures=0`。单组日志在 `builds/test-logs/`。
+
+## v2.0-dev M6 运行时画面（2026-12-12）
+- 加粗描边后全量重烘焙：6198 帧，约 25 分钟，`CEL_BAKE fighters=21 issues=0`；`tools/vfx_baker.py` 生成 16 种特效（`VFX_BAKE effects=16`）。
+- `sh tools/test.sh` 全部 13 组通过：新增 `PRESENTATION_QA failures=0`，内容包括特效库、招式特效配方覆盖、画面层不写战斗状态、HUD 拖尾、着色器与字体；训练帧差实测轻拳命中落在 +2~+4。`FIGHTER_ART_QA fighters=21 worst_match_mb=108 failures=0`（S3TC + mipmap）。其余各组与 M5 相同。
+- 真窗口冒烟全部标记通过；`TEXTURE_MEM_OK mb=141`（M5 为 388）。逐张查看 30 张截图，确认了新 HUD、斜向切入横幅、精灵火花与飞行道具、暗转去饱和；发现并修复了选角页残留 HUD、切入卡片遮挡血条、火焰过曝三处问题。
 
 ## v2.0-dev M5 高清赛璐璐角色（2026-12-12）
 - `tools/cel_baker/bake.py` 全量烘焙：6198 帧，约 11 分钟（9 进程）。输出 `CEL_BAKE fighters=21 issues=0`，自检包括判定一致、蹲姿高度、KO 躺平、描边覆盖率 1.00、无裁切和单人纹理 ≤ 165 MB；`IDLE_DISTINCTNESS max_iou=0.707`。
@@ -43,6 +48,8 @@
 - 720p 下角色轮廓、HUD 文字清晰可读，没有被提示栏遮住的战斗区域。
 - 出招、命中、防御、投技各有可分辨的姿势与反馈。
 - 角色描边粗细一致、没有锯齿或图集渗色；拳脚落点与命中火花位置一致。
+- HUD：血条拖尾、胜局菱形、能量格与连击数清晰；超必杀横幅颜色鲜明（暗转时不被去饱和），不遮挡血条。
+- 边缘光方向与擂台光源一致（左暖右冷），受击闪白只持续数帧。
 - 选角页、结果页与暂停页的文字没有溢出或重叠。
 
 ## 环境

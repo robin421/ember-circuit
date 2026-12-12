@@ -7,3 +7,7 @@
 | `vo-*.wav` | `tools/arcade_voice_sfx.py vo-` 早期以 edge-tts 合成的通用战吼（无具体台词） | **占位素材**：商用前需确认 TTS 服务条款或替换为真人配音 |
 
 所有台词与播音员口令均为原创通用短句，不引用任何现有游戏的台词。
+
+## 字体（assets/fonts/）
+- `SmileySans-Oblique.ttf`：得意黑 Smiley Sans v2.0.1，atelierAnchor，SIL Open Font License 1.1（保留字体名 Smiley / 得意黑），未修改，许可证见 `assets/fonts/SmileySans-OFL.txt`。
+- `Teko-Variable.ttf`：Teko，The Teko Project Authors，SIL Open Font License 1.1，未修改，许可证见 `assets/fonts/Teko-OFL.txt`。

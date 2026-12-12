@@ -3,25 +3,26 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://euu6nym8k6b5"
-path="res://.godot/imported/akira_mask_1.png-1f9842d03dfe35943ce2aec76a840fd6.ctex"
+path.s3tc="res://.godot/imported/akira_mask_1.png-1f9842d03dfe35943ce2aec76a840fd6.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/fighters/akira_mask_1.png"
-dest_files=["res://.godot/imported/akira_mask_1.png-1f9842d03dfe35943ce2aec76a840fd6.ctex"]
+dest_files=["res://.godot/imported/akira_mask_1.png-1f9842d03dfe35943ce2aec76a840fd6.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

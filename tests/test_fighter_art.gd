@@ -28,7 +28,7 @@ func _run() -> void:
 		_check_move_phases(art, id, true)
 		_check_transitions(art, id)
 	budgets.sort()
-	var portrait_bytes: int = art.roster_portraits.get_width() * art.roster_portraits.get_height() * 4
+	var portrait_bytes: int = _texture_bytes(art.roster_portraits)
 	var worst_match: int = budgets[-1] + budgets[-2] + portrait_bytes
 	_require(worst_match <= MATCH_TEXTURE_BUDGET, "two biggest atlases fit the match texture budget (%d MB)" % (worst_match / 1048576))
 	_check_residency(art)
@@ -42,18 +42,20 @@ func _check_sheet(art, id: String) -> int:
 	var doc: Dictionary = art.sheet(id)
 	_require(int(doc.schema) == 2 and int(doc.scale) == 2, id + " atlas is schema 2 at 2x")
 	_require(doc.pages.size() == doc.mask_pages.size() and doc.pages.size() >= 1, id + " has colour and rim-mask pages")
+	# Pixel checks read the baked PNGs; the imported pages are VRAM-compressed.
 	var images: Array[Image] = []
 	var bytes := 0
-	for page in art.textures[id]:
+	for index in range(doc.pages.size()):
+		var page: Texture2D = art.textures[id][index]
 		_require(page != null, id + " atlas page imported")
-		images.append(page.get_image() if page != null else null)
 		if page != null:
-			bytes += page.get_width() * page.get_height() * 4
+			bytes += _texture_bytes(page)
+		images.append(Image.load_from_file(ProjectSettings.globalize_path(FighterArt.ATLAS_DIR + String(doc.pages[index]))))
 	for mask_name in doc.mask_pages:
 		var mask: Texture2D = load(FighterArt.ATLAS_DIR + String(mask_name))
 		_require(mask != null, id + " rim mask imported")
 		if mask != null:
-			bytes += mask.get_width() * mask.get_height() * 4
+			bytes += _texture_bytes(mask)
 	var data: Dictionary = Combat.new([id, "cinder"]).data[0]
 	var required: Array = BASE_CLIPS.duplicate()
 	for key in data.moves:
@@ -96,6 +98,10 @@ func _check_sheet(art, id: String) -> int:
 		_require(box.grow(HITBOX_TOLERANCE).has_point(point), "%s %s: first active frame's strike %s lands in hitbox %s" % [id, key, point, box])
 	return bytes
 
+func _texture_bytes(texture: Texture2D) -> int:
+	var image := texture.get_image()
+	return image.get_data().size() if image != null else texture.get_width() * texture.get_height() * 4
+
 func _height(art, id: String, images: Array[Image], clip: String) -> int:
 	var frame: Array = art.sheet(id).frames[art.clip_frame(id, clip, 0)]
 	return images[int(frame[0])].get_region(Rect2i(int(frame[1]), int(frame[2]), int(frame[3]), int(frame[4]))).get_used_rect().size.y
@@ -113,7 +119,7 @@ func _check_portraits(art) -> void:
 	_require(texture != null, "portrait sheet imported")
 	if texture == null:
 		return
-	var image := texture.get_image()
+	var image := Image.load_from_file(ProjectSettings.globalize_path(FighterArt.PORTRAITS))
 	for index in range(21):
 		var region: Rect2 = art.roster_portrait_region(index)
 		_require(image.get_region(Rect2i(region.position, region.size)).get_used_rect().has_area(), "portrait %d is drawn" % index)
