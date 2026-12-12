@@ -13,7 +13,8 @@
 各组标记：`RESULT n/n passed`（test_combat）、`FRAME_DATA_QA measured=N failures=0`、`MATCH_FLOW_QA failures=0`、`FIGHTER_ART_QA fighters=21 worst_match_mb=N failures=0`、`WEAPON_TUTORIAL_QA failures=0`、`PRESENTATION_QA failures=0`、`STAGE_QA stages=N failures=0`、`ROLL_STANCES_QA failures=0`、`STYLE_QA failures=0`、`BOSS_QA failures=0`、`ASSET_QA cues=N failures=0`、`AI_QA failures=0`、`ROSTER_QA matches=800 failures=0`。单组日志在 `builds/test-logs/`。
 
 ## v2.0-rc M8 文档收尾（2026-12-12）
-- 只改文档（README、GDD、ARCHITECTURE、ROADMAP、TASKS、CHANGELOG、QA），不涉及代码；与 M7 使用同一轮测试结果。
+- 只改文档（README、GDD、ARCHITECTURE、ROADMAP、TASKS、CHANGELOG、QA、CLAUDE_HANDOFF），不涉及代码。
+- 收尾时重跑 `sh tools/test.sh`：14 组全部通过，结果与 M7 相同（`STAGE_QA stages=3 failures=0`、`ROSTER_QA matches=800 failures=0 p1=48%`）。
 
 ## v2.0-dev M7 擂台（2026-12-12）
 - `sh tools/test.sh` 全部 14 组通过，用时约 2 分 40 秒：新增 `STAGE_QA stages=3 failures=0`；`ROSTER_QA matches=800 failures=0 p1=48% mean_ticks=3226 max_combo=11`、`FIGHTER_ART_QA fighters=21 worst_match_mb=108 failures=0`，其余各组与 M6 相同。
