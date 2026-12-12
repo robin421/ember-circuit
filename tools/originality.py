@@ -88,8 +88,6 @@ BANNED = [
 
 # Files deleted later in the v2 overhaul (legacy sprite baker); never add to this list.
 TRANSITIONAL_ALLOW = {
-    "tools/pixel_figure.py", "tools/fighter_poses.py", "tools/style_poses.py",
-    "tools/generate_portraits.py", "tools/preview_sheet.py",
     "tools/originality.py",
 }
 TEXT_SUFFIXES = (".gd", ".py", ".md", ".json", ".sh", ".tscn", ".godot", ".txt", ".cfg")

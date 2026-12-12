@@ -5,110 +5,123 @@ const Main = preload("res://scenes/main.tscn")
 const FighterArt = preload("res://ui/fighter_art.gd")
 const MatchFlow = preload("res://core/match_flow.gd")
 const ROSTER = Combat.ROSTER
-const FIRST_ACTIVE_POSE = {
-	"a": 2, "b": 2, "c": 2, "d": 2, "special": 3, "special_alt": 3, "special_3": 3,
-	"super": 4, "climax": 3, "throw": 2,
-}
-const FIRST_RECOVERY_POSE = {
-	"a": 4, "b": 4, "c": 5, "d": 5, "special": 5, "special_alt": 5, "special_3": 5,
-	"super": 7, "climax": 5, "throw": 4,
-}
-const STYLE_CLIPS := [
-	"a", "b", "c", "d", "crouch_a", "crouch_b", "crouch_c", "crouch_d", "air_a", "air_c", "throw", "special", "special_alt", "super", "climax",
+const BASE_CLIPS := [
+	"idle", "walk", "back", "run", "crouch", "prejump", "jump", "fall", "land", "block", "low_block", "hit",
+	"air_hit", "thrown", "down", "rise", "evade", "backdash", "throw_hold", "climax_hold", "victory", "intro",
+	"defeat", "timeout_loss",
 ]
+const HITBOX_TOLERANCE := 12.0
+const MATCH_TEXTURE_BUDGET := 400 * 1024 * 1024
 var failures := 0
-var style_grips: Dictionary = {}
 
 func _initialize() -> void:
 	call_deferred("_run")
 
 func _run() -> void:
 	var art = FighterArt.new(ROSTER)
-	var silhouettes: Array[PackedByteArray] = []
-	for id in ROSTER:
-		var silhouette := _check_sheet(art, id)
-		_require(silhouette not in silhouettes, id + " has its own idle silhouette")
-		silhouettes.append(silhouette)
+	var fighters: Array = ROSTER.duplicate()
+	fighters.append("ember")
+	var budgets: Array[int] = []
+	for id in fighters:
+		budgets.append(_check_sheet(art, id))
 		_check_move_phases(art, id, false)
 		_check_move_phases(art, id, true)
 		_check_transitions(art, id)
+	budgets.sort()
+	var portrait_bytes: int = art.roster_portraits.get_width() * art.roster_portraits.get_height() * 4
+	var worst_match: int = budgets[-1] + budgets[-2] + portrait_bytes
+	_require(worst_match <= MATCH_TEXTURE_BUDGET, "two biggest atlases fit the match texture budget (%d MB)" % (worst_match / 1048576))
+	_check_residency(art)
 	_check_portraits(art)
 	_check_selection()
-	print("FIGHTER_ART_QA fighters=", ROSTER.size(), " failures=", failures)
+	print("FIGHTER_ART_QA fighters=", fighters.size(), " worst_match_mb=", worst_match / 1048576, " failures=", failures)
 	quit(1 if failures else 0)
 
-func _check_sheet(art, id: String) -> PackedByteArray:
-	var texture: Texture2D = art.textures[id]
-	var sheet: Dictionary = art.sheets[id]
-	var size := Vector2i(int(sheet.cell[0]), int(sheet.cell[1]))
-	_require(texture != null, id + " sheet texture imported")
-	if texture == null:
-		return PackedByteArray()
-	_require(texture.get_size() == Vector2(size * Vector2i(int(sheet.cols), int(sheet.rows))), id + " sheet dimensions")
-	_require(sheet.frame_feet.size() == int(sheet.frame_count), id + " one foot anchor per pose")
-	_require(sheet.frame_grips.size() == int(sheet.frame_count), id + " one grip pair per pose")
-	var pixels := texture.get_image()
-	var cols: int = sheet.cols
-	for clip in STYLE_CLIPS:
-		var pose_key: String = clip.get_slice("_", 1) if clip.begins_with("air_") or clip.begins_with("crouch_") else clip
-		var first_active: int = int(sheet.clips[clip][0]) + FIRST_ACTIVE_POSE[pose_key]
-		var grip: Array = sheet.frame_grips[first_active]
-		var signature := [int(grip[0][2]), int(grip[1][2]), int(grip[0][0]) - int(grip[1][0])]
-		var known: Array = style_grips.get(clip, [])
-		_require(signature not in known, "%s %s has an independent contact pose" % [id, clip])
-		known.append(signature)
-		style_grips[clip] = known
-	for clip in sheet.clips:
-		var span: Array = sheet.clips[clip]
-		for index in range(int(span[0]), int(span[0]) + int(span[1])):
-			var origin := Vector2i(index % cols, index / cols) * size
-			var bounds := pixels.get_region(Rect2i(origin, size)).get_used_rect()
-			_require(bounds.has_area(), "%s %s pose %d is visible" % [id, clip, index])
-			_require(bounds.end.y == int(sheet.frame_feet[index]), "%s %s pose %d foot alignment" % [id, clip, index])
-			_require(bounds.position.x > 0 and bounds.position.y > 0 and bounds.end.x < size.x and bounds.end.y < size.y,
-				"%s %s pose %d stays within the tile" % [id, clip, index])
-			if clip == "defeat" and index == int(span[0]) + int(span[1]) - 1:
-				_require(bounds.size.x >= bounds.size.y * 2, id + " final KO pose lies down")
-	var idle := pixels.get_region(Rect2i(Vector2i.ZERO, size))
-	var idle_h: int = idle.get_used_rect().size.y
-	var crouch_idx: int = int(sheet.clips.crouch[0])
-	var crouch_origin := Vector2i(crouch_idx % cols, crouch_idx / cols) * size
-	var crouch_h: int = pixels.get_region(Rect2i(crouch_origin, size)).get_used_rect().size.y
-	_require(crouch_h <= int(float(idle_h) * 0.72), "%s crouch height %d must drop below 72%% of idle %d" % [id, crouch_h, idle_h])
-	var lb_idx: int = int(sheet.clips.low_block[0])
-	var lb_origin := Vector2i(lb_idx % cols, lb_idx / cols) * size
-	var lb_h: int = pixels.get_region(Rect2i(lb_origin, size)).get_used_rect().size.y
-	_require(lb_h <= int(float(idle_h) * 0.74), "%s low_block height %d must drop below 74%% of idle %d" % [id, lb_h, idle_h])
-	var mask := PackedByteArray()
-	for y in range(size.y):
-		for x in range(size.x):
-			mask.append(int(idle.get_pixel(x, y).a > 0.5))
-	return mask
+func _check_sheet(art, id: String) -> int:
+	art.ensure(id)
+	var doc: Dictionary = art.sheet(id)
+	_require(int(doc.schema) == 2 and int(doc.scale) == 2, id + " atlas is schema 2 at 2x")
+	_require(doc.pages.size() == doc.mask_pages.size() and doc.pages.size() >= 1, id + " has colour and rim-mask pages")
+	var images: Array[Image] = []
+	var bytes := 0
+	for page in art.textures[id]:
+		_require(page != null, id + " atlas page imported")
+		images.append(page.get_image() if page != null else null)
+		if page != null:
+			bytes += page.get_width() * page.get_height() * 4
+	for mask_name in doc.mask_pages:
+		var mask: Texture2D = load(FighterArt.ATLAS_DIR + String(mask_name))
+		_require(mask != null, id + " rim mask imported")
+		if mask != null:
+			bytes += mask.get_width() * mask.get_height() * 4
+	var data: Dictionary = Combat.new([id, "cinder"]).data[0]
+	var required: Array = BASE_CLIPS.duplicate()
+	for key in data.moves:
+		if data.moves[key].get("kind", "strike") != "throw" or key == "throw":
+			required.append(key)
+	for clip in required:
+		_require(doc.clips.has(clip), "%s has clip %s" % [id, clip])
+	for key in data.moves:
+		if not doc.clips.has(key):
+			continue
+		var phase: Array = doc.phases.get(key, [])
+		_require(phase.size() == 3 and int(phase[0]) + int(phase[1]) + int(phase[2]) == doc.clips[key].size(),
+			"%s %s records startup/active/recovery art phases" % [id, key])
+	for index in range(doc.frames.size()):
+		var frame: Array = doc.frames[index]
+		var image: Image = images[int(frame[0])]
+		if image == null:
+			continue
+		var rect := Rect2i(int(frame[1]), int(frame[2]), int(frame[3]), int(frame[4]))
+		_require(Rect2i(Vector2i.ZERO, image.get_size()).encloses(rect), "%s frame %d lies on its page" % [id, index])
+		var used := image.get_region(rect).get_used_rect()
+		_require(used.has_area(), "%s frame %d is visible" % [id, index])
+		_require(used.end.y == int(frame[6]), "%s frame %d: anchor sits on the lowest pixel" % [id, index])
+		_require(used.position.x > 0 and used.position.y > 0 and used.end.x < rect.size.x, "%s frame %d keeps a transparent border" % [id, index])
+		_require(float(frame[5]) > 0.0 and float(frame[5]) < float(rect.size.x), "%s frame %d anchor x inside the frame" % [id, index])
+	var idle_h := _height(art, id, images, "idle")
+	_require(_height(art, id, images, "crouch") <= int(float(idle_h) * 0.72), id + " crouch drops below 72% of idle")
+	_require(_height(art, id, images, "low_block") <= int(float(idle_h) * 0.74), id + " low guard drops below 74% of idle")
+	var last: Array = doc.frames[int(doc.clips.defeat[-1])]
+	var ko := images[int(last[0])].get_region(Rect2i(int(last[1]), int(last[2]), int(last[3]), int(last[4]))).get_used_rect()
+	_require(ko.size.x >= ko.size.y * 2, id + " final KO pose lies down")
+	for key in doc.strikes:
+		var move: Dictionary = data.moves.get(key, {})
+		if move.is_empty() or move.get("kind", "strike") != "strike" or move.has("wave"):
+			continue
+		var box := Rect2(float(move.hitbox[0]), float(move.hitbox[1]), float(move.hitbox[2]), float(move.hitbox[3]))
+		if not box.has_area():
+			continue
+		var point := Vector2(float(doc.strikes[key][0]), float(doc.strikes[key][1]))
+		_require(box.grow(HITBOX_TOLERANCE).has_point(point), "%s %s: first active frame's strike %s lands in hitbox %s" % [id, key, point, box])
+	return bytes
+
+func _height(art, id: String, images: Array[Image], clip: String) -> int:
+	var frame: Array = art.sheet(id).frames[art.clip_frame(id, clip, 0)]
+	return images[int(frame[0])].get_region(Rect2i(int(frame[1]), int(frame[2]), int(frame[3]), int(frame[4]))).get_used_rect().size.y
+
+func _check_residency(art) -> void:
+	art.retain(["cinder", "atlas"])
+	for id in ["vale", "nox", "kofi", "suri", "jin", "mei", "akira", "ren"]:
+		art.ensure(id)
+	var resident: Array = art.resident()
+	_require(resident.has("cinder") and resident.has("atlas"), "match fighters stay resident")
+	_require(resident.size() <= 2 + FighterArt.CACHE_LIMIT, "browsing the roster keeps at most %d atlases resident (%d)" % [2 + FighterArt.CACHE_LIMIT, resident.size()])
 
 func _check_portraits(art) -> void:
-	var texture: Texture2D = art.portraits
-	_require(texture != null, "menu portrait atlas imported")
-	if texture != null:
-		var picture := texture.get_image()
-		var tile := picture.get_size() / 2
-		for index in range(4):
-			var origin := Vector2i(index % 2, index / 2) * tile
-			_require(picture.get_region(Rect2i(origin, tile)).get_used_rect().has_area(), ROSTER[index] + " has a legacy portrait")
-	var roster_tex: Texture2D = art.roster_portraits
-	_require(roster_tex != null, "20-fighter roster portrait atlas imported")
-	if roster_tex == null:
+	var texture: Texture2D = art.roster_portraits
+	_require(texture != null, "portrait sheet imported")
+	if texture == null:
 		return
-	var roster_img := roster_tex.get_image()
-	for index in range(ROSTER.size()):
+	var image := texture.get_image()
+	for index in range(21):
 		var region: Rect2 = art.roster_portrait_region(index)
-		_require(roster_img.get_region(Rect2i(region.position, region.size)).get_used_rect().has_area(),
-			ROSTER[index] + " has a roster portrait")
+		_require(image.get_region(Rect2i(region.position, region.size)).get_used_rect().has_area(), "portrait %d is drawn" % index)
 
 func _check_move_phases(art, id: String, airborne: bool) -> void:
 	var game = Combat.new([id, "cinder"])
 	var fighter: Dictionary = game.state.fighters[0]
 	var moves: Dictionary = game.data[0].moves
-	var clips: Dictionary = art.sheets[id].clips
 	fighter.state = "attack"
 	fighter.y = -1000 if airborne else 0
 	for key in moves:
@@ -120,11 +133,13 @@ func _check_move_phases(art, id: String, airborne: bool) -> void:
 		if not airborne and stance == "air":
 			continue
 		var clip: String = "air_" + key if airborne and stance == "" else key
-		var pose_key: String = key if stance == "" else key.get_slice("_", 1)
-		var start: int = clips[clip][0]
-		var count: int = clips[clip][1]
-		var first_active: int = start + FIRST_ACTIVE_POSE[pose_key]
-		var first_recovery: int = start + FIRST_RECOVERY_POSE[pose_key]
+		var frames: Array = []
+		for value in art.sheet(id).clips[art._clip_name(id, clip)]:
+			frames.append(int(value))
+		var phase: Array = art.phases(id, clip)
+		var startup_set: Array = frames.slice(0, int(phase[0]))
+		var active_set: Array = frames.slice(int(phase[0]), int(phase[0]) + int(phase[1]))
+		var recovery_set: Array = frames.slice(int(phase[0]) + int(phase[1]))
 		var startup: int = move.startup
 		var active: int = move.active
 		var recovery: int = move.recovery
@@ -133,44 +148,45 @@ func _check_move_phases(art, id: String, airborne: bool) -> void:
 			var pose: int = art.combat_pose(fighter, moves, 0)
 			var label := "%s %s frame %d" % [id, clip, frame]
 			if frame <= startup:
-				_require(pose >= start and pose < first_active, label + " uses startup pose")
+				_require(pose in startup_set, label + " uses a startup pose")
 			elif frame <= startup + active:
-				_require(pose >= first_active and pose < first_recovery, label + " uses active pose")
+				_require(pose in active_set, label + " uses an active pose")
 			else:
-				_require(pose >= first_recovery and pose < start + count, label + " uses recovery pose")
+				_require(pose in recovery_set, label + " uses a recovery pose")
 			_require(pose == art.combat_pose(fighter, moves, 60), label + " pose follows combat frame")
+		fighter.move_frame = startup + active + recovery
+		_require(art.combat_pose(fighter, moves, 0) == int(frames[-1]), "%s %s ends on its last recovery frame" % [id, clip])
 
 func _check_transitions(art, id: String) -> void:
 	var game = Combat.new([id, id])
 	var fighter: Dictionary = game.state.fighters[0]
 	var moves: Dictionary = game.data[0].moves
-	var clips: Dictionary = art.sheets[id].clips
 	fighter.state = "walk"
 	_require(art.combat_pose(fighter, moves, 0) != art.combat_pose(fighter, moves, 5), id + " walk cycle animates")
 	fighter.input.x = -int(fighter.facing)
-	_require(art.combat_pose(fighter, moves, 0) == int(clips.back[0]), id + " retreat uses backstep")
+	_require(art.combat_pose(fighter, moves, 0) == art.clip_frame(id, "back", 0), id + " retreat uses backstep")
 	fighter.state = "prejump"
 	fighter.jump_start = 3
-	_require(art.combat_pose(fighter, moves, 0) == int(clips.prejump[0]) + 1, id + " takeoff uses its own clip")
+	_require(art.combat_pose(fighter, moves, 0) == art.clip_frame(id, "prejump", 1), id + " takeoff uses its own clip")
 	fighter.state = "jump"
 	fighter.vy = 1
-	_require(art.combat_pose(fighter, moves, 0) == int(clips.fall[0]), id + " descending jump uses fall clip")
+	_require(art.combat_pose(fighter, moves, 0) == art.clip_frame(id, "fall", 0), id + " descending jump uses fall clip")
 	fighter.state = "down"
 	fighter.action_timer = 4
-	_require(art.combat_pose(fighter, moves, 0) == int(clips.rise[0]) + 1, id + " down recovery uses rise clip")
+	_require(art.combat_pose(fighter, moves, 0) == art.clip_frame(id, "rise", 2), id + " down recovery uses rise clip")
 	fighter.state = "block"
 	fighter.input.y = 1
 	fighter.stun = 6
-	_require(art.combat_pose(fighter, moves, 0) == int(clips.low_block[0]), id + " low guard uses its own clip")
+	_require(art.combat_pose(fighter, moves, 0) == art.clip_frame(id, "low_block", 1), id + " low guard uses its own clip")
 	fighter.state = "thrown"
 	fighter.action_timer = 3
-	_require(art.combat_pose(fighter, moves, 0) == int(clips.thrown[0]) + 2, id + " throw victim uses its own clip")
+	_require(art.combat_pose(fighter, moves, 0) == art.clip_frame(id, "thrown", 2), id + " throw victim uses its own clip")
 	fighter.state = "idle"
-	_require(art.combat_pose(fighter, moves, 0, 2) == int(clips.land[0]) + 1, id + " landing uses its own clip")
-	_require(art.result_pose(fighter, 0, 0, 14) == int(clips.victory[0]) + 2, id + " winning pose")
-	_require(art.result_pose(fighter, 0, 1, 0) == int(clips.timeout_loss[0]), id + " timeout loss pose")
+	_require(art.combat_pose(fighter, moves, 0, 2) == art.clip_frame(id, "land", 1), id + " landing uses its own clip")
+	_require(art.result_pose(fighter, 0, 0, 14) == art.clip_frame(id, "victory", 2), id + " winning pose")
+	_require(art.result_pose(fighter, 0, 1, 0) == art.clip_frame(id, "timeout_loss", 0), id + " timeout loss pose")
 	fighter.hp = 0
-	_require(art.result_pose(fighter, 0, 1, 0) == int(clips.defeat[0]), id + " KO pose")
+	_require(art.result_pose(fighter, 0, 1, 0) == art.clip_frame(id, "defeat", 0), id + " KO pose")
 
 func _check_selection() -> void:
 	var main = Main.instantiate()

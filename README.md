@@ -64,4 +64,4 @@ F8 修改 1P 键位（Shift+F8 改 2P，旧版配置自动迁移），F4 出招�
 [协议与职责](AGENTS.md) · [设计](docs/GDD.md) · [架构](docs/ARCHITECTURE.md) · [路线](docs/ROADMAP.md) · [任务](docs/TASKS.md) · [美术流程](docs/ART_PIPELINE.md) · [变更](docs/CHANGELOG.md)
 
 ## 原创素材
-角色图集、头像、音效全部由仓库内脚本程序化生成；夜港背景与最初四张头像由图像生成工具绘制（提示词见 `assets/source/`）。播音员与战吼语音目前是占位素材，授权说明见 [assets/audio/LICENSES.md](assets/audio/LICENSES.md)。
+角色图集与头像由仓库内的高清赛璐璐烘焙器 `tools/cel_baker/` 生成（21 人原创造型，流程见 [docs/ART_PIPELINE.md](docs/ART_PIPELINE.md)），音效同样由脚本生成；夜港背景由图像生成工具绘制（提示词见 `assets/source/`）。播音员与战吼语音目前是占位素材，授权说明见 [assets/audio/LICENSES.md](assets/audio/LICENSES.md)。

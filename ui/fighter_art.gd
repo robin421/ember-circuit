@@ -1,20 +1,17 @@
 extends RefCounted
 
 const Combat = preload("res://core/combat.gd")
-# The poses in each attack clip are ordered startup, active, recovery.
-const ATTACK_POSES := {
-	"a": [2, 2], "b": [2, 2], "c": [2, 3], "d": [2, 3],
-	"special": [3, 2], "special_alt": [3, 2], "special_3": [3, 2],
-	"super": [4, 3], "climax": [3, 2], "throw": [2, 2],
-}
-const PORTRAITS := "res://assets/portraits.png"
-const ROSTER_PORTRAITS := "res://assets/roster_portraits.png"
-const BOSS_PORTRAIT := "res://assets/boss_portrait.png"
+# HD cel atlases (schema 2) baked by tools/cel_baker/bake.py.
+const ATLAS_DIR := "res://assets/fighters/"
+const PORTRAITS := "res://assets/fighters/portraits.png"
 const PORTRAIT_COLS := 5
-const PORTRAIT_ROWS := 4
+const BOSS_ID := "ember"
 const PREVIEW_CLIPS := ["a", "c", "crouch_c", "special", "super", "climax"]
 const PREVIEW_CYCLE := 64
 const PREVIEW_IDLE := 18
+# Recently browsed fighters kept resident on menus; during a match only the
+# retained pair (plus whatever was drawn last) stays loaded.
+const CACHE_LIMIT := 2
 const ARMED_FIGHTERS: Array[String] = []
 
 const IDLE_TICKS := {
@@ -42,24 +39,80 @@ const ELEMENTS := {
 	"atlas": "quake", "ren": "quake", "dae": "quake", "olga": "quake",
 }
 
-var textures: Dictionary = {}
+var roster: Array = []
 var sheets: Dictionary = {}
-var portraits: Texture2D
+var textures: Dictionary = {}
+var retained: Array = []
+var recent: Array = []
 var roster_portraits: Texture2D
-var boss_portrait: Texture2D
 
-func _init(roster: Array) -> void:
-	for id in roster:
-		textures[id] = load("res://assets/%s.png" % id)
-		sheets[id] = JSON.parse_string(FileAccess.get_file_as_string("res://assets/%s.json" % id))
-	if not textures.has("ember") and FileAccess.file_exists("res://assets/ember.json"):
-		textures["ember"] = load("res://assets/ember.png")
-		sheets["ember"] = JSON.parse_string(FileAccess.get_file_as_string("res://assets/ember.json"))
-	portraits = load(PORTRAITS)
-	roster_portraits = load(ROSTER_PORTRAITS)
-	if ResourceLoader.exists(BOSS_PORTRAIT):
-		boss_portrait = load(BOSS_PORTRAIT)
+func _init(fighters: Array) -> void:
+	roster = fighters.duplicate()
+	roster_portraits = load(PORTRAITS)
 
+# ------------------------------------------------------------- residency
+func ensure(id: String) -> void:
+	if sheets.has(id):
+		recent.erase(id)
+		recent.push_back(id)
+		return
+	var doc = JSON.parse_string(FileAccess.get_file_as_string(ATLAS_DIR + id + ".json"))
+	if typeof(doc) != TYPE_DICTIONARY or int(doc.get("schema", 0)) != 2:
+		push_error("fighter atlas missing or stale: " + id)
+		return
+	var pages: Array[Texture2D] = []
+	for page in doc.pages:
+		pages.append(load(ATLAS_DIR + String(page)))
+	sheets[id] = doc
+	textures[id] = pages
+	recent.push_back(id)
+	_trim_cache()
+
+# Keep only these fighters (plus a few recent ones) in memory.
+func retain(ids: Array) -> void:
+	retained = ids.duplicate()
+	for id in ids:
+		ensure(id)
+	_trim_cache()
+
+func _trim_cache() -> void:
+	var spare := CACHE_LIMIT if retained.is_empty() else 0
+	for index in range(recent.size() - 2, -1, -1):
+		var id: String = recent[index]
+		if id in retained:
+			continue
+		if spare > 0:
+			spare -= 1
+			continue
+		recent.remove_at(index)
+		sheets.erase(id)
+		textures.erase(id)
+
+func resident() -> Array:
+	return sheets.keys()
+
+func sheet(id: String) -> Dictionary:
+	ensure(id)
+	return sheets[id]
+
+func clip_size(id: String, clip: String) -> int:
+	return (sheet(id).clips[_clip_name(id, clip)] as Array).size()
+
+func clip_frame(id: String, clip: String, offset: int = 0) -> int:
+	var frames: Array = sheet(id).clips[_clip_name(id, clip)]
+	return int(frames[clampi(offset, 0, frames.size() - 1)])
+
+func phases(id: String, clip: String) -> Array:
+	return sheet(id).phases.get(_clip_name(id, clip), [])
+
+func _clip_name(id: String, clip: String) -> String:
+	if sheets[id].clips.has(clip):
+		return clip
+	if clip.begins_with("air_") and sheets[id].clips.has(clip.substr(4)):
+		return clip.substr(4)
+	return "idle"
+
+# ------------------------------------------------------------- poses
 func accent(id: String) -> Color:
 	return ACCENTS.get(id, Color("ffc06a"))
 
@@ -70,8 +123,7 @@ func preview_pose(id: String, tick: int) -> int:
 	var clip := preview_move(tick)
 	if clip.is_empty():
 		return idle_pose(id, tick)
-	var frame_count: int = sheets[id].clips[clip][1]
-	return _pose(id, clip, _segment(tick % PREVIEW_CYCLE - PREVIEW_IDLE, PREVIEW_CYCLE - PREVIEW_IDLE, frame_count))
+	return _pose(id, clip, _segment(tick % PREVIEW_CYCLE - PREVIEW_IDLE, PREVIEW_CYCLE - PREVIEW_IDLE, clip_size(id, clip)))
 
 func preview_move(tick: int) -> String:
 	if tick % PREVIEW_CYCLE < PREVIEW_IDLE:
@@ -85,6 +137,21 @@ func preview_lift(tick: int) -> float:
 	var progress := float(tick % PREVIEW_CYCLE - PREVIEW_IDLE) / float(PREVIEW_CYCLE - PREVIEW_IDLE)
 	return sin(progress * PI) * (24.0 if clip == "climax" else 43.0)
 
+# Attack art is split into startup / active / recovery phases (counts from the atlas).
+func attack_pose(id: String, clip: String, move: Dictionary, frame: int) -> int:
+	var phase: Array = phases(id, clip)
+	var count := clip_size(id, clip)
+	if phase.size() != 3:
+		return _pose(id, clip, _segment(frame - 1, int(move.startup) + int(move.active) + int(move.recovery), count))
+	var startup: int = int(move.startup)
+	var active: int = int(move.active)
+	var f: int = frame - 1
+	if f < startup:
+		return _pose(id, clip, _segment(f, startup, int(phase[0])))
+	if f < startup + active:
+		return _pose(id, clip, int(phase[0]) + _segment(f - startup, active, int(phase[1])))
+	return _pose(id, clip, int(phase[0]) + int(phase[1]) + _segment(f - startup - active, int(move.recovery), int(phase[2])))
+
 func combat_pose(fighter: Dictionary, moves: Dictionary, tick: int, landing_frame: int = -1) -> int:
 	var id: String = fighter.id
 	if landing_frame >= 0 and fighter.state in ["idle", "walk", "run"]:
@@ -94,24 +161,11 @@ func combat_pose(fighter: Dictionary, moves: Dictionary, tick: int, landing_fram
 	match fighter.state:
 		"attack":
 			var move: Dictionary = moves[fighter.move]
-			var move_name: String = fighter.move
-			var clip := move_name
+			var clip: String = fighter.move
 			var stance: String = move.get("stance", "")
 			if stance == "" and fighter.y < 0 and move.get("kind", "strike") == "strike" and not move.get("ground_only", false):
-				clip = "air_" + move_name
-			var pose_key := move_name if stance == "" else move_name.get_slice("_", 1)
-			var span: Array = ATTACK_POSES.get(pose_key, [2, 2])
-			var frame: int = fighter.move_frame - 1
-			var startup: int = int(move.startup)
-			var active: int = int(move.active)
-			if frame < startup:
-				if span[0] > 1 and frame >= mini(2, startup - 1):
-					return _pose(id, clip, span[0] - 1)
-				return _pose(id, clip, _segment(frame, startup, span[0]))
-			if frame < startup + active:
-				return _pose(id, clip, span[0] + _segment(frame - startup, active, span[1]))
-			var recovery_poses: int = int(sheets[id].clips[clip][1]) - span[0] - span[1]
-			return _pose(id, clip, span[0] + span[1] + _segment(frame - startup - active, int(move.recovery), recovery_poses))
+				clip = "air_" + clip
+			return attack_pose(id, clip, move, int(fighter.move_frame))
 		"walk":
 			var clip := "back" if fighter.input.x == -int(fighter.facing) else "walk"
 			return _loop(id, clip, tick, 5)
@@ -127,10 +181,10 @@ func combat_pose(fighter: Dictionary, moves: Dictionary, tick: int, landing_fram
 			return _pose(id, "fall", int(fighter.vy >= 500))
 		"block":
 			var clip := "low_block" if fighter.input.y > 0 else "block"
-			return _pose(id, clip, int(fighter.stun <= 4))
+			return _pose(id, clip, 0 if fighter.stun > 8 else (1 if fighter.stun > 3 else 2))
 		"hit":
 			var clip := "air_hit" if fighter.y < 0 else "hit"
-			return _pose(id, clip, 0 if fighter.stun > 12 else (1 if fighter.stun > 5 else 2))
+			return _pose(id, clip, 0 if fighter.stun > 14 else (1 if fighter.stun > 8 else (2 if fighter.stun > 3 else 3)))
 		"air_hit":
 			return _pose(id, "air_hit", 0 if fighter.vy < -300 else (1 if fighter.vy < 300 else 2))
 		"thrown":
@@ -143,19 +197,17 @@ func combat_pose(fighter: Dictionary, moves: Dictionary, tick: int, landing_fram
 			var stages: Array = sc.get("stages", [])
 			var st_idx: int = clampi(int(fighter.get("throw_stage", 0)), 0, maxi(0, stages.size() - 1))
 			var af: int = int(stages[st_idx].get("atk_frame", st_idx)) if not stages.is_empty() else 0
-			var hold_clip := "climax" if String(fighter.move) == "climax" else "sig_throw"
-			return _pose(id, hold_clip, clampi(af, 0, int(sheets[id].clips[hold_clip][1]) - 1))
+			return _pose(id, "climax_hold" if String(fighter.move) == "climax" else "throw_hold", af)
 		"backdash":
 			var bd_elapsed: int = Combat.BACKDASH_TICKS - int(fighter.action_timer)
-			var bd_count: int = int(sheets[id].clips.backdash[1])
-			return _pose(id, "backdash", _segment(bd_elapsed, Combat.BACKDASH_TICKS, bd_count))
+			return _pose(id, "backdash", _segment(bd_elapsed, Combat.BACKDASH_TICKS, clip_size(id, "backdash")))
 		"down":
-			if fighter.action_timer <= 8:
-				return _pose(id, "rise", int(fighter.action_timer <= 4))
-			return _pose(id, "down", clampi((Combat.KNOCKDOWN_TICKS - int(fighter.action_timer)) / 3, 0, 3))
+			if fighter.action_timer <= 12:
+				return _pose(id, "rise", 0 if fighter.action_timer > 8 else (1 if fighter.action_timer > 4 else 2))
+			return _pose(id, "down", clampi((Combat.KNOCKDOWN_TICKS - int(fighter.action_timer)) / 3, 0, clip_size(id, "down") - 1))
 		"evade":
 			var elapsed := Combat.ROLL_TICKS - int(fighter.action_timer)
-			var pose_count: int = sheets[id].clips.evade[1]
+			var pose_count: int = clip_size(id, "evade")
 			if elapsed < Combat.ROLL_TICKS - Combat.ROLL_MOBILE:
 				return _pose(id, "evade", _segment(elapsed, Combat.ROLL_TICKS - Combat.ROLL_MOBILE, pose_count - 2))
 			return _pose(id, "evade", pose_count - 2 + int(fighter.action_timer <= 5))
@@ -166,35 +218,25 @@ func result_pose(fighter: Dictionary, index: int, winner: int, tick: int) -> int
 	if winner < 0 and fighter.hp > 0:
 		return idle_pose(id, tick)
 	if index == winner:
-		var win_size: int = sheets[id].clips.victory[1]
-		return _pose(id, "victory", mini(tick / 7, win_size - 1))
+		return _pose(id, "victory", mini(tick / 7, clip_size(id, "victory") - 1))
 	var clip := "defeat" if fighter.hp <= 0 else "timeout_loss"
-	var size: int = sheets[id].clips[clip][1]
-	return _pose(id, clip, mini(tick / 5, size - 1))
+	return _pose(id, clip, mini(tick / 5, clip_size(id, clip) - 1))
 
 func intro_pose(id: String, elapsed: int, total: int) -> int:
-	var count: int = int(sheets[id].clips.intro[1])
+	var count: int = clip_size(id, "intro")
 	return _pose(id, "intro", clampi(elapsed * count / maxi(1, total), 0, count - 1))
 
+# ------------------------------------------------------------- portraits
+func portrait_index(id: String) -> int:
+	return 20 if id == BOSS_ID else roster.find(id)
+
 func roster_portrait_region(index: int) -> Rect2:
-	var safe := clampi(index, 0, PORTRAIT_COLS * PORTRAIT_ROWS - 1)
-	var tile := Vector2(floorf(roster_portraits.get_width() / float(PORTRAIT_COLS)),
-		floorf(roster_portraits.get_height() / float(PORTRAIT_ROWS)))
-	return Rect2(Vector2(safe % PORTRAIT_COLS, safe / PORTRAIT_COLS) * tile, tile)
+	var tile := float(roster_portraits.get_width()) / float(PORTRAIT_COLS)
+	var safe := clampi(index, 0, 20)
+	return Rect2(Vector2(safe % PORTRAIT_COLS, safe / PORTRAIT_COLS) * tile, Vector2(tile, tile))
 
 func draw_portrait(canvas: CanvasItem, index: int, position: Vector2, width: float, tint: Color = Color.WHITE) -> void:
-	if index >= 20 and boss_portrait != null:
-		canvas.draw_texture_rect(boss_portrait, Rect2(position, Vector2(width, width)), false, tint)
-		return
-	if index >= 0 and index < 4:
-		var tile := Vector2(floorf(portraits.get_width() / 2.0), floorf(portraits.get_height() / 2.0))
-		var source := Rect2(Vector2(index % 2, index / 2) * tile, tile).grow(-9.0)
-		var destination := Rect2(position, Vector2(width, width * tile.y / tile.x))
-		canvas.draw_texture_rect_region(portraits, destination, source, tint)
-		return
-	var src := roster_portrait_region(index)
-	var dst := Rect2(position, Vector2(width, width))
-	canvas.draw_texture_rect_region(roster_portraits, dst, src, tint)
+	canvas.draw_texture_rect_region(roster_portraits, Rect2(position, Vector2(width, width)), roster_portrait_region(index), tint)
 
 func draw_burst_aura(canvas: CanvasItem, pos: Vector2, colour: Color, tick: int, intense: bool = false) -> void:
 	var ring_r := (46.0 if intense else 36.0) + sin(float(tick) * 0.25) * 5.0
@@ -1038,7 +1080,7 @@ func _draw_signature_vfx(canvas: CanvasItem, fighter: Dictionary, _move: Diction
 			canvas.draw_polyline(oct, Color("78d8ff", 0.86 * fade), 4.5)
 			canvas.draw_arc(mirror_c, 42.0, 0.0, TAU, 24, Color("eefaff", 0.78 * fade), 2.4)
 			# Real translucent mirror-image clone rendered ahead!
-			var clone_pose: int = _pose(fighter.id, "special", 3)
+			var clone_pose: int = _pose(fighter.id, "special", int(phases(fighter.id, "special")[0]))
 			draw_pose(canvas, fighter.id, clone_pos, facing, clone_pose, Color(0.68, 0.94, 1.0, 0.76 * fade), 1.0, true)
 			draw_pose(canvas, fighter.id, clone_pos + Vector2(26.0 * facing, 0.0), facing, clone_pose, Color(0.55, 0.84, 1.0, 0.36 * fade), 1.0, false)
 			_slash(canvas, foot + Vector2(18.0 * facing, -84.0), clone_pos + Vector2(76.0 * facing, -84.0), Vector2(28.0 * facing, -20.0), Color("a6ecff", 0.92 * fade), 14.0)
@@ -1056,7 +1098,7 @@ func _draw_signature_vfx(canvas: CanvasItem, fighter: Dictionary, _move: Diction
 			canvas.draw_colored_polygon(PackedVector2Array([
 				gp + Vector2(-28.0, 0), gp + Vector2(-14.0, -h * 0.92), gp + Vector2(14.0, -h * 0.92), gp + Vector2(28.0, 0),
 			]), Color("eefaff", 0.82 * fade))
-			var sp_pose: int = _pose(fighter.id, "climax_3", 3)
+			var sp_pose: int = _pose(fighter.id, "climax", int(phases(fighter.id, "climax")[0]) + 1)
 			draw_pose(canvas, fighter.id, gp + Vector2(-58.0, 0), 1, sp_pose, Color(0.70, 0.94, 1.0, 0.54 * fade), 1.0, false)
 			draw_pose(canvas, fighter.id, gp + Vector2(58.0, 0), -1, sp_pose, Color(0.70, 0.94, 1.0, 0.54 * fade), 1.0, false)
 			return true
@@ -1326,20 +1368,19 @@ func draw_wave(canvas: CanvasItem, wave: Dictionary, shake: Vector2, tick: int, 
 		canvas.draw_line(Vector2(center.x - float(drift * facing), py), Vector2(center.x - float((drift + 16) * facing), py), Color(bright if index % 2 == 0 else primary, 0.88), 2.6)
 
 func draw_pose(canvas: CanvasItem, id: String, position: Vector2, facing: int, index: int, tint: Color = Color.WHITE, zoom: float = 1.0, _show_weapon: bool = true, rot_deg: float = 0.0) -> void:
-	var sheet: Dictionary = sheets[id]
-	var cols: int = int(sheet.cols)
-	var size := Vector2(float(sheet.cell[0]), float(sheet.cell[1]))
-	var source := Rect2(Vector2(index % cols, index / cols) * size, size)
+	var doc := sheet(id)
+	var frame: Array = doc.frames[clampi(index, 0, doc.frames.size() - 1)]
+	var texel := 1.0 / float(doc.scale)
+	var source := Rect2(float(frame[1]), float(frame[2]), float(frame[3]), float(frame[4]))
+	var destination := Rect2(Vector2(-float(frame[5]), -float(frame[6])) * texel, source.size * texel)
+	var page: Texture2D = textures[id][int(frame[0])]
 	if absf(rot_deg) > 0.01:
 		var pivot := Vector2(0.0, -64.0 * zoom)
-		var dest_centered := Rect2(Vector2(-size.x / 2.0, -float(sheet.frame_feet[index]) + 64.0), size)
+		destination.position.y += 64.0
 		canvas.draw_set_transform(position + pivot, deg_to_rad(rot_deg * facing), Vector2(zoom * facing, zoom))
-		canvas.draw_texture_rect_region(textures[id], dest_centered, source, tint)
-		canvas.draw_set_transform(Vector2.ZERO)
-		return
-	var destination := Rect2(Vector2(-size.x / 2.0, -float(sheet.frame_feet[index])), size)
-	canvas.draw_set_transform(position, 0.0, Vector2(zoom * facing, zoom))
-	canvas.draw_texture_rect_region(textures[id], destination, source, tint)
+	else:
+		canvas.draw_set_transform(position, 0.0, Vector2(zoom * facing, zoom))
+	canvas.draw_texture_rect_region(page, destination, source, tint)
 	canvas.draw_set_transform(Vector2.ZERO)
 
 func draw_roll_effect(canvas: CanvasItem, fighter: Dictionary, pos: Vector2, pose: int, tick: int) -> void:
@@ -1418,11 +1459,10 @@ func draw_normal_effect(canvas: CanvasItem, fighter: Dictionary, move_def: Dicti
 		_draw_sparks(canvas, center, facing, tint, bright, 5, tick, 44.0, fade)
 
 func _loop(id: String, clip: String, tick: int, delay: int) -> int:
-	var range_info: Array = sheets[id].clips[clip]
-	return int(range_info[0]) + (tick / delay) % int(range_info[1])
+	return clip_frame(id, clip, (tick / delay) % clip_size(id, clip))
 
 func _pose(id: String, clip: String, offset: int = 0) -> int:
-	return int(sheets[id].clips[clip][0]) + offset
+	return clip_frame(id, clip, offset)
 
 func _segment(frame: int, duration: int, count: int) -> int:
-	return clampi(frame * count / duration, 0, count - 1)
+	return clampi(frame * count / maxi(1, duration), 0, count - 1)

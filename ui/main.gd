@@ -314,6 +314,7 @@ func choose_mode(choice: int) -> void:
 	arcade_cleared = false
 	session_wins = [0, 0]
 	screen = "select"
+	art.retain([])
 
 func choose_fighter(index: int) -> void:
 	if index == BOSS_INDEX and not boss_unlocked:
@@ -479,6 +480,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			arcade_cleared = false
 			selecting_player = 0
 			screen = "select"
+			art.retain([])
 			return
 		if key == KEY_R:
 			if arcade_cleared and not arcade_ladder.is_empty():
@@ -542,6 +544,7 @@ func _start() -> void:
 		_play_announcer("announcer-round1")
 
 func _reset_presentation() -> void:
+	art.retain([String(game.state.fighters[0].id), String(game.state.fighters[1].id)])
 	controls.clear_latches()
 	review.reset()
 	loss_summary.clear()
@@ -780,8 +783,8 @@ func _play_events() -> void:
 			var fid: String = caster.id
 			var persona: String = _voice_persona(fid)
 			var roster_idx: int = fighter_index_of(fid)
-			var cut_tex: Texture2D = art.boss_portrait if (fid == BOSS_ID and art.boss_portrait != null) else art.roster_portraits
-			var cut_reg: Rect2 = Rect2(0, 0, cut_tex.get_width(), cut_tex.get_height()) if (fid == BOSS_ID and art.boss_portrait != null) else art.roster_portrait_region(roster_idx)
+			var cut_tex: Texture2D = art.roster_portraits
+			var cut_reg: Rect2 = art.roster_portrait_region(roster_idx)
 			var caster_chest := Vector2(float(caster.x) / 100.0, 336.0 + float(caster.y) / 100.0)
 			var glint_col: Color = art.accent(fid)
 			var heavy_glint: bool = ev_move in ["c", "d", "crouch_c", "crouch_d", "air_c", "special", "special_alt", "special_3", "super", "climax"]
@@ -986,6 +989,9 @@ func _smoke_tick() -> void:
 			_sim_step(pair)
 		assert(replay.size() == 240 and JSON.stringify(_sim_snapshot()) == expected)
 		print("REPLAY_FILE_OK inputs=", replay.size())
+		var texture_mb := Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0
+		print("TEXTURE_MEM_OK mb=%d resident=%s" % [int(texture_mb), str(art.resident())])
+		assert(texture_mb <= 400.0)
 		print("WINDOW_SMOKE_OK tick=", game.state.tick)
 		review.reset()
 		replay.clear()

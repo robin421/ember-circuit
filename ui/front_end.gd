@@ -436,14 +436,11 @@ func _update_tutorial_keys() -> void:
 
 func _portrait(index: int, rect: Rect2) -> void:
 	var portrait := TextureRect.new()
-	if index >= 20 and host.art.boss_portrait != null:
-		portrait.texture = host.art.boss_portrait
-	else:
-		var image := AtlasTexture.new()
-		image.atlas = host.art.roster_portraits
-		image.region = host.art.roster_portrait_region(index)
-		image.filter_clip = true
-		portrait.texture = image
+	var image := AtlasTexture.new()
+	image.atlas = host.art.roster_portraits
+	image.region = host.art.roster_portrait_region(index)
+	image.filter_clip = true
+	portrait.texture = image
 	portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE

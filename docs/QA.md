@@ -4,11 +4,18 @@
 | 步骤 | 命令 | 通过标准 |
 |---|---|---|
 | 角色数据 | `PYTHONDONTWRITEBYTECODE=1 python3 tools/create_data.py --check` | 退出码 0（21 份 JSON 与生成器一致） |
+| 角色图集同步 | `PYTHONDONTWRITEBYTECODE=1 python3 tools/cel_baker/bake.py --sync-check` | `CEL_SYNC fighters=21 problems=0`（图集片段、帧数、阶段与 `poses.py` 一致） |
+| 角色重烘焙 | `PYTHONDONTWRITEBYTECODE=1 python3 tools/cel_baker/bake.py` | `CEL_BAKE fighters=21 issues=0`（全部烘焙自检通过） |
 | 原创性 | `PYTHONDONTWRITEBYTECODE=1 python3 tools/originality.py --check` | `ORIGINALITY_QA problems=0` |
 | Headless 全量 | `sh tools/test.sh` | 每组打印各自标记并以 `ALL_SUITES_OK` 结束；任何组非零退出、超时（默认 900 秒，`TEST_TIMEOUT` 可调）、`SCRIPT ERROR` 或缺少标记都会立即失败 |
-| 真窗口冒烟 | `sh tools/run.sh -- --smoke` | 打印 `TUTORIAL_WINDOW_OK`、`MENU_FLOW_OK`、`FOUR_ROSTER_FLOW_OK`、`REPLAY_FILE_OK inputs=240`、`WINDOW_SMOKE_OK tick=240`、`ROUND_ART_OK`、`SUPER_ART_OK`，截图写入 `builds/v8-*.png` |
+| 真窗口冒烟 | `sh tools/run.sh -- --smoke` | 打印 `TUTORIAL_WINDOW_OK`、`MENU_FLOW_OK`、`FOUR_ROSTER_FLOW_OK`、`REPLAY_FILE_OK inputs=240`、`TEXTURE_MEM_OK mb=N`（≤ 400）、`WINDOW_SMOKE_OK tick=240`、`ROUND_ART_OK`、`SUPER_ART_OK`，截图写入 `builds/v8-*.png` |
 
-各组标记：`RESULT n/n passed`（test_combat）、`FRAME_DATA_QA measured=N failures=0`、`MATCH_FLOW_QA failures=0`、`FIGHTER_ART_QA fighters=20 failures=0`、`WEAPON_TUTORIAL_QA failures=0`、`ROLL_STANCES_QA failures=0`、`STYLE_QA failures=0`、`BOSS_QA failures=0`、`ASSET_QA cues=N failures=0`、`AI_QA failures=0`、`ROSTER_QA matches=800 failures=0`。单组日志在 `builds/test-logs/`。
+各组标记：`RESULT n/n passed`（test_combat）、`FRAME_DATA_QA measured=N failures=0`、`MATCH_FLOW_QA failures=0`、`FIGHTER_ART_QA fighters=21 worst_match_mb=N failures=0`、`WEAPON_TUTORIAL_QA failures=0`、`ROLL_STANCES_QA failures=0`、`STYLE_QA failures=0`、`BOSS_QA failures=0`、`ASSET_QA cues=N failures=0`、`AI_QA failures=0`、`ROSTER_QA matches=800 failures=0`。单组日志在 `builds/test-logs/`。
+
+## v2.0-dev M5 高清赛璐璐角色（2026-12-12）
+- `tools/cel_baker/bake.py` 全量烘焙：6198 帧，约 11 分钟（9 进程）。输出 `CEL_BAKE fighters=21 issues=0`，自检包括判定一致、蹲姿高度、KO 躺平、描边覆盖率 1.00、无裁切和单人纹理 ≤ 165 MB；`IDLE_DISTINCTNESS max_iou=0.707`。
+- `sh tools/test.sh` 全部通过：`CEL_SYNC fighters=21 problems=0`、`FIGHTER_ART_QA fighters=21 worst_match_mb=354 failures=0`；其余各组结果与 M4 相同（`ROSTER_QA matches=800 failures=0 p1=48%`）。
+- 真窗口冒烟全部标记通过；`TEXTURE_MEM_OK mb=388`（NOX + ATLAS 常驻，旧版启动即加载全部 21 张图集）。逐张查看 30 张 `builds/v8-*.png`：角色描边清晰、无渗色，投技和大招姿势可读。特效仍是旧矢量绘制，M6 替换。
 
 ## v2.0-dev M4 AI 与平衡（2026-12-12）
 - `sh tools/test.sh` 全部 12 组通过；`ROSTER_QA matches=800 failures=0 p1=48% mean_ticks=3226 max_combo=11`。
@@ -35,6 +42,7 @@
 ## 人工截图检查清单
 - 720p 下角色轮廓、HUD 文字清晰可读，没有被提示栏遮住的战斗区域。
 - 出招、命中、防御、投技各有可分辨的姿势与反馈。
+- 角色描边粗细一致、没有锯齿或图集渗色；拳脚落点与命中火花位置一致。
 - 选角页、结果页与暂停页的文字没有溢出或重叠。
 
 ## 环境

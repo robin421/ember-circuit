@@ -5,22 +5,31 @@
 - 动画进度只读取权威 `state` / `move_frame`，禁止用动画回调触发伤害。
 - 图像生成工具产出的素材（背景、头像）必须保存提示词到 `assets/source/`，并经人工检查后才能入库。
 
-## 当前（v1 遗留，v2 M5 替换）
-- 角色图集：`tools/pixel_figure.py` 读取 `tools/fighter_poses.py`、`tools/style_poses.py` 的骨架姿势，程序化栅格化为 `assets/<id>.png` + `assets/<id>.json`（每格 280×264、12 列、333 格、66 个动作片段），自带越格、蹲姿高度、剪影唯一性等自检。
-- 头像：`assets/portraits.png`（4 张图像生成头像）、`assets/roster_portraits.png`（`tools/generate_portraits.py` 程序化）与 `assets/boss_portrait.png`。
-- 背景：`assets/harbor-night.png`，提示词见 `assets/source/harbor-night.md`。
-- 已知问题：单采样栅格无抗锯齿、只有外轮廓、收招只有一帧、像素密度与插画背景不符、启动时加载全部 21 张图集。
+## 角色：高清赛璐璐烘焙器（`tools/cel_baker/`）
+- `looks.py`：21 人的原创造型表，全部依据各自背景故事设计，例如码头叉车工的反光背带工装、上班族的衬衫领带加柔道腰带、穆拉诺玻璃匠的皮围裙和护目镜。只组合通用部件（发型、上衣、下装、鞋、手部、配饰），不以任何现有游戏角色为模板。
+- `rig.py`：两段式骨架；`pose_data.py`、`poses.py`：数值姿势表与动画片段。攻击按阶段生成：预备、爆发、接触、过冲、真实收招，帧数为轻攻击 8、重攻击 12、投 9、必杀 14、超必杀 18、满能奥义 20。必杀与超必杀按招式实际效果套用通用剪影（上冲拳、上冲腿、双手推掌、抓投）。
+- `canvas.py`：以 6 倍分辨率光栅化（2 倍显示 × 3 倍超采样），记录底色、光照、部件层和材质；然后统一解算：3 阶赛璐璐明暗（暗部偏冷色）、部件互相投下的阴影、部件交界内轮廓线、材质交界细线和外描边，最后盒式滤波缩小。另输出半分辨率边缘光遮罩（R = 朝右边缘，G = 朝左边缘），供 M6 按擂台光色着色。
+- `draw.py`：身体、服装、发型、五官的绘制；比例偏格斗游戏风格，拳 ×1.28、脚 ×1.18、头 ×1.06。
+- `bake.py`：多进程渲染，按姿势和渲染器源码的哈希缓存到 `builds/cel_cache/`（造型改动只重画对应角色）。完全相同的帧只存一份，裁边后按货架算法打包成 ≤4096² 的图集页。输出 `assets/fighters/<id>.json`、`<id>_<n>.png`、`<id>_mask_<n>.png` 和 21 格头像表 `portraits.png`（每格 512²）。
+- 图集 JSON（schema 2）：`frames` 每项为 `[页, x, y, 宽, 高, 锚点x, 锚点y]`，锚点 y 即最低像素；`clips` 为帧序号列表；`phases` 为攻击片段的起手 / 有效 / 收招帧数；`strikes` 为首个有效帧的打击点（相对锚点，世界像素）。
+- 烘焙自检，任一失败即中止：
+  - 蹲姿高度 ≤ 站姿 72%，下段防御 ≤ 74%；
+  - KO 末帧必须躺平；
+  - 外描边覆盖率 ≥ 90%；
+  - 单人纹理 ≤ 180 MB；
+  - 待机剪影两两 IoU < 0.80；
+  - 判定与画面一致：每个打击技首个有效帧的拳、脚或膝落在判定框内，容差 12px。
+- 运行时（`ui/fighter_art.gd`）：按需加载，对局只常驻双方，菜单里外加最近浏览的 2 人；以 0.5 倍、线性过滤绘制。
 
-## v2 目标（M5 高清赛璐璐烘焙器）
-- 2× 显示分辨率、3× 超采样抗锯齿；外描边加部件 / 深度交界的内轮廓线；每种材质 3 阶赛璐璐明暗，暗部偏冷色；运行时按擂台光色上边缘光。
-- 格斗游戏比例：更大的拳、脚与头部；每招都有预备、伸展、拖影、接触、过冲与至少 3 帧真实收招。
-- 裁边打包的多页图集（单页 ≤ 4096²），JSON schema 2 记录每帧区域、锚点与打击点；对局只加载双方图集。
-- 自检新增“判定与画面一致”：首个有效帧的打击点必须落在判定框内。
+## 背景与头像
+- 背景：`assets/harbor-night.png`，提示词见 `assets/source/harbor-night.md`（M7 起改为多层擂台）。
+- 头像：由烘焙器渲染每人的待机胸像，与对战图集同源。
 
 ## 重烘焙命令
 ```sh
+PYTHONDONTWRITEBYTECODE=1 python3 tools/cel_baker/bake.py          # 全部角色 + 头像（约 6 分钟，有缓存时只重画改动）
+PYTHONDONTWRITEBYTECODE=1 python3 tools/cel_baker/bake.py --only cinder --check   # 只自检不写文件
 PYTHONDONTWRITEBYTECODE=1 python3 tools/weapon_audio.py            # 音效（确定性）
 PYTHONDONTWRITEBYTECODE=1 python3 tools/arcade_voice_sfx.py announcer   # 播音员口令（macOS say）
 PYTHONDONTWRITEBYTECODE=1 python3 tools/arcade_voice_sfx.py --tighten vo-   # 战吼压缩到时长预算
 ```
-`tools/generate_art.py` 是 v0.1 占位脚本，会覆盖现有素材，不要运行。
