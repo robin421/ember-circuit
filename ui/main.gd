@@ -80,7 +80,6 @@ var cam_focus := Vector2(640.0, 290.0)
 var cam_left := 160.0
 const VIEW_W := 960.0
 const VIEW_H := 540.0
-const BG_PARALLAX := 0.5
 const SUPER_FREEZE := {"super": 12, "climax": 14}
 const KO_SLOWMO := 30
 var cam_target_side := -1
@@ -95,7 +94,11 @@ var menu_choice := 0
 var roster_data: Array[Dictionary] = []
 var interface = FrontEnd.new()
 var world := Node2D.new()
-var stage_art: Texture2D
+var stage = preload("res://ui/stage.gd").new()
+var stage_ids: Array = []
+var stage_choice := 0
+const ARCADE_STAGE_ROTATION := ["harbor_night", "snow_bridge"]
+const BOSS_STAGE := "foundry"
 var reduce_fx := false
 var infinite_meter := false
 const INTRO_TICKS := 120
@@ -107,7 +110,9 @@ var replay_path := "user://replay-v%d.json" % Combat.REPLAY_VERSION
 
 func _ready() -> void:
 	art = FighterArt.new(ROSTER)
-	stage_art = load("res://assets/harbor-night.png")
+	stage_ids = preload("res://ui/stage.gd").list_ids()
+	stage_choice = maxi(0, stage_ids.find("harbor_night"))
+	stage.load_stage(stage_ids[stage_choice])
 	for id in ROSTER:
 		roster_data.append(JSON.parse_string(FileAccess.get_file_as_string("res://characters/%s.json" % id)))
 	if FileAccess.file_exists("res://characters/ember.json"):
@@ -357,6 +362,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			return
 		if show_bio:
 			return
+		if key in [KEY_BRACKETLEFT, KEY_BRACKETRIGHT] and mode in [1, 2]:
+			cycle_stage(-1 if key == KEY_BRACKETLEFT else 1)
+			return
 		var total_slots := selectable_count()
 		var delta := 0
 		if key in [KEY_RIGHT, controls.bindings[0][1]]:
@@ -451,6 +459,7 @@ func _start() -> void:
 		options["initial_meter"] = 3000 if infinite_meter else 0
 	var id0 := fighter_id_at(selection)
 	var id1 := fighter_id_at(opponent_selection)
+	apply_stage(stage_for_match(id0, id1))
 	if mode in [0, 1]:
 		flow = MatchFlow.new([id0, id1], options)
 		game = flow.combat
@@ -544,8 +553,30 @@ func _tick_fx() -> void:
 	fx.tick()
 	view.tick()
 
+# Arcade rotates stages, the boss always fights in the foundry, versus and
+# training use the stage picked on the select screen ([ and ]).
+func stage_for_match(id0: String, id1: String) -> String:
+	if id0 == BOSS_ID or id1 == BOSS_ID:
+		return BOSS_STAGE
+	if mode == 0:
+		return ARCADE_STAGE_ROTATION[arcade_stage % ARCADE_STAGE_ROTATION.size()]
+	return String(stage_ids[clampi(stage_choice, 0, stage_ids.size() - 1)])
+
+func apply_stage(stage_id: String) -> void:
+	if stage.id != stage_id:
+		stage.load_stage(stage_id)
+	view.light = stage.light()
+
+func cycle_stage(step: int) -> void:
+	stage_choice = posmod(stage_choice + step, stage_ids.size())
+	apply_stage(String(stage_ids[stage_choice]))
+
 func _update_post() -> void:
 	var material: ShaderMaterial = post.material
+	var grade: Dictionary = stage.post()
+	material.set_shader_parameter("tint", Vector3(grade.tint.r, grade.tint.g, grade.tint.b))
+	material.set_shader_parameter("saturation", grade.saturation)
+	material.set_shader_parameter("contrast", grade.contrast)
 	var calm: bool = reduce_fx or screen not in ["fight", "tutorial"]
 	var freeze := 0.0 if calm else (0.5 if super_freeze > 0 or view.super_tier() > 0 else 0.0)
 	material.set_shader_parameter("desaturate", freeze)

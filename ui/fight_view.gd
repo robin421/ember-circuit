@@ -49,8 +49,8 @@ var front: DrawLayer
 var shots: Array = []
 var flash_ticks := [0, 0]
 var flash_colour := [Color.WHITE, Color.WHITE]
-# Harbour night: warm dock lamps on the left, cold sea glow on the right.
-var light := {"ambient": Color(0.9, 0.94, 1.02), "rim_left": Color(0.95, 0.56, 0.26), "rim_right": Color(0.42, 0.8, 0.98)}
+# Stage light for the fighter shader (set from the stage when a match starts).
+var light := {"ambient": Color.WHITE, "rim_left": Color.BLACK, "rim_right": Color.BLACK}
 
 func setup(game_host) -> void:
 	host = game_host
@@ -279,14 +279,13 @@ func super_tier() -> int:
 
 # ------------------------------------------------------------------ painters
 func _paint_stage(canvas: CanvasItem) -> void:
-	var art_tex: Texture2D = host.stage_art
-	var bg_w: float = host.VIEW_W + (float(Combat.WORLD_WIDTH) - host.VIEW_W) * host.BG_PARALLAX
-	var bg_h: float = bg_w * float(art_tex.get_height()) / float(art_tex.get_width())
-	var top: float = float(Combat.FLOOR_Y) - bg_h * 0.78
-	canvas.draw_texture_rect(art_tex, Rect2(host.cam_left * host.BG_PARALLAX, top, bg_w, bg_h), false)
+	host.stage.draw_layers(canvas, host.cam_left, false)
+	var view: Rect2 = host.view_rect().grow(40.0)
+	var bolt: float = 0.0 if host.reduce_fx else host.stage.lightning(host.gui_ticks)
+	if bolt > 0.0:
+		canvas.draw_rect(view, Color(0.72, 0.82, 1.0, bolt * 0.45))
 	if not in_fight():
 		return
-	var view: Rect2 = host.view_rect().grow(40.0)
 	var game = host.game
 	if String(game.state.fighters[0].id) == host.BOSS_ID or String(game.state.fighters[1].id) == host.BOSS_ID:
 		canvas.draw_rect(view, Color(0.32, 0.03, 0.05, 0.36))
@@ -302,6 +301,8 @@ func _paint_stage(canvas: CanvasItem) -> void:
 		canvas.draw_set_transform(Vector2.ZERO)
 
 func _paint_aura(canvas: CanvasItem) -> void:
+	if not host.reduce_fx:
+		host.stage.draw_glows(canvas, host.cam_left, host.gui_ticks)
 	if not in_fight() or host.reduce_fx:
 		return
 	var game = host.game
@@ -395,25 +396,14 @@ func _paint_shots(canvas: CanvasItem, additive: bool) -> void:
 			vfx.draw(canvas, effect, int(shot.age), shot.pos, float(shot.scale), shot.tint, bool(shot.flip), float(shot.rot), shot.stretch)
 
 func _paint_front(canvas: CanvasItem) -> void:
+	host.stage.draw_layers(canvas, host.cam_left, true)
 	if not host.reduce_fx:
-		_paint_weather(canvas)
+		host.stage.draw_weather(canvas, host.view_rect(), host.gui_ticks)
 	if not in_fight():
 		return
 	_paint_speech(canvas)
 	if not host.reduce_fx and host.flash > 0:
 		canvas.draw_rect(host.view_rect().grow(40.0), Color(1, 0.82, 0.64, 0.026 * float(host.flash)))
-
-func _paint_weather(canvas: CanvasItem) -> void:
-	var view: Rect2 = host.view_rect()
-	var ticks: int = host.gui_ticks
-	var fog := 0.032 + sin(ticks * 0.023) * 0.014
-	canvas.draw_colored_polygon(PackedVector2Array([
-		Vector2(view.position.x, 300), Vector2(view.end.x, 255), Vector2(view.end.x, 402), Vector2(view.position.x, 395),
-	]), Color(0.15, 0.66, 0.71, fog))
-	for index in range(36):
-		var y: float = fmod(float(index * 89 + ticks * 5), view.size.y) + view.position.y
-		var x: float = fmod(float(index * 163 + 9700) - y / 4.0, view.size.x) + view.position.x
-		canvas.draw_line(Vector2(x, y), Vector2(x - 6, y + 16), Color(0.56, 0.84, 0.91, 0.18), 1.5)
 
 func _paint_speech(canvas: CanvasItem) -> void:
 	var font: Font = host.display_font

@@ -1,0 +1,86 @@
+{
+ "id": "harbor_night",
+ "name": "九号码头 · 夜雨",
+ "light": {
+  "ambient": [
+   0.9,
+   0.94,
+   1.02
+  ],
+  "rim_left": [
+   0.95,
+   0.56,
+   0.26
+  ],
+  "rim_right": [
+   0.42,
+   0.8,
+   0.98
+  ]
+ },
+ "post": {
+  "tint": [
+   0.98,
+   1.0,
+   1.03
+  ],
+  "saturation": 1.06,
+  "contrast": 1.05
+ },
+ "weather": "rain",
+ "lightning": true,
+ "glows": [
+  {
+   "x": 100.8,
+   "y": 4.0,
+   "r": 46,
+   "colour": [
+    1.0,
+    0.62,
+    0.25
+   ],
+   "flicker": 0.25,
+   "parallax": 0.5
+  },
+  {
+   "x": 151.2,
+   "y": 149.0,
+   "r": 34,
+   "colour": [
+    1.0,
+    0.62,
+    0.25
+   ],
+   "flicker": 0.3,
+   "parallax": 0.5
+  },
+  {
+   "x": 1041.6,
+   "y": 142.7,
+   "r": 60,
+   "colour": [
+    1.0,
+    0.8,
+    0.5
+   ],
+   "flicker": 0.08,
+   "parallax": 0.5
+  }
+ ],
+ "layers": [
+  {
+   "texture": "res://assets/stages/harbor_night/backdrop.png",
+   "parallax": 0.5,
+   "y": -90.6,
+   "height": 680.6,
+   "front": false
+  },
+  {
+   "texture": "res://assets/stages/harbor_night/fg.png",
+   "parallax": 1.2,
+   "y": 0,
+   "height": 560,
+   "front": true
+  }
+ ]
+}

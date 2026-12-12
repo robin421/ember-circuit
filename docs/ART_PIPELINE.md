@@ -40,8 +40,10 @@
   - 超必杀切入改为斜向全宽横幅，同样在后期之上，暗转时颜色不被去饱和。
 - 字体：标题用得意黑（Smiley Sans），数字与英文用 Teko，均为 SIL OFL 1.1，原文件与许可证在 `assets/fonts/`；正文仍用系统中文字体。
 
-## 背景与头像
-- 背景：`assets/harbor-night.png`，提示词见 `assets/source/harbor-night.md`（M7 起改为多层擂台）。
+## 擂台与头像
+- 擂台：三座多层擂台（九号码头 · 夜雨、熔炉工厂 · 烬王王座、黎明雪桥）。背景原画由图像生成工具绘制，原图在 `assets/source/stages/<id>.png`，提示词见 `assets/source/stages.md`。
+- `tools/stage_painter.py` 在原画底部补一段镜像地面（震屏不露边），写出 `assets/stages/<id>/backdrop.png`（视差 0.5）；再程序化绘制前景 `fg.png`（码头缆桩、熔炉铁链、雪桥栏杆柱，视差 1.2，只占画面边角），并生成 `stages/<id>.json`。JSON 记录图层、环境光与左右边缘光、调色、天气（雨 / 火星 / 雪）、闪电和闪烁光源，禁止手改，改生成器后重跑：`PYTHONDONTWRITEBYTECODE=1 python3 tools/stage_painter.py`。
+- 运行时 `ui/stage.gd` 读取擂台 JSON，绘制图层、光晕、天气和闪电，并把环境光与边缘光交给斗士着色器、调色交给后期着色器。只做表现，不写战斗状态。
 - 头像：由烘焙器渲染每人的待机胸像，与对战图集同源。
 
 ## 重烘焙命令

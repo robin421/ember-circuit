@@ -1,0 +1,62 @@
+{
+ "id": "snow_bridge",
+ "name": "黎明雪桥",
+ "light": {
+  "ambient": [
+   0.95,
+   0.96,
+   1.06
+  ],
+  "rim_left": [
+   1.0,
+   0.68,
+   0.72
+  ],
+  "rim_right": [
+   0.55,
+   0.7,
+   1.0
+  ]
+ },
+ "post": {
+  "tint": [
+   1.02,
+   0.99,
+   1.04
+  ],
+  "saturation": 1.0,
+  "contrast": 1.03
+ },
+ "weather": "snow",
+ "lightning": false,
+ "glows": [
+  {
+   "x": 89.6,
+   "y": 325.4,
+   "r": 90,
+   "colour": [
+    1.0,
+    0.82,
+    0.72
+   ],
+   "flicker": 0.05,
+   "parallax": 0.5
+  }
+ ],
+ "layers": [
+  {
+   "texture": "res://assets/stages/snow_bridge/backdrop.png",
+   "parallax": 0.5,
+   "y": -90.6,
+   "height": 680.6,
+   "front": false
+  },
+  {
+   "texture": "res://assets/stages/snow_bridge/fg.png",
+   "parallax": 1.2,
+   "y": 0,
+   "height": 560,
+   "front": true
+  }
+ ]
+}

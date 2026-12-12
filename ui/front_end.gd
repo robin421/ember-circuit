@@ -42,12 +42,12 @@ func setup(game_host) -> void:
 	theme.default_font = font
 
 func refresh() -> void:
-	var key := "%s/%d/%d/%d/%d/%d/%s/%s/%s/%s/%s/%s/%s/%s/%s/%d/%s/%d/%d/%s/%s" % [
+	var key := "%s/%d/%d/%d/%d/%d/%s/%s/%s/%s/%s/%s/%s/%s/%s/%d/%s/%d/%d/%s/%s/%s" % [
 		host.screen, host.menu_choice, host.selection, host.opponent_selection, host.selecting_player,
 		host.difficulty, host.paused, host.show_moves, host.show_bio, host.remapping, host.match_over(), host.remap_index, host.dummy_mode,
 		host.game.state.fighters[0].id, host.game.state.fighters[1].id,
 		host.arcade_stage, host.arcade_cleared, host.session_wins[0], host.session_wins[1],
-		host.boss_unlocked, host.show_lab,
+		host.boss_unlocked, host.show_lab, host.stage.id,
 	]
 	if key != layout_key:
 		layout_key = key
@@ -231,6 +231,13 @@ func _select() -> void:
 
 	preview_started_at = host.gui_ticks
 	technique = _title("", Rect2(500, 46, 420, 30), 22, accent, HORIZONTAL_ALIGNMENT_CENTER)
+	var stage_line := "擂台：%s" % host.stage.display_name()
+	if host.mode in [1, 2]:
+		stage_line += "    [ / ] 切换"
+	elif host.mode == 0:
+		stage_line = "擂台：街机轮换 · 终战熔炉工厂"
+	# Bottom-right of the hint bar: the preview fighter's feet cover the middle band.
+	_label(stage_line, Rect2(500, 504, 428, 28), 13, CYAN, HORIZONTAL_ALIGNMENT_RIGHT)
 
 	var cols: int = host.SELECT_COLS
 	var cell_w := 174

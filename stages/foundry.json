@@ -1,0 +1,74 @@
+{
+ "id": "foundry",
+ "name": "熔炉工厂 · 烬王王座",
+ "light": {
+  "ambient": [
+   1.0,
+   0.86,
+   0.8
+  ],
+  "rim_left": [
+   1.0,
+   0.5,
+   0.18
+  ],
+  "rim_right": [
+   0.9,
+   0.32,
+   0.14
+  ]
+ },
+ "post": {
+  "tint": [
+   1.04,
+   0.96,
+   0.9
+  ],
+  "saturation": 1.08,
+  "contrast": 1.06
+ },
+ "weather": "embers",
+ "lightning": false,
+ "glows": [
+  {
+   "x": 134.4,
+   "y": 262.4,
+   "r": 80,
+   "colour": [
+    1.0,
+    0.55,
+    0.15
+   ],
+   "flicker": 0.3,
+   "parallax": 0.5
+  },
+  {
+   "x": 963.2,
+   "y": 161.6,
+   "r": 70,
+   "colour": [
+    1.0,
+    0.45,
+    0.12
+   ],
+   "flicker": 0.2,
+   "parallax": 0.5
+  }
+ ],
+ "layers": [
+  {
+   "texture": "res://assets/stages/foundry/backdrop.png",
+   "parallax": 0.5,
+   "y": -65.4,
+   "height": 680.6,
+   "front": false
+  },
+  {
+   "texture": "res://assets/stages/foundry/fg.png",
+   "parallax": 1.2,
+   "y": 0,
+   "height": 560,
+   "front": true
+  }
+ ]
+}

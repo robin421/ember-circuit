@@ -10,7 +10,15 @@
 | Headless 全量 | `sh tools/test.sh` | 每组打印各自标记并以 `ALL_SUITES_OK` 结束；任何组非零退出、超时（默认 900 秒，`TEST_TIMEOUT` 可调）、`SCRIPT ERROR` 或缺少标记都会立即失败 |
 | 真窗口冒烟 | `sh tools/run.sh -- --smoke` | 打印 `TUTORIAL_WINDOW_OK`、`MENU_FLOW_OK`、`FOUR_ROSTER_FLOW_OK`、`REPLAY_FILE_OK inputs=240`、`TEXTURE_MEM_OK mb=N`（≤ 400）、`WINDOW_SMOKE_OK tick=240`、`ROUND_ART_OK`、`SUPER_ART_OK`，截图写入 `builds/v8-*.png` |
 
-各组标记：`RESULT n/n passed`（test_combat）、`FRAME_DATA_QA measured=N failures=0`、`MATCH_FLOW_QA failures=0`、`FIGHTER_ART_QA fighters=21 worst_match_mb=N failures=0`、`WEAPON_TUTORIAL_QA failures=0`、`PRESENTATION_QA failures=0`、`ROLL_STANCES_QA failures=0`、`STYLE_QA failures=0`、`BOSS_QA failures=0`、`ASSET_QA cues=N failures=0`、`AI_QA failures=0`、`ROSTER_QA matches=800 failures=0`。单组日志在 `builds/test-logs/`。
+各组标记：`RESULT n/n passed`（test_combat）、`FRAME_DATA_QA measured=N failures=0`、`MATCH_FLOW_QA failures=0`、`FIGHTER_ART_QA fighters=21 worst_match_mb=N failures=0`、`WEAPON_TUTORIAL_QA failures=0`、`PRESENTATION_QA failures=0`、`STAGE_QA stages=N failures=0`、`ROLL_STANCES_QA failures=0`、`STYLE_QA failures=0`、`BOSS_QA failures=0`、`ASSET_QA cues=N failures=0`、`AI_QA failures=0`、`ROSTER_QA matches=800 failures=0`。单组日志在 `builds/test-logs/`。
+
+## v2.0-rc M8 文档收尾（2026-12-12）
+- 只改文档（README、GDD、ARCHITECTURE、ROADMAP、TASKS、CHANGELOG、QA），不涉及代码；与 M7 使用同一轮测试结果。
+
+## v2.0-dev M7 擂台（2026-12-12）
+- `sh tools/test.sh` 全部 14 组通过，用时约 2 分 40 秒：新增 `STAGE_QA stages=3 failures=0`；`ROSTER_QA matches=800 failures=0 p1=48% mean_ticks=3226 max_combo=11`、`FIGHTER_ART_QA fighters=21 worst_match_mb=108 failures=0`，其余各组与 M6 相同。
+- 真窗口冒烟全部标记通过，`TEXTURE_MEM_OK mb=140`。人工查看 `v8-fight-720.png`（码头雨夜，雨在角色前；前景是地面线上的几段矮系缆墩，最多遮住脚底）、`v8-stage-snow_bridge-720.png`（冷色雪桥、粉色边缘光、飘雪）、`v8-stage-foundry-720.png` 与 `v8-boss-phase2-720.png`（熔炉暖红光、火星），前景都没有挡住角色和血条。
+- 发现并修复一处问题：选角页的擂台名压在预览角色的脚上，已移到底部提示栏右侧。
 
 ## v2.0-dev M6 运行时画面（2026-12-12）
 - 加粗描边后全量重烘焙：6198 帧，约 25 分钟，`CEL_BAKE fighters=21 issues=0`；`tools/vfx_baker.py` 生成 16 种特效（`VFX_BAKE effects=16`）。
@@ -49,7 +57,8 @@
 - 出招、命中、防御、投技各有可分辨的姿势与反馈。
 - 角色描边粗细一致、没有锯齿或图集渗色；拳脚落点与命中火花位置一致。
 - HUD：血条拖尾、胜局菱形、能量格与连击数清晰；超必杀横幅颜色鲜明（暗转时不被去饱和），不遮挡血条。
-- 边缘光方向与擂台光源一致（左暖右冷），受击闪白只持续数帧。
+- 边缘光方向与擂台光源一致（码头左暖右冷、熔炉整体暖红、雪桥冷色配粉色边缘光），受击闪白只持续数帧。
+- 擂台前景只占边角，不挡角色和血条；雨、雪、火星在角色前方，闪电不刺眼。
 - 选角页、结果页与暂停页的文字没有溢出或重叠。
 
 ## 环境

@@ -6,7 +6,7 @@
 - Director：project.godot、scenes/、docs/、AGENTS.md 与集成。
 - Combat：core/combat.gd。
 - Character：characters/、core/input_buffer.gd。
-- Art：assets/、tools/cel_baker/；只读战斗状态。
+- Art：assets/、tools/cel_baker/、tools/vfx_baker.py、tools/stage_painter.py 与其生成的 stages/*.json（禁止手改）；只读战斗状态。
 - UI/UX：ui/；只提交输入，不写战斗状态。
 - QA：tests/、docs/QA.md。
 

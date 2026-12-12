@@ -34,6 +34,8 @@ const SHOWCASES := [
 	["backdash", ["vale", "atlas"], [576, 672], false, 10],
 	["boss-phase2", ["cinder", "ember"], [544, 621], false, 6],
 	["rival-intro", ["atlas", "ren"], [432, 848], false, 20],
+	["stage-snow_bridge", ["luana", "olga"], [504, 624], false, 10],
+	["stage-foundry", ["akira", "mateo"], [504, 624], false, 10],
 ]
 
 var host
@@ -136,6 +138,12 @@ func showcase() -> void:
 	var sc_opts := {"training": true, "refill_meter": false, "spawn": shot[2]}
 	host.flow = null
 	host.game = Combat.new(shot[1], sc_opts)
+	var stage_id := "harbor_night"
+	if String(shot[0]).begins_with("stage-"):
+		stage_id = String(shot[0]).substr(6)
+	elif "ember" in shot[1]:
+		stage_id = host.BOSS_STAGE
+	host.apply_stage(stage_id)
 	host._reset_presentation()
 	var neutral := {"x": 0, "y": 0, "buttons": 0}
 	if shot[0] in ["kofi-toss", "ren-roll", "dae-swing", "mateo-ride"]:
@@ -187,7 +195,7 @@ func showcase() -> void:
 			"climax": command = [{"y": 1}, {"x": 1, "y": 1}, {"x": 1}, {"y": 1}, {"x": 1, "y": 1}, {"x": 1, "buttons": 8}]
 			"crouch-sweep": command = [{"y": 1, "buttons": 8}]
 			"heavy-kick": command = [{"buttons": 8}]
-		if String(shot[0]).begins_with("style-"):
+		if String(shot[0]).begins_with("style-") or String(shot[0]).begins_with("stage-"):
 			command = [{"buttons": 4}]
 		for input in command:
 			host._step_animation([input, neutral])
